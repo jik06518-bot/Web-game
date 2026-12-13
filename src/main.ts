@@ -1,3 +1,4 @@
+import { jobs, startGear } from "./config/kit";
 import "@fontsource/anton/latin-400.css";
 import "@fontsource/barlow-condensed/latin-700.css";
 import "@fontsource/barlow-condensed/latin-700-italic.css";
@@ -56,9 +57,10 @@ function home() {
   modal.innerHTML = "";
   ui.innerHTML = `${toolbar()}<div class="title">${logo}<nav>
  ${row("campaign", "Swords", cfg.started && !cfg.done ? t("Continue", "ادامه") : t("Campaign", "داستان"), true)}
+ ${row("roam", "Compass", t("Free Roam", "گشت آزاد شهر"))}
  ${row("modes", "LayoutGrid", t("Game Modes", "حالت‌های بازی"))}
  ${row("characters", "UserRound", t("Characters", "شخصیت‌ها"))}
- </nav></div><footer>${btn("controls", "Gamepad2", t("Controls", "کنترل‌ها"))}<b></b>${btn("credits", "Info", t("Credits", "سازندگان"))}<small dir="ltr">V 0.1.0 &nbsp; <em></em></small></footer>`;
+ </nav></div><footer>${btn("controls", "Gamepad2", t("Controls", "راهنمای بازی"))}<b></b>${btn("credits", "Info", t("Credits", "سازندگان"))}<small dir="ltr">V 0.2.0 &nbsp; <em></em></small></footer>`;
 }
 async function engine() {
   if (!game) {
@@ -95,6 +97,12 @@ function render(next: string) {
         t("Ultra", "فوق‌العاده"),
         t("Auto", "خودکار"),
       ]) +
+        pick("layout", t("Controls", "نمای کنترل‌ها"), [
+          t("Compact", "خلوت"),
+          t("Full", "کامل"),
+          t("Minimal", "حداقلی"),
+        ]) +
+        pick("parkour", t("Wall run", "پارکور روی دیوار"), toggle) +
         difficulty() +
         range("music", t("Music", "موسیقی")) +
         range("sfx", t("Effects", "جلوه‌های صوتی")) +
@@ -102,7 +110,7 @@ function render(next: string) {
         range("flash", t("Flash", "نور ضربه")) +
         range("shake", t("Camera shake", "لرزش دوربین")) +
         range("size", t("Touch size", "اندازه دکمه‌ها"), 65, 120) +
-        range("opacity", t("Touch opacity", "شفافیت")) +
+        range("opacity", t("Touch opacity", "شفافیت"), 30) +
         range("offset", t("Touch inset", "فاصله از لبه"), 3, 80) +
         btn(
           "sound",
@@ -118,8 +126,8 @@ function render(next: string) {
     );
   if (page === "controls")
     dialog(
-      t("Controls", "کنترل‌ها"),
-      `<div class="bindings">${bindings()
+      t("Controls", "راهنمای بازی"),
+      `<p>${t("Drag the left pad to move, extend to sprint. Swipe the view to look around. Tap the chevron for more actions. Open the backpack to switch gear. Sprint into a tower to run up it, jump to leap off.", "با دایرهٔ چپ حرکت کنید و برای دویدن آن را تا لبه بکشید. با کشیدن روی تصویر دوربین را بچرخانید. فلش کنار دکمه‌ها کنترل‌های بیشتر را باز می‌کند. با کوله‌پشتی تجهیزات را عوض کنید. به‌سمت برج بدوید تا روی دیوار حرکت کنید و با پرش جدا شوید.")}</p><p>${t("J uses your equipped item. Fill the purple bar to use your class skill with X. Free Roam has unlimited energy.", "با دکمهٔ حمله یا J از وسیلهٔ انتخابی استفاده کنید. با پر شدن نوار بنفش، مهارت کلاس را با X اجرا کنید. در گشت آزاد انرژی نامحدود دارید.")}</p><div class="bindings">${bindings()
         .map(([k, v]) => `<div><kbd dir="ltr">${k}</kbd>${v}</div>`)
         .join(
           "",
@@ -179,8 +187,11 @@ function render(next: string) {
     dialog(
       t("Paused", "توقف"),
       row("resume", "Play", t("Resume", "ادامه"), true) +
+        (mode === 1 && cfg.parkour
+          ? row("park", "Wind", t("Parkour tower", "تمرین پارکور برج"))
+          : "") +
         row("restart", "RotateCcw", t("Restart", "شروع دوباره")) +
-        row("controls", "Gamepad2", t("Controls", "کنترل‌ها")) +
+        row("controls", "Gamepad2", t("Controls", "راهنمای بازی")) +
         row("settings", "Settings", t("Settings", "تنظیمات")) +
         row("home", "House", t("Main Menu", "منوی اصلی")),
     );
@@ -221,6 +232,10 @@ async function action(a: string) {
               ? previous
               : "home";
   }
+  if (a === "park") {
+    game?.park();
+    a = "resume";
+  }
   if (a === "resume") {
     modal.innerHTML = "";
     page = "play";
@@ -232,6 +247,10 @@ async function action(a: string) {
     showing = false;
     home();
     return;
+  }
+  if (a === "roam") {
+    mode = 1;
+    a = "start";
   }
   if (a === "campaign") {
     mode = 0;
@@ -245,6 +264,11 @@ async function action(a: string) {
     cfg.chapter = 0;
     cfg.done = false;
     a = "start";
+  }
+  if (a.startsWith("job-")) {
+    cfg.job = Number(a.slice(4));
+    cfg.gear = startGear[cfg.job];
+    a = "characters";
   }
   if (["start", "restart", "next", "characters", "cycle"].includes(a)) {
     busy = true;
@@ -264,7 +288,14 @@ async function action(a: string) {
         ui.innerHTML = "";
         modal.innerHTML = "";
         await g.preview();
-        ui.innerHTML = `<div class="select">${btn("home", "ArrowLeft", t("Back", "بازگشت"), "tool")}<h2>${names(cfg.character)}</h2><h3>${t(r[2], r[3])}</h3>${[t("Power", "قدرت"), t("Speed", "سرعت"), t("Health", "سلامت")].map((v, i) => `<label>${v}<meter min="0" max="1.25" value="${r[4 + i]}"></meter></label>`).join("")}${row("cycle", "Users", t("Next fighter", "مبارز بعدی"))}${row("select", "Check", t("Select", "انتخاب"), true)}</div>`;
+        ui.innerHTML = `<div class="select">${btn("home", "ArrowLeft", t("Back", "بازگشت"), "tool")}<h2>${names(cfg.character)}</h2><h3>${t(r[2], r[3])} · ${cfg.character ? t("Female", "زن") : t("Male", "مرد")}</h3>
+<div class="jobs">${jobs()
+          .map(
+            ([n], i) =>
+              `<button data-a="job-${i}" aria-pressed="${cfg.job === i}">${n}</button>`,
+          )
+          .join("")}</div>
+<p>${jobs()[cfg.job][1]}</p>${row("cycle", "Users", t("Next fighter", "مبارز بعدی"))}${row("select", "Check", t("Select", "انتخاب"), true)}</div>`;
       } else {
         if (!mode) {
           if (cfg.done) {

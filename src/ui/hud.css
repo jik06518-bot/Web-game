@@ -142,98 +142,253 @@
   border: 3px solid;
   transform: rotate(45deg);
 }
-#keys {
-  bottom: var(--edge);
-  right: var(--edge);
-  display: flex;
-  gap: 0.36em;
-  direction: ltr;
+#hud {
+  --unit: calc(clamp(36px, min(10.3vh, 6vw), 58px) * var(--size));
 }
-#keys button {
-  width: 3.38em;
-  height: 3.36em;
-  background: #040e27cd;
-  border: 1px solid #ffffff72;
-  position: relative;
-  display: grid;
-  place-items: center;
-  gap: 0;
-  align-content: center;
+#vitals,
+#enemy,
+#goal {
+  border: 0;
+  background: linear-gradient(90deg, #031027c2, #07102788);
+  border-radius: 8px;
+  clip-path: none;
+  padding: 0.46em 0.82em;
+}
+#vitals {
+  width: min(23vw, 255px);
+}
+#vitals .bar {
+  height: 3px;
+}
+#vitals .bar:nth-child(2) {
+  height: 6px;
+}
+#enemy {
+  width: min(21vw, 240px);
+}
+#goal {
+  top: calc(var(--edge) + 5.2em);
+  font-size: 0.92em;
+  max-width: 28vw;
+}
+#goal b,
+#hud:not([data-mode="7"]) #clock {
+  display: none;
+}
+#map {
+  right: calc(var(--edge) + 3.2em);
+  width: clamp(58px, 12vh, 115px);
+}
+#bag {
+  top: calc(var(--edge) + 2.8em);
+  right: var(--edge);
+}
+#bag kbd {
+  position: absolute;
+  font-size: 0.73em;
+  bottom: -0.48em;
+  left: -0.3em;
+  background: white;
+  color: #101933;
+  min-width: 1.28em;
   border-radius: 4px;
 }
-#keys button svg {
-  color: var(--ice);
-  width: 1.28em;
-  height: 1.28em;
+#keys {
+  bottom: max(2.5vh, var(--pad));
+  right: max(2vw, var(--pad));
+  display: flex;
+  direction: ltr;
+  gap: 6px;
+  align-items: end;
+  opacity: var(--op);
 }
-#keys button:nth-child(1) svg,
-#keys button:nth-child(10) svg {
-  color: var(--gold);
+#keys button {
+  width: var(--unit);
+  height: var(--unit);
+  font-size: calc(var(--unit) * 0.33);
+  border: 1px solid #ffffff80;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 0;
+  position: relative;
+  background: #061530c9;
+  border-radius: 50%;
+  touch-action: none;
+}
+#keys [data-k="KeyJ"] {
+  background: #ffde20;
+  color: #040e24;
 }
 #keys kbd {
+  min-width: 1em;
   position: absolute;
-  min-width: 0;
-  right: -2px;
-  top: -7px;
-  background: white;
-  color: #071025;
-  font-size: 0.81em;
-  padding: 0 3px;
-  border-radius: 2px;
+  right: 0;
+  top: -0.31em;
+  font-size: 0.8em;
+  color: #031027;
+  background: #fff;
+  border-radius: 3px;
 }
 #keys small {
-  font-size: 0.77em;
+  font-size: 0.72em;
 }
-#keys .pressed {
-  background: #168fae;
+#keys button.pressed,
+#keys button:active {
+  background: #29eeff;
+  color: #020d21;
+  transform: scale(0.92);
 }
-.empty {
+#keys .empty {
   opacity: 0.52;
 }
+#hud:not(.expanded) #keys [data-k],
 [data-k="stick"] {
   display: none;
 }
-@media (pointer: coarse), (max-width: 760px) {
+#hud.expanded #more svg {
+  transform: rotate(180deg);
+}
+#hud[data-layout="2"]:not(.expanded)
+  :is(#goal, #map, #vitals #name, #meter, #stamina) {
+  display: none;
+}
+#hud[data-layout="2"]:not(.expanded) #vitals {
+  width: min(17vw, 160px);
+}
+#hud[data-mode="1"]:not(.expanded) :is(#meter, #energy) {
+  display: none;
+}
+#notice {
+  font: 700 clamp(14px, 2.4vh, 24px)/1.6 var(--font);
+  padding: 0.32em 1.15em;
+  background: #06132ac9;
+  border-radius: 10px;
+  filter: none;
+  top: 17%;
+  width: max-content;
+  max-width: 52vw;
+}
+#hud.climbing #vitals {
+  border-inline-start: 3px solid #48ffdb;
+}
+#hud.air [data-k="KeyF"] {
+  color: #39f2ee;
+  box-shadow: 0 0 0 2px currentColor;
+}
+#wheel:not([hidden]) {
+  inset: 0;
+  display: grid;
+  place-items: center;
+  pointer-events: auto;
+  background: #020b2080;
+  backdrop-filter: blur(4px);
+  z-index: 4;
+}
+.ring {
+  position: relative;
+  width: min(81vh, 86vw, 440px);
+  aspect-ratio: 1;
+  border: 1px solid #a6daff73;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    #0c183966 22%,
+    #09142ad9 23% 69%,
+    #ffe342 70%
+  );
+  animation: enter 0.18s;
+}
+.ring button {
+  position: absolute;
+  left: calc(50% + var(--dx, 0%));
+  top: calc(50% + var(--dy, 0%));
+  transform: translate(-50%, -50%);
+  flex-direction: column;
+  gap: 0.22em;
+  width: 26%;
+  height: 26%;
+  border-radius: 50%;
+  font-size: clamp(11px, 3.2vmin, 17px);
+}
+.ring svg {
+  font-size: 1.43em;
+}
+.ring kbd {
+  position: absolute;
+  top: -4px;
+  right: 4px;
+  background: white;
+  color: #0a1736;
+  min-width: 1.3em;
+  border-radius: 5px;
+  font-size: 0.86em;
+}
+.ring button:hover,
+.ring button[aria-pressed="true"] {
+  color: #111a31;
+  background: var(--gold);
+}
+@media (pointer: coarse), (max-width: 950px) {
   #hud {
-    font-size: clamp(11px, 2.4vh, 16px);
+    font-size: clamp(11px, 2.55vh, 15px);
   }
   #keys {
     display: grid;
     grid-template-columns: repeat(4, 1fr);
-    bottom: var(--pad);
-    right: var(--pad);
-    opacity: var(--op);
-    gap: 0.33em;
+    grid-auto-flow: dense;
+    gap: 5px;
+  }
+  #hud:not(.expanded) #keys {
+    grid-template-columns: repeat(3, 1fr);
+  }
+  #hud:not(.expanded):not([data-layout="2"])
+    #keys
+    :is([data-k="Space"], [data-k="KeyT"], [data-k="KeyJ"]),
+  #hud:not(.expanded):not([data-layout="2"]):not([data-mode="1"])
+    #keys
+    :is([data-k="KeyL"], [data-k="KeyZ"]),
+  #hud:not(.expanded):not([data-layout="2"])[data-mode="1"]
+    #keys
+    :is([data-k="KeyF"], [data-k="KeyG"]),
+  #hud.air:not(.expanded):not([data-layout="2"]) #keys [data-k="KeyC"] {
+    display: grid;
+  }
+  #hud.air:not(.expanded) #keys [data-k="KeyT"] {
+    display: none;
+  }
+  #keys [data-k="KeyJ"] {
+    order: 20;
+  }
+  #keys [data-k="Space"] {
+    order: 19;
+  }
+  #keys [data-k="KeyZ"] {
+    order: 18;
+  }
+  #keys kbd,
+  #bag kbd {
+    display: none;
   }
   #keys button {
-    width: var(--unit);
-    height: var(--unit);
-    border-radius: 50%;
-    font-size: calc(var(--unit) * 0.33);
-    touch-action: none;
+    animation: enter 0.13s;
   }
-  #keys button:nth-child(1) {
-    grid-area: 4/4;
-    background: #ffda19;
+  #hud[data-layout="2"]:not(.expanded) #keys {
+    grid-template-columns: auto;
   }
-  #keys button:nth-child(1) svg,
-  #keys button:nth-child(1) small {
-    color: #071124;
+  #hud.expanded #keys {
+    background: #09162d70;
+    padding: 7px;
+    border-radius: 24px;
   }
-  #keys button:nth-child(2) {
-    grid-area: 3/4;
+  #hud [data-k="pause"],
+  #bag {
+    width: 36px;
+    height: 36px;
+    font-size: 15px;
   }
-  #keys button:nth-child(3) {
-    grid-area: 4/3;
-  }
-  #keys button:nth-child(4) {
-    grid-area: 3/3;
-  }
-  #keys button:nth-child(5) {
-    grid-area: 4/2;
-  }
-  #keys kbd {
-    display: none;
+  #map {
+    right: calc(var(--edge) + 46px);
   }
   [data-k="stick"] {
     display: grid;
@@ -257,31 +412,40 @@
     border-radius: 50%;
     transform: translate(var(--x, 0), var(--y, 0));
   }
-  #goal {
-    top: calc(var(--edge) + 6.8em);
-  }
-  #map {
-    width: 14vmin;
-  }
 }
 @media (max-aspect-ratio: 1/1) {
-  #vitals {
-    width: 46vw;
-  }
-  #enemy {
-    left: 24%;
-    top: 7em;
-    width: 40vw;
-  }
-  #goal {
-    top: 11em;
-    max-width: 39vw;
-  }
-  #notice {
-    top: 32%;
-  }
   #hud {
     --unit: calc(10vw * var(--size));
     font-size: 12px;
   }
+  #vitals {
+    width: 50vw;
+  }
+  #enemy {
+    top: 6em;
+    left: var(--edge);
+    transform: none;
+    width: 39vw;
+  }
+  #goal {
+    top: 10em;
+    max-width: 39vw;
+  }
+  #notice {
+    top: 26%;
+    max-width: 82vw;
+  }
+}
+#aim.windup {
+  color: #ff3358 !important;
+  filter: drop-shadow(0 1px 3px #34020b);
+}
+#aim.windup:after {
+  background: #ff3358;
+  box-shadow: 0 0 0 3px white;
+  rotate: 90deg;
+  transition: rotate 0.2s;
+}
+#hud:not(.expanded)[data-mode="1"] .bar:has(#energy, #meter) {
+  display: none;
 }

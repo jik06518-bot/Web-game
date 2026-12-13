@@ -1,3 +1,4 @@
+import { gear } from "../config/kit";
 import { icon, type Icon } from "./icons";
 import { cfg, t } from "../save/profile";
 import { modes, names } from "../config/catalog";
@@ -22,22 +23,46 @@ const buttons: [string, string, Icon, string, string][] = [
 ];
 export class Hud {
   timer = 0;
+  wheel = false;
+  toggle(force?: boolean) {
+    const hud = this.get("hud");
+    hud.classList.toggle(
+      "expanded",
+      force ?? !hud.classList.contains("expanded"),
+    );
+    this.get("more").setAttribute(
+      "aria-expanded",
+      String(hud.classList.contains("expanded")),
+    );
+  }
   constructor(
     public el: HTMLElement,
-    mode: number,
+    public mode: number,
   ) {
-    el.innerHTML = `<div id="hud">
+    el.innerHTML = `<div id="hud" data-mode="${mode}">
  <div id="flash"></div><div id="speed"></div>
  <div id="vitals"><div id="name"></div><div class="bar"><i id="hp"></i></div><div class="bar"><i id="energy"></i></div><div class="bar"><i id="stamina"></i></div><div class="bar"><i id="meter"></i></div></div>
  <div id="goal"><b>${modes()[mode][0]}</b><span id="objective"></span><small id="clock"></small></div>
  <div id="enemy"><span></span><div class="bar"><i></i></div></div><div id="aim"></div><div id="count"></div>
  <div id="notice"></div><div id="map"><canvas width="180" height="180"></canvas></div>
- <button data-k="pause" aria-label="Pause" class="tool">${icon("Pause")}</button>
- <div id="keys">${buttons.map(([k, l, i, en, fa]) => `<button data-k="${k}" title="${t(en, fa)}" aria-label="${t(en, fa)}">${icon(i)}<kbd>${l}</kbd><small>${t(en, fa)}</small></button>`).join("")}</div>
+ <button data-k="pause" aria-label="${t("Pause", "توقف")}" class="tool">${icon("Pause")}</button>
+ <button id="bag" aria-label="${t("Backpack", "کوله‌پشتی")}" class="tool">${icon("Backpack")}<kbd>B</kbd></button>
+ <div id="wheel" hidden><div class="ring">${gear()
+   .map(
+     ([label, desc], i) =>
+       `<button data-slot="${i}" style="--dx:${Math.sin((i * Math.PI) / 3) * 36}%;--dy:${-Math.cos((i * Math.PI) / 3) * 36}%" title="${desc}">${icon((["Hand", "Sword", "Zap", "ScanLine", "WandSparkles", "Hammer"] as Icon[])[i])}<span>${label}</span><kbd>${i + 1}</kbd></button>`,
+   )
+   .join(
+     "",
+   )}<button id="closeBag" aria-label="${t("Close", "بستن")}">${icon("X")}</button></div></div>
+ <div id="keys"><button id="more" aria-label="${t("More controls", "دکمه‌های بیشتر")}">${icon("ChevronUp")}</button>${buttons.map(([k, l, i, en, fa]) => `<button data-k="${k}" title="${t(en, fa)}" aria-label="${t(en, fa)}">${icon(i)}<kbd>${l}</kbd><small>${t(en, fa)}</small></button>`).join("")}</div>
  <div data-k="stick"><i></i></div></div>`;
+    this.get("more").onclick = () => this.toggle();
     this.scale();
   }
   scale() {
+    this.get("hud").dataset.layout = String(cfg.layout);
+    this.toggle(cfg.layout === 1);
     const s = this.el.style;
     s.setProperty("--size", String(cfg.size / 100));
     s.setProperty("--op", String(cfg.opacity / 100));
@@ -61,9 +86,35 @@ export class Hud {
     goal: string,
     points: Vector3[],
   ) {
+    const action = this.el.querySelector<HTMLElement>('[data-k="KeyJ"]')!;
+    if (action.dataset.gear !== String(p.gear)) {
+      action.dataset.gear = String(p.gear);
+      action.querySelector("svg")!.outerHTML = icon(
+        (
+          [
+            "Hand",
+            "Sword",
+            "Zap",
+            "ScanLine",
+            "WandSparkles",
+            "Hammer",
+          ] as Icon[]
+        )[p.gear],
+      );
+      action.setAttribute("aria-label", gear()[p.gear][0]);
+    }
+    this.get("hud").classList.toggle("air", p.flight);
+    this.get("hud").classList.toggle("climbing", !!p.wall);
+    this.get("hud").dataset.altitude = p.p.y.toFixed(1);
+    this.get("hud").dataset.gear = String(p.gear);
     const hp = Math.ceil(p.hp);
     this.get("name").textContent =
-      names(p.id) + "  /  " + t(p.style[0], p.style[1]) + "  •  " + hp + " HP";
+      names(p.id) +
+      "  /  " +
+      t(p.style[0], p.style[1]) +
+      "  •  " +
+      hp +
+      t(" HP", " جان");
     this.get("hp").style.width = (100 * hp) / p.max + "%";
     for (const k of ["energy", "stamina", "meter"] as const)
       this.get(k).style.width = p[k] + "%";
@@ -88,10 +139,11 @@ export class Hud {
       q.project(cam);
       if (q.z < 1 && q.z > 0 && Math.abs(q.x) < 1 && Math.abs(q.y) < 1) {
         aim.hidden = false;
+        aim.classList.toggle("windup", e.strike);
         aim.style.left = (q.x + 1) * 50 + "%";
         aim.style.top = (1 - q.y) * 50 + "%";
         aim.style.color = lock ? "#ffde20" : "white";
-        aim.textContent = Math.round(e.p.distanceTo(p.p)) + " m";
+        aim.textContent = Math.round(e.p.distanceTo(p.p)) + t(" m", " متر");
       }
       enemy.children[0].textContent = names(e.id) + " · " + Math.ceil(e.hp);
       (enemy.querySelector("i") as HTMLElement).style.width =
@@ -149,7 +201,13 @@ export class Hud {
               : 0;
       b.classList.toggle("empty", cd > 0 || (k === "KeyX" && p.meter < 100));
       b.querySelector("small")!.textContent =
-        cd > 0 ? cd.toFixed(1) : t(en, fa);
+        cd > 0
+          ? cd.toFixed(1)
+          : k === "Space" && !p.flight
+            ? t("Jump", "پرش")
+            : k === "KeyJ" && p.gear
+              ? t("Use", "حمله")
+              : t(en, fa);
     }
   }
 }

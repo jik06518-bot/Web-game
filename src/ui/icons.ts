@@ -41,6 +41,12 @@ import {
   Sun,
   Clock,
   Keyboard,
+  Backpack,
+  ChevronUp,
+  WandSparkles,
+  Hammer,
+  Sword,
+  ScanLine,
 } from "lucide";
 const icons = {
   Swords,
@@ -85,6 +91,12 @@ const icons = {
   Sun,
   Clock,
   Keyboard,
+  Backpack,
+  ChevronUp,
+  WandSparkles,
+  Hammer,
+  Sword,
+  ScanLine,
 };
 export type Icon = keyof typeof icons;
 export const modeIcons: Icon[] = [

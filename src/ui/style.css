@@ -487,3 +487,105 @@ meter {
     font-size: 13px;
   }
 }
+nav {
+  margin-top: 3vh;
+  gap: 1vh;
+}
+nav .row {
+  min-height: 2.23em;
+  font-size: min(3.21vh, 1.93vw);
+}
+[dir="rtl"] :is(button, h2, h3, label, .bindings, p, select, strong, #hud) {
+  font-family: "Vazirmatn Variable", sans-serif;
+  font-weight: 700;
+  letter-spacing: 0;
+  font-style: normal;
+}
+[dir="rtl"] h2 {
+  transform: none;
+}
+[dir="rtl"] nav .row {
+  font-size: min(2.84vh, 1.75vw);
+  min-height: 2.6em;
+}
+[dir="rtl"] nav .row.primary {
+  min-height: 2.88em;
+}
+.jobs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 1em;
+}
+.jobs button {
+  padding: 0.44em 0.7em;
+  background: #315586;
+  border: 1px solid #98beea55;
+  border-radius: 6px;
+  font-size: 0.95em;
+}
+.jobs [aria-pressed="true"] {
+  background: var(--gold);
+  color: #07132b;
+}
+.select {
+  border-top: 3px solid var(--gold);
+  border-radius: 8px;
+  max-height: 92dvh;
+}
+.select h2 {
+  margin: 0.23em 0;
+  line-height: 1.55;
+}
+.select h3 {
+  font-size: 1.1em;
+}
+.select p {
+  font-size: 0.92em;
+  line-height: 1.7;
+}
+[dir="rtl"] .row {
+  line-height: 1.6;
+}
+[dir="rtl"] .modes strong {
+  line-height: 1.6;
+}
+[dir="rtl"] .modes small {
+  line-height: 1.7;
+}
+@media (max-height: 550px) {
+  .select {
+    padding: 10px 16px;
+  }
+  .select .tool {
+    float: right;
+  }
+  [dir="rtl"] .select .tool {
+    float: left;
+  }
+  .select h2 {
+    font-size: 1.6em;
+    line-height: 1.25;
+  }
+  .select p,
+  .jobs {
+    margin: 0.42em 0;
+  }
+  .jobs button {
+    font-size: 0.86em;
+    padding: 0.22em 0.55em;
+  }
+  .select .row {
+    min-height: 2em;
+    margin-top: 0.38em;
+  }
+}
+@media (max-aspect-ratio: 1/1) {
+  nav .row,
+  [dir="rtl"] nav .row {
+    font-size: min(2.53vh, 5vw);
+  }
+  .select {
+    max-height: 48dvh;
+  }
+}

@@ -1,3 +1,4 @@
+import { gear } from "../config/kit";
 import { Studio } from "../rendering/studio";
 import { Residents } from "../world/residents";
 import * as T from "three";
@@ -89,7 +90,7 @@ export class Game {
     this.time = 0;
     this.last = performance.now();
     this.quality.resize();
-    this.p = new Fighter(cfg.character);
+    this.p = new Fighter(cfg.character, false, false, cfg.job, cfg.gear);
     this.studio.add(this.p.root);
     this.p.root.rotation.y = -0.42;
     this.studio.frame(this.p.id);
@@ -104,7 +105,13 @@ export class Game {
     const id = [3, 4, 8].includes(m)
       ? cfg.foe
       : (this.wave + this.area + 1) % 3;
-    const e = new Fighter(id, false, boss);
+    const e = new Fighter(
+      id,
+      false,
+      boss,
+      boss ? [6, 3, 1][id] : 0,
+      boss ? [1, 3, 4][id] : 0,
+    );
     if (m === 0 && cfg.chapter === 0) e.hp = e.max = 90;
     e.p.copy(sites[this.area]);
     e.p.z -= 4;
@@ -124,8 +131,19 @@ export class Game {
     this.ended = this.spar = false;
     this.hud = new Hud(this.ui, mode);
     this.input.bind(this.ui);
+    this.hud.get("bag").onclick = () => this.backpack();
+    this.hud.get("wheel").onclick = (e) => {
+      const target = (e.target as Element).closest<HTMLElement>("[data-slot]");
+      this.backpack(target ? Number(target.dataset.slot) : undefined);
+    };
     this.area = mode ? cfg.arena : cfg.chapter;
-    const p = (this.p = new Fighter(cfg.character));
+    const p = (this.p = new Fighter(
+      cfg.character,
+      false,
+      false,
+      cfg.job,
+      cfg.gear,
+    ));
     p.p.copy(sites[this.area]);
     p.p.z += 8;
     p.root.rotation.y = Math.PI;
@@ -169,6 +187,10 @@ export class Game {
   }
   pause = () => {
     if (!this.active || this.show || this.ended) return;
+    if (this.hud.wheel) {
+      this.backpack();
+      return;
+    }
     this.active = this.input.active = false;
     this.input.reset();
     track(-1);
@@ -250,6 +272,8 @@ export class Game {
       return;
     }
     if (this.mode === 1) {
+      p.energy = 100;
+      p.meter = 100;
       this.residents.update(p, dt, this.time, interact, this.hud);
       this.shards = this.shards.filter((m) => {
         m.rotation.y += dt * 2;
@@ -259,7 +283,17 @@ export class Game {
         fx("form");
         return false;
       });
-      if (!this.shards.length) this.finish(true);
+      if (!this.shards.length && !this.wave) {
+        this.wave = 1;
+        this.hud.say(
+          t(
+            "All shards found • Explore freely",
+            "همهٔ تکه‌ها پیدا شدند • گشت آزاد ادامه دارد",
+          ),
+          4,
+        );
+        p.energy = p.meter = 100;
+      }
       return;
     }
     if (e?.dead) {
@@ -306,6 +340,52 @@ export class Game {
       }
     }
   }
+  park() {
+    if (this.mode !== 1 || !cfg.parkour) return;
+    const a = this.p;
+    a.wall = null;
+    a.flight = false;
+    a.ground = true;
+    a.timer = a.charge = 0;
+    a.strike = false;
+    a.stamina = 100;
+    a.v.setScalar(0);
+    a.p.set(-25, 0, -33);
+    a.root.rotation.y = Math.PI;
+    this.camera.yaw = 0;
+    this.camera.pitch = -0.09;
+    this.camera.update(a, null, 1);
+    this.hud.say(
+      t("Sprint straight up the tower", "مستقیم به طرف برج بدوید"),
+      2,
+    );
+  }
+  backpack(slot?: number) {
+    if (!this.active || this.ended) return;
+    const h = this.hud;
+    if (slot !== undefined) {
+      cfg.gear = this.p.gear = slot;
+      save();
+      fx("ui");
+      h.say(gear()[slot].join(" · "), 1.1);
+    }
+    h.wheel = slot === undefined && !h.wheel;
+    h.get("wheel").hidden = !h.wheel;
+    h.get("wheel")
+      .querySelectorAll("button[data-slot]")
+      .forEach((b) =>
+        b.setAttribute(
+          "aria-pressed",
+          String(Number((b as HTMLElement).dataset.slot) === this.p.gear),
+        ),
+      );
+    this.input.reset();
+    this.ui
+      .querySelectorAll(".pressed")
+      .forEach((e) => e.classList.remove("pressed"));
+    const stick = this.ui.querySelector<HTMLElement>("[data-k=stick]")!;
+    stick.style.cssText = "";
+  }
   frame = (now: number) => {
     if (!this.active) return;
     const delta = Math.max(0, (now - this.last) * 0.001);
@@ -322,6 +402,12 @@ export class Game {
       return;
     } else {
       this.input.poll(dt);
+      if (this.input.tap("KeyB")) this.backpack();
+      for (let j = 0; j < 6; j++)
+        if (this.input.tap("Digit" + (j + 1))) this.backpack(j);
+      if (this.input.tap("KeyH")) this.hud.toggle();
+      if (this.hud.wheel) return;
+      if (this.input.tap("KeyP")) this.park();
       if (this.input.tap("Escape")) {
         this.pause();
         return;
@@ -344,14 +430,21 @@ export class Game {
         this.camera.yaw,
         this.camera.locked,
         this.mode === 7 ? Math.max(0, 90 - this.time) : this.time,
-        this.mode === 1 && this.residents.near
-          ? t("G • Talk + recharge", "G • گفتگو و شارژ")
-          : objective(
-              this.mode,
-              cfg.chapter,
-              this.wave,
-              5 - this.shards.length,
-            ),
+        this.p.wall
+          ? t("Wall run", "دیوارنوردی") +
+              " · " +
+              Math.round(this.p.p.y) +
+              t(" m", " متر")
+          : this.mode === 1 && this.residents.near
+            ? t("G • Talk + recharge", "G • گفتگو و شارژ")
+            : this.mode === 1 && !this.shards.length
+              ? t("Explore Astral Bay", "گردش آزاد در شهر")
+              : objective(
+                  this.mode,
+                  cfg.chapter,
+                  this.wave,
+                  5 - this.shards.length,
+                ),
         this.shards.map((s) => s.position),
       );
     }

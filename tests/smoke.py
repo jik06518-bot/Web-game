@@ -20,7 +20,7 @@ def wait_for(text):
 with sync_playwright() as pw:
     browser=pw.chromium.launch(executable_path=shutil.which("chromium"),args=['--no-sandbox','--enable-unsafe-swiftshader'])
     page=open_game(browser)
-    hit('lang');assert page.locator('html').get_attribute('dir')=='rtl'
+    assert page.locator('html').get_attribute('dir')=='rtl'
     hit('settings');page.locator('[data-key=quality]').select_option('0');hit('back');page.reload()
     assert page.locator('html').get_attribute('dir')=='rtl'
     hit('lang')
@@ -66,7 +66,7 @@ with sync_playwright() as pw:
     print('PASS mobile emulation: joystick, camera drag and blast in one gesture, pause and home')
     page.close()
     page=open_game(browser)
-    hit('settings');page.locator('[data-key=quality]').select_option('0');hit('back')
+    hit('lang');hit('settings');page.locator('[data-key=quality]').select_option('0');hit('back')
     if os.getenv('CHECK_OFFLINE'):
         page.wait_for_function("!!navigator.serviceWorker.controller")
         page.context.set_offline(True)
