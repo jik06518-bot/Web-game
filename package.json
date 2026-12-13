@@ -1,0 +1,28 @@
+{
+  "name": "astral-break",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host 0.0.0.0",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview --host 0.0.0.0",
+    "assets": "python3 scripts/fighter.py && node scripts/check.mjs",
+    "test": "node --experimental-strip-types --test tests/*.test.mjs",
+    "smoke": "python3 tests/smoke.py"
+  },
+  "dependencies": {
+    "@fontsource-variable/vazirmatn": "5.3.1",
+    "@fontsource/anton": "5.3.1",
+    "@fontsource/barlow-condensed": "5.3.1",
+    "lucide": "1.91.0",
+    "three": "0.187.0"
+  },
+  "devDependencies": {
+    "@types/three": "0.187.0",
+    "gltf-validator": "2.0.0-dev.3.10",
+    "prettier": "3.10.2",
+    "typescript": "5.9.3",
+    "vite": "8.4.2"
+  }
+}
