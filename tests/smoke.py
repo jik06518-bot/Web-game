@@ -64,3 +64,21 @@ with sync_playwright() as pw:
     page.locator('[data-k=pause]').tap();hit('home')
     assert not errors,errors
     print('PASS mobile emulation: joystick, camera drag and blast in one gesture, pause and home')
+    page.close()
+    page=open_game(browser)
+    hit('settings');page.locator('[data-key=quality]').select_option('0');hit('back')
+    if os.getenv('CHECK_OFFLINE'):
+        page.wait_for_function("!!navigator.serviceWorker.controller")
+        page.context.set_offline(True)
+        page.reload()
+        print('PASS offline reload')
+    for mode in [1,2,3,5,6,7]:
+        hit('modes');hit('mode'+str(mode));hit('start');ready()
+        if mode==1:
+            page.keyboard.press('g')
+            page.wait_for_function("document.querySelector('#notice').textContent.includes('Gold dots')")
+        else:
+            assert page.locator('#enemy').is_visible()
+        page.keyboard.press('Escape');hit('home')
+    assert not errors,errors
+    print('PASS guides, Arcade, Versus, Survival, Boss Rush and Time Attack entry')

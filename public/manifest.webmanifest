@@ -1,0 +1,14 @@
+{
+  "name":"Astral Break — Action RPG",
+  "short_name":"Astral Break",
+  "display":"standalone",
+  "orientation":"landscape",
+  "start_url":"./",
+  "scope":"./",
+  "theme_color":"#08122c",
+  "background_color":"#08122c",
+  "icons":[
+    {"src":"icon192.png","type":"image/png","sizes":"192x192"},
+    {"src":"icon512.png","type":"image/png","sizes":"512x512"}
+  ]
+}

@@ -359,3 +359,14 @@ document.addEventListener("keydown", (e) => {
 });
 dir();
 home();
+if (
+  import.meta.env.PROD &&
+  import.meta.env.MODE !== "portable" &&
+  "serviceWorker" in navigator
+) {
+  window.addEventListener("load", () =>
+    navigator.serviceWorker
+      .register("./sw.js")
+      .catch((error) => console.warn("Offline cache unavailable", error)),
+  );
+}
