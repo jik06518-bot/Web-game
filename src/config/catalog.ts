@@ -69,6 +69,10 @@ export const levels = () => [
   t("EX", "ویژه"),
 ];
 export const bindings = () => [
+  ["B / 1–6", t("Backpack / Quick swap", "کوله‌پشتی / تعویض سریع")],
+  ["P", t("Free Roam • parkour tower", "گشت آزاد • تمرین پارکور برج")],
+  ["H", t("Toggle actions", "باز و بسته کردن دکمه‌ها")],
+  ["Shift + W", t("Run up a wall", "دویدن روی دیوار")],
   ["WASD", t("Move", "حرکت")],
   ["Mouse", t("Drag to orbit", "چرخش با کشیدن")],
   ["Shift", t("Sprint / Boost", "شتاب")],
@@ -83,7 +87,7 @@ export const bindings = () => [
   ["X", t("Ultimate burst", "انفجار نهایی")],
   ["V", t("Guard / Parry", "دفاع / دفع")],
   ["Z", t("Dash / Evade", "جهش / جاخالی")],
-  ["T", t("Blink behind rival", "انتقال پشت حریف")],
+  ["T", t("Blink", "انتقال سریع یا پشت حریف")],
   ["G", t("Interact", "تعامل")],
   ["Esc", t("Pause", "توقف")],
 ];

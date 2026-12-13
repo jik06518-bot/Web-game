@@ -1,3 +1,5 @@
+import { climb, wallAt } from "../physics/parkour";
+import { jobs } from "../config/kit";
 import { Vector3 } from "three";
 import { Fighter } from "../characters/fighter";
 import { attacks, beamPower, type Attack } from "./rules";
@@ -13,7 +15,13 @@ import type { Follow } from "../camera/follow";
 export const center = (a: Fighter) => a.p.clone().add(new Vector3(0, 1.2, 0));
 export class Battle {
   enemy: Fighter | null = null;
-  shots: { pos: Vector3; v: Vector3; owner: Fighter; life: number }[] = [];
+  shots: {
+    pos: Vector3;
+    v: Vector3;
+    owner: Fighter;
+    life: number;
+    gear: number;
+  }[] = [];
   stats = { hits: 0, max: 0, attempts: 0, damage: 0, dodges: 0 };
   power = 0;
   freeze = 0;
@@ -32,10 +40,29 @@ export class Battle {
   act = (a: Fighter, k: Attack) => {
     const [, length, wind] = attacks[k],
       p = a === this.player;
-    const slow = p ? 1 : k === "beam" ? 3 : 1.55;
+    const slow = p
+      ? k === "orb" && a.gear === 2
+        ? 0.62
+        : a.gear === 5
+          ? 1.22
+          : 1
+      : k === "beam"
+        ? 3
+        : 1.55;
     a.act(k, length * slow, wind * slow);
     a.guard = false;
     if (p) this.stats.attempts++;
+    if (
+      k === "burst" &&
+      p &&
+      a.job === 0 &&
+      this.enemy &&
+      a.p.distanceTo(this.enemy.p) < 14
+    ) {
+      const offset = this.enemy.p.clone().sub(a.p);
+      offset.y = 0;
+      a.v.copy(offset.normalize().multiplyScalar(23));
+    }
     const b = p ? this.enemy : this.player;
     if (b) {
       a.face(b.p);
@@ -105,6 +132,8 @@ export class Battle {
     if (b.guard) b.stamina = Math.max(0, b.stamina - (force ? 64 : 24));
     const guarding = b.guard && b.stamina > 0;
     const amount =
+      (b.job === 3 ? 0.8 : b.job === 6 && guarding ? 0.34 : 1) *
+      (a.job === 5 && !["beam", "orb"].includes(key) ? 1.38 : 1) *
       base *
       a.style[3] *
       roster[a.id][4] *
@@ -174,7 +203,8 @@ export class Battle {
     if (k === "orb") {
       this.shots.push({
         pos: start,
-        v: dir.multiplyScalar(35),
+        gear: a.gear,
+        v: dir.multiplyScalar(a.gear === 2 ? 47 : a.gear === 4 ? 23 : 35),
         owner: a,
         life: 1.4,
       });
@@ -185,7 +215,7 @@ export class Battle {
       range: number = attacks[k][3];
     if (k === "beam") {
       const beam = beamPower(a === this.player ? this.power : 0.94);
-      damage = beam.damage;
+      damage = beam.damage * (a.job === 4 ? 1.28 : 1);
       range = beam.range;
       for (let r = 0.25; r < range; r += 0.4)
         if (blocked(start.clone().addScaledVector(dir, r))) {
@@ -222,9 +252,20 @@ export class Battle {
       fx("beam");
       if (range < beam.range) this.effects.burst(target, a.color, 2);
     } else if (k === "burst") {
-      this.effects.burst(start, a.color, 13);
+      range = [13, 17, 14, 9, 24, 10, 16][a.job];
+      damage = [62, 47, 70, 44, 74, 95, 78][a.job];
+      this.effects.burst(start, a.color, range);
+      if (a.job === 1) a.hp = Math.min(a.max, a.hp + 37);
+      if (a.job === 3) a.inv = 3;
+      if (a.job === 6 || a.job === 0)
+        this.effects.ray(start, end, 0.22, a.color);
       fx("beam");
     } else {
+      if (a.gear === 1 || a.gear === 5) {
+        range += a.gear === 1 ? 1.7 : 0.8;
+        damage *= a.gear === 5 ? 1.7 : 1.22;
+        this.effects.arc(start, a.root.rotation.y, a.color, a.gear === 5);
+      }
       const m = this.effects.add(
         "ring",
         start.clone().addScaledVector(dir, 0.72),
@@ -257,6 +298,7 @@ export class Battle {
     }
     if (this.unlimited) p.energy = p.meter = 100;
     if (p.stun || p.dead) {
+      p.wall = null;
       p.guard = false;
       p.v.x *= 0.95;
       p.v.z *= 0.95;
@@ -266,18 +308,24 @@ export class Battle {
       new Vector3(0, 1, 0),
       cam.locked && e ? Math.atan2(p.p.x - e.p.x, p.p.z - e.p.z) : cam.yaw,
     );
+    if (p.wall) {
+      climb(p, i.move.x, i.move.y, i.tap("Space") || !cfg.parkour, dt);
+      return;
+    }
     if (!p.dash && p.stamina >= 21 && tap("Z")) {
       if (dir.lengthSq() < 0.02)
         dir.copy(p.root.getWorldDirection(new Vector3()));
       p.act("dash", 0.19);
       p.inv = 0.25;
-      p.dash = 0.63;
+      p.dash = p.job === 0 ? 0.37 : 0.63;
       p.stamina -= 21;
       p.v.copy(dir.normalize().multiplyScalar(29));
       p.charge = 0;
       fx("boost");
     }
     if (p.busy) {
+      if (p.action === "vault") return;
+      if (p.action === "burst" && p.job === 0 && p.strike) return;
       if (p.action === "dash") {
         this.effects.add("orb", center(p), p.color, 0.43, 0.2, 0.26);
         return;
@@ -309,20 +357,57 @@ export class Battle {
         i.stick.length() > 0.91) &&
       p.stamina > 1;
     const speed =
-      (p.guard ? 2 : p.flight ? (fast ? 32 : 12) : fast ? 14 : 7) *
+      (p.guard ? 2 : p.flight ? (fast ? 32 : 12) : fast ? 23 : 7) *
       p.style[4] *
       roster[p.id][5];
-    if (fast && dir.length()) p.stamina -= dt * 7;
+    if (
+      !p.flight &&
+      cfg.parkour &&
+      p.stamina > 10 &&
+      (fast || !p.ground) &&
+      dir.length() > 0.3
+    ) {
+      p.wall = wallAt(p.p, dir);
+      if (p.wall) {
+        p.v.set(0, 0, 0);
+        p.ground = false;
+        cam.locked = false;
+        cam.yaw = Math.atan2(p.wall.normal.x, p.wall.normal.z);
+        cam.pitch = -0.1;
+        this.hud.say(
+          t("Wall run • Jump to leap", "دیوارنوردی • برای جدا شدن بپر"),
+          1.4,
+        );
+        return;
+      }
+    }
+    if (fast && dir.length()) p.stamina = Math.max(0, p.stamina - dt * 27);
     p.v.x = dir.x * speed;
     p.v.z = dir.z * speed;
     if (cam.locked && e) p.face(e.p);
     else if (dir.lengthSq() > 0.01) p.face(p.p.clone().add(dir));
     if (p.guard) return;
-    if (e && tap("T") && !p.blink && p.energy >= 18) {
-      p.blink = 2.8;
+    if (tap("T") && !p.blink && p.energy >= 18) {
+      p.blink = p.job === 2 ? 0.36 : 0.86;
       p.energy -= 18;
-      this.evade(p, e);
-      cam.locked = true;
+      if (e && cam.locked && p.p.distanceTo(e.p) < 40) this.evade(p, e);
+      else {
+        const step =
+          dir.lengthSq() > 0
+            ? dir.clone().normalize()
+            : p.root.getWorldDirection(new Vector3());
+        const from = center(p);
+        for (let n = 0; n < 36; n++) {
+          const q = p.p.clone().addScaledVector(step, 0.4);
+          if (blocked(q) || Math.abs(q.x) > 105 || q.z < -115 || q.z > 85)
+            break;
+          p.p.copy(q);
+        }
+        this.effects.ray(from, center(p), 0.08, p.color);
+        this.effects.burst(center(p), p.color);
+        p.inv = 0.17;
+        fx("boost");
+      }
       return;
     }
     if (!p.cool && tap("R") && p.energy >= 7) {
@@ -360,12 +445,24 @@ export class Battle {
     } else if (tap("X") && p.meter >= 100) {
       p.meter = 0;
       p.inv = 0.65;
+      if (e && p.job === 2) this.evade(p, e);
+
+      this.hud.say(jobs()[p.job][1], 1.3);
       this.act(p, "burst");
+      if (p.job === 1 || p.job === 4) p.v.y = 7;
     } else if ((held("L") || tap("L")) && p.energy >= 9) {
       p.energy -= 9;
       this.act(p, "orb");
     } else if (tap("K")) this.act(p, p.ground ? "launch" : "slam");
     else if (held("J") || tap("J")) {
+      if ([2, 3, 4].includes(p.gear) && p.energy >= 6) {
+        p.energy -= 6;
+        if (p.gear === 3) {
+          this.power = 0.32;
+          this.act(p, "beam");
+        } else this.act(p, "orb");
+        return;
+      }
       this.act(
         p,
         (["left", "right", "kick", "launch"] as const)[p.chain++ % 4],
@@ -408,10 +505,12 @@ export class Battle {
         p.v.addScaledVector(n, -2);
       }
     }
-    move(p, dt);
+    if (!p.wall) move(p, dt);
     this.resolve(p, e);
     if (e) this.resolve(e, p);
     this.shots = this.shots.filter((s) => {
+      if (s.gear === 4 && e && s.owner === p)
+        s.v.lerp(center(e).sub(s.pos).normalize().multiplyScalar(23), 0.22);
       s.pos.addScaledVector(s.v, dt);
       s.life -= dt;
       const target = s.owner === p ? e : p;
@@ -420,7 +519,12 @@ export class Battle {
         return false;
       }
       if (target && center(target).distanceTo(s.pos) < 1) {
-        this.hit(s.owner, target, "orb", 13);
+        this.hit(
+          s.owner,
+          target,
+          "orb",
+          s.gear === 2 ? 10 : s.gear === 4 ? 21 : 13,
+        );
         return false;
       }
       this.effects.add("orb", s.pos, s.owner.color, 0.26, 0.115, 0.85);

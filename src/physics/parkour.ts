@@ -1,0 +1,94 @@
+import { Vector3, Matrix4, Quaternion } from "three";
+import { solids } from "./map.ts";
+import type { Fighter } from "../characters/fighter";
+const up = new Vector3(0, 1, 0);
+export type Wall = {
+  normal: Vector3;
+  height: number;
+  side: number;
+  width: number;
+  plane: number;
+};
+// A wall uses an outward normal, a horizontal tangent and an elevation span.
+export function wallAt(p: Vector3, dir: Vector3): Wall | null {
+  for (const o of solids) {
+    for (const axis of ["x", "z"] as const) {
+      const other = axis === "x" ? "z" : "x",
+        width = axis === "x" ? o.d : o.w;
+      const sign = Math.sign(p[axis] - o[axis]),
+        plane = o[axis] + sign * (axis === "x" ? o.w : o.d);
+      const gap = (p[axis] - plane) * sign;
+      if (
+        !sign ||
+        gap < 0 ||
+        gap > 1.2 ||
+        p.y >= o.y - 0.2 ||
+        Math.abs(p[other] - o[other]) >= width ||
+        dir[axis] * sign > -0.35
+      )
+        continue;
+      const normal = new Vector3();
+      normal[axis] = sign;
+      return { normal, height: o.y, plane, side: o[other], width };
+    }
+  }
+  return null;
+}
+export function climb(
+  a: Fighter,
+  x: number,
+  y: number,
+  jump: boolean,
+  dt: number,
+) {
+  const wall = a.wall!;
+  const n = wall.normal,
+    tangent = up.clone().cross(n);
+  const axis = n.x ? "x" : "z",
+    other = n.x ? "z" : "x";
+  a.p[axis] = wall.plane + n[axis] * 0.31;
+  a.v.copy(tangent).multiplyScalar(x * 7);
+  a.v.y = -y * 10;
+  if (jump || a.stamina < 1 || a.stun || a.dead || (a.p.y < 0.2 && y > 0)) {
+    a.v.copy(n).multiplyScalar(jump ? 10 : 4);
+    a.v.y = jump ? 10 : 0;
+    a.wall = null;
+    a.act("vault", 0.32);
+    a.ground = false;
+    return;
+  }
+  a.stamina = Math.max(0, a.stamina - 6 * dt);
+  a.p.addScaledVector(a.v, dt);
+  a.p[other] = Math.max(
+    wall.side - wall.width + 0.12,
+    Math.min(wall.side + wall.width - 0.12, a.p[other]),
+  );
+  if (a.p.y >= wall.height - 0.06) {
+    a.p.y = wall.height + 0.2;
+    a.p.addScaledVector(n, -1.15);
+    a.v.copy(n).multiplyScalar(-6);
+    a.v.y = 3;
+    a.wall = null;
+    a.act("vault", 0.27);
+  }
+}
+export function orient(a: Fighter, dt: number) {
+  const model = a.avatar?.root;
+  if (!model) return;
+  const target = new Quaternion();
+  if (a.wall) {
+    const n = a.wall.normal,
+      forward = up
+        .clone()
+        .multiplyScalar(a.v.y)
+        .add(new Vector3(a.v.x, 0, a.v.z));
+    if (forward.length() < 0.1) forward.copy(up);
+    forward.normalize();
+    target.setFromRotationMatrix(
+      new Matrix4().makeBasis(n.clone().cross(forward), n, forward),
+    );
+    target.premultiply(a.root.quaternion.clone().invert());
+  }
+  target.multiply(new Quaternion().setFromAxisAngle(up, Math.PI));
+  model.quaternion.slerp(target, 1 - Math.exp(-dt * 15));
+}

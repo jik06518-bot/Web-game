@@ -1,6 +1,10 @@
 const key = "astral-break-v1";
 export const defaults = {
-  fa: false,
+  fa: true,
+  job: 0,
+  gear: 0,
+  layout: 0,
+  parkour: true,
   sound: true,
   music: 35,
   sfx: 60,

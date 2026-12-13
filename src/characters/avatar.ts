@@ -1,3 +1,4 @@
+import { Kit } from "./gear";
 import * as T from "three";
 import { clone } from "three/examples/jsm/utils/SkeletonUtils.js";
 import type { Fighter } from "./fighter";
@@ -97,6 +98,7 @@ export class Avatar {
   power = { value: new T.Color() };
   awakened = { value: 0 };
   height: number;
+  kit: Kit;
   constructor(
     public actor: Fighter,
     template: T.Group,
@@ -136,6 +138,7 @@ export class Avatar {
       band.position.y = -0.009;
       collar.add(band);
     } else scarf.visible = false;
+    this.kit = new Kit(actor, this.joint);
     this.update(0, 1);
   }
   update(time: number, dt: number) {
@@ -193,6 +196,7 @@ export class Avatar {
         Math.min(0.19, a.v.length() * 0.011);
       o.rotation.z = 0.034 * Math.sin(time * 3 + i);
     });
+    this.kit.update(dt);
     const blink = Math.max(
       0,
       1 - Math.abs(((time + 1.23 * a.id) % 3.52) - 2.1) * 12,

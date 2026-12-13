@@ -317,7 +317,13 @@ export function buildBay(scene: T.Scene) {
   }
   for (const x of [-96, -66, -51, -25, 25, 51, 66, 96])
     for (const z of [-89, -70, -50, 51])
-      tower(x, z, 10 + rand() * 3, 11, 8 + rand() ** 2 * 45);
+      tower(
+        x,
+        z,
+        10 + rand() * 3,
+        11,
+        (x === -25 && z === -50 ? 20 : 8) + rand() ** 2 * 45,
+      );
   for (const x of [-95, -65, -52, 94])
     for (const z of [-14, 3, 20]) tower(x, z, 11, 12, 7 + rand() * 17);
   for (let j = 0; j < 15; j++)

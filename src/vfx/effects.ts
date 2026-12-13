@@ -1,5 +1,6 @@
 import * as T from "three";
 const shape = {
+  arc: new T.RingGeometry(0.82, 1, 44, 1, 0.28, Math.PI - 0.56),
   ring: new T.TorusGeometry(1, 0.024, 5, 40),
   spark: new T.OctahedronGeometry(),
   beam: new T.CylinderGeometry(1, 1, 1, 10),
@@ -58,6 +59,19 @@ export class Effects {
       m.scale.set(r * i, d.length(), r * i);
       m.quaternion.setFromUnitVectors(up, d.normalize());
       d.copy(q).sub(p);
+    }
+  }
+  arc(p: T.Vector3, yaw: number, c: number, heavy = false) {
+    for (const i of [0, 1, 2]) {
+      const slash = this.add(
+        "arc",
+        p,
+        i === 1 ? 0xffffff : c,
+        (heavy ? 2.45 : 2) + i * 0.14,
+        0.16 + 0.048 * i,
+        0.86 - i * 0.15,
+      );
+      slash.rotation.set(Math.PI / 2 + 0.24, yaw, 0.12 * i - 0.11, "YXZ");
     }
   }
   burst(p: T.Vector3, c: number, r = 2) {

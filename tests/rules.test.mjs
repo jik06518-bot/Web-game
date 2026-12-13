@@ -45,3 +45,39 @@ test("walls stop horizontal movement, rooftops support landing", () => {
   assert.equal(floor(4, 0, 6), 6);
   solids.pop();
 });
+
+import { climb, wallAt } from "../src/physics/parkour.ts";
+test("parkour attaches to each facade, traverses, vaults and leaps away", () => {
+  solids.push({ x: 0, z: 0, w: 4, d: 4, y: 10 });
+  for (const n of [
+    new Vector3(1, 0, 0),
+    new Vector3(-1, 0, 0),
+    new Vector3(0, 0, 1),
+    new Vector3(0, 0, -1),
+  ]) {
+    const p = n.clone().multiplyScalar(4.6);
+    const a = {
+      p,
+      v: new Vector3(),
+      stamina: 100,
+      act(k) {
+        this.key = k;
+      },
+    };
+    assert.equal(wallAt(p, n), null);
+    a.wall = wallAt(p, n.clone().negate());
+    assert.ok(a.wall);
+    climb(a, 0.4, -1, false, 0.1);
+    assert.equal(p.y, 1);
+    climb(a, 0, -1, true, 0.02);
+    assert.equal(a.wall, null);
+    assert.ok(a.v.dot(n) > 0 && a.v.y > 0);
+    a.wall = wallAt(p, n.clone().negate());
+    a.p.y = 9.9;
+    climb(a, 0, -1, false, 0.02);
+    assert.equal(a.wall, null);
+    assert.ok(a.p.y > 10 && !blocked(a.p));
+    assert.equal(a.key, "vault");
+  }
+  solids.pop();
+});

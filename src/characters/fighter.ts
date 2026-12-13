@@ -1,3 +1,4 @@
+import type { Wall } from "../physics/parkour";
 import { Avatar } from "./avatar";
 import * as T from "three";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
@@ -15,6 +16,11 @@ export async function fightersReady() {
 }
 export class Fighter {
   avatar?: Avatar;
+  job = 0;
+  gear = 0;
+  wall: Wall | null = null;
+  pace = 0;
+  hover = 0;
   root = new T.Group();
   p = this.root.position;
   v = new T.Vector3();
@@ -54,7 +60,11 @@ export class Fighter {
     public id: number,
     public npc = false,
     public boss = false,
+    job = 0,
+    gear = 0,
   ) {
+    this.job = job;
+    this.gear = gear;
     this.mat = ink(id);
     const body = models[3].clone();
     this.root.add(body);
@@ -66,7 +76,12 @@ export class Fighter {
       body.visible = false;
       this.avatar = new Avatar(this, models[id]);
     }
-    this.hp = this.max = Math.round(120 * roster[id][6] * (boss ? 1.65 : 1));
+    this.hp = this.max = Math.round(
+      120 *
+        roster[id][6] *
+        (job === 3 ? 1.32 : job === 5 ? 1.22 : 1) *
+        (boss ? 1.65 : 1),
+    );
     this.root.scale.setScalar(
       boss ? 1.15 : id === 1 ? 1.04 : id === 2 ? 0.96 : 1,
     );
@@ -119,10 +134,12 @@ export class Fighter {
     this.mat.uniforms.hot.value = Math.min(0.85, this.flash * 8);
     this.stamina = Math.min(
       100,
-      this.stamina + (this.guard || this.dash ? 0 : 19 * dt),
+      this.stamina + (this.guard || this.dash || this.wall ? 0 : 19 * dt),
     );
     this.energy = T.MathUtils.clamp(
-      this.energy + dt * ((this.charge ? 0 : 5) - this.style[6] * 1.7),
+      this.energy +
+        dt *
+          ((this.charge ? 0 : this.job === 4 ? 13 : 5) - this.style[6] * 1.7),
       0,
       100,
     );
