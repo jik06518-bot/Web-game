@@ -1,0 +1,350 @@
+import * as T from "three";
+import { Fighter, fightersReady } from "../characters/fighter";
+import { buildBay } from "../world/bay";
+import { floor, sites } from "../physics/map";
+import { pose } from "../animation/pose";
+import { Controls } from "../input/controls";
+import { Follow } from "../camera/follow";
+import { Effects } from "../vfx/effects";
+import { Battle, center } from "../combat/battle";
+import { rank } from "../combat/rules";
+import { Hud } from "../ui/hud";
+import { Quality } from "../rendering/quality";
+import { cfg, save, t } from "../save/profile";
+import { fx, track } from "../audio/sound";
+import { objective, stages, waves } from "../missions/stages";
+import { areas } from "../config/catalog";
+import { icon } from "../ui/icons";
+const V = T.Vector3;
+export class Game {
+  renderer: T.WebGLRenderer;
+  scene = new T.Scene();
+  camera = new Follow();
+  effects = new Effects(this.scene);
+  input: Controls;
+  quality: Quality;
+  world = buildBay(this.scene);
+  p!: Fighter;
+  hud!: Hud;
+  battle!: Battle;
+  active = false;
+  show = false;
+  time = 0;
+  mode = 0;
+  wave = 0;
+  area = 0;
+  last = 0;
+  acc = 0;
+  between = 0;
+  ended = false;
+  spar = false;
+  shards: T.Mesh[] = [];
+  crystal = new T.OctahedronGeometry(0.69);
+  gold = new T.MeshBasicMaterial({ color: 0xffde12 });
+  constructor(
+    canvas: HTMLCanvasElement,
+    private ui: HTMLElement,
+    private onPause: () => void,
+    private onEnd: (r: { title: string; html: string }) => void,
+  ) {
+    this.renderer = new T.WebGLRenderer({
+      canvas,
+      antialias: true,
+      powerPreference: "high-performance",
+    });
+    this.input = new Controls(canvas, this.pause);
+    this.quality = new Quality(this.renderer, this.camera.cam);
+    window.addEventListener("resize", this.quality.resize);
+    this.renderer.setAnimationLoop(this.frame);
+  }
+  remove(a?: Fighter | null) {
+    if (a) {
+      this.scene.remove(a.root);
+      a.mat.dispose();
+    }
+  }
+  stop() {
+    this.active = this.show = this.input.active = false;
+    this.input.reset();
+    this.remove(this.p);
+    this.remove(this.battle?.enemy);
+    this.shards.forEach((m) => this.scene.remove(m));
+    this.shards = [];
+    this.effects.tick(999);
+  }
+  async preview() {
+    this.stop();
+    await fightersReady();
+    this.show = true;
+    this.active = true;
+    this.time = 0;
+    this.last = performance.now();
+    this.quality.resize();
+    this.p = new Fighter(cfg.character);
+    this.scene.add(this.p.root);
+    this.p.p.set(0, 0, 5);
+    this.p.root.rotation.y = -0.44;
+    const cam = this.camera.cam;
+    cam.position.set(0, 1.5, 8.48);
+    cam.fov = 43;
+    cam.updateProjectionMatrix();
+    cam.lookAt(
+      innerWidth > innerHeight ? -1 : 0,
+      innerWidth > innerHeight ? 1.15 : 0.37,
+      5,
+    );
+  }
+  spawn() {
+    const m = this.mode;
+    this.remove(this.battle.enemy);
+    const boss =
+      m === 6 ||
+      (m === 0 && cfg.chapter === 2 && this.wave === 2) ||
+      (m === 5 && this.wave % 4 === 3);
+    const id = [3, 4, 8].includes(m)
+      ? cfg.foe
+      : (this.wave + this.area + 1) % 3;
+    const e = new Fighter(id, false, boss);
+    if (m === 0 && cfg.chapter === 0) e.hp = e.max = 90;
+    e.p.copy(sites[this.area]);
+    e.p.z -= 4;
+    e.face(this.p.p);
+    if (m === 4 || m === 8) e.think = 9999;
+    this.battle.enemy = e;
+    this.scene.add(e.root);
+    this.effects.burst(center(e), e.color);
+    this.camera.locked = true;
+    track(boss ? 3 : 2);
+  }
+  async start(mode: number) {
+    this.stop();
+    await fightersReady();
+    this.mode = mode;
+    this.wave = this.time = this.between = this.acc = 0;
+    this.ended = this.spar = false;
+    this.hud = new Hud(this.ui, mode);
+    this.input.bind(this.ui);
+    this.area = mode ? cfg.arena : cfg.chapter;
+    const p = (this.p = new Fighter(cfg.character));
+    p.p.copy(sites[this.area]);
+    p.p.z += 8;
+    p.root.rotation.y = Math.PI;
+    this.scene.add(p.root);
+    this.battle = new Battle(
+      p,
+      mode,
+      this.input,
+      this.hud,
+      this.effects,
+      this.camera,
+    );
+    if (mode !== 1) this.spawn();
+    else {
+      track(1);
+      for (const [x, y, z] of [
+        [0, 2, 0],
+        [10, 6, -23],
+        [0, 13, -69],
+        [40, 20, -42],
+        [64, 25, -18],
+      ]) {
+        const m = new T.Mesh(this.crystal, this.gold);
+        m.position.set(x, y, z);
+        m.scale.y = 1.6;
+        this.shards.push(m);
+        this.scene.add(m);
+      }
+    }
+    this.camera.yaw = 0;
+    this.camera.pitch = 0.2;
+    this.camera.shake = 0;
+    this.camera.update(p, this.battle.enemy, 1);
+    this.hud.say(
+      mode === 0
+        ? "0" + (cfg.chapter + 1) + "   /   " + stages()[cfg.chapter][0]
+        : areas()[this.area],
+      2.35,
+    );
+    this.resume();
+  }
+  pause = () => {
+    if (!this.active || this.show || this.ended) return;
+    this.active = this.input.active = false;
+    this.input.reset();
+    track(-1);
+    this.onPause();
+  };
+  resume() {
+    this.quality.resize();
+    this.active = this.input.active = true;
+    this.last = performance.now();
+    this.hud.scale();
+    track(this.mode === 1 ? 1 : this.battle.enemy?.boss ? 3 : 2);
+  }
+  finish(win: boolean) {
+    this.ended = true;
+    this.input.active = false;
+    track(-1);
+    if (win) {
+      fx("clear");
+      this.p.act("win", 1.22);
+    }
+    const s = this.battle.stats,
+      r = rank(this.time, s.max, s.hits, s.attempts, s.damage, s.dodges);
+    const next = win && !this.mode && cfg.chapter < 2;
+    const id = String(this.mode);
+    if (win || this.mode === 5) {
+      const old = cfg.records[id];
+      if (!old || old.score < r.score) cfg.records[id] = r;
+      if (next) cfg.chapter++;
+      else if (!this.mode) cfg.done = true;
+      save();
+    }
+    const title = win
+      ? next
+        ? t("Gate restored", "دروازه باز شد")
+        : t("Mission clear", "مأموریت کامل شد")
+      : t("Defeated", "شکست");
+    this.hud.say(title);
+    this.between = 1.25;
+    this.result = {
+      title,
+      html: `<h2>${r.rank} · ${r.score}</h2><p>${t("Time", "زمان")} ${r.time}s &nbsp; / &nbsp; ${t("Best combo", "بهترین زنجیره")} ${s.max} &nbsp; / &nbsp; ${t("Damage taken", "آسیب دریافتی")} ${Math.round(s.damage)}<br>${t("Rivals defeated", "حریفان شکست‌خورده")} ${this.wave}</p>
+ <button class="row primary" data-a="${next ? "next" : "restart"}">${icon("Play")}${next ? t("Next chapter", "فصل بعد") : t("Play again", "دوباره")}</button>
+ <button class="row" data-a="home">${icon("House")}${t("Main menu", "منوی اصلی")}</button>`,
+    };
+  }
+  result = { title: "", html: "" };
+  step(dt: number) {
+    const b = this.battle,
+      e = b.enemy,
+      p = this.p;
+    if (b.freeze > 0) {
+      b.freeze -= dt;
+      return;
+    }
+    this.effects.tick(dt);
+    if (this.ended) {
+      this.between -= dt;
+      if (this.between <= 0) {
+        this.active = false;
+        this.onEnd(this.result);
+      }
+      return;
+    }
+    this.time += dt;
+    if (this.input.tap("KeyG") && e && [4, 8].includes(this.mode)) {
+      this.spar = !this.spar;
+      e.think = this.spar ? 0.3 : 9999;
+      e.phase = 0;
+      this.hud.say(
+        this.spar
+          ? t("Rival active", "حریف فعال")
+          : t("Rival passive", "حریف غیرفعال"),
+      );
+    }
+    b.step(dt);
+    if (p.dead || (this.mode === 7 && this.time >= 90)) {
+      this.finish(false);
+      return;
+    }
+    if (this.mode === 1) {
+      this.shards = this.shards.filter((m) => {
+        m.rotation.y += dt * 2;
+        if (m.position.distanceTo(center(p)) > 2.5) return true;
+        this.scene.remove(m);
+        this.effects.burst(m.position, 0xffd534);
+        fx("form");
+        return false;
+      });
+      if (!this.shards.length) this.finish(true);
+      return;
+    }
+    if (e?.dead) {
+      this.between += dt;
+      if (this.between >= 1.13) {
+        this.between = 0;
+        this.wave++;
+        if (this.wave >= waves(this.mode, cfg.chapter)) {
+          this.finish(true);
+          return;
+        }
+        p.hp = Math.min(p.max, p.hp + (this.mode === 5 ? 9 : 35));
+        b.shots = [];
+        this.spawn();
+        this.hud.say(t("Wave ", "موج ") + (this.wave + 1));
+      }
+    }
+  }
+  drawActor(a: Fighter, dt: number) {
+    pose(a, this.time, dt);
+    const pos = a.p.clone();
+    pos.y = floor(pos.x, pos.z, pos.y) + 0.043;
+    const shadow = this.effects.add("disc", pos, 0x1d2645, 0.68, 0.1, 0.36);
+    shadow.rotation.x = -Math.PI / 2;
+    shadow.scale.y = 0.74;
+    if (a.form || a.guard) {
+      const aura = this.effects.add(
+        "orb",
+        center(a),
+        a.guard ? 0x4abfff : a.color,
+        a.guard ? 1.46 : 0.73,
+        0.13,
+        0.14,
+      );
+      if (!a.guard) {
+        aura.scale.y = 1.37;
+        const s = center(a);
+        s.x += Math.random() - 0.5;
+        s.z += Math.random() - 0.5;
+        s.y -= 0.91;
+        const m = this.effects.add("spark", s, a.color, 0.045, 0.58, 0.72);
+        m.userData.v = new V(0, 5 + Math.random() * 4, 0);
+        m.scale.y = 0.41;
+      }
+    }
+  }
+  frame = (now: number) => {
+    if (!this.active) return;
+    const delta = Math.max(0, (now - this.last) * 0.001);
+    this.last = now;
+    const dt = Math.min(0.1, delta);
+    this.quality.monitor(delta);
+    const cam = this.camera.cam;
+    if (this.show) {
+      this.time += dt;
+      this.p.root.rotation.y = -0.42 + Math.sin(this.time * 0.72) * 0.51;
+      this.effects.tick(dt);
+      this.drawActor(this.p, dt);
+    } else {
+      this.input.poll(dt);
+      if (this.input.tap("Escape")) {
+        this.pause();
+        return;
+      }
+      this.acc += dt;
+      while (this.acc >= 1 / 60 && this.active) {
+        this.step(1 / 60);
+        this.acc -= 1 / 60;
+      }
+      const e = this.battle.enemy;
+      this.camera.update(this.p, e, dt);
+      cam.updateMatrixWorld();
+      this.drawActor(this.p, dt);
+      if (e) this.drawActor(e, dt);
+      this.hud.update(
+        this.p,
+        e,
+        cam,
+        dt,
+        this.camera.yaw,
+        this.camera.locked,
+        this.mode === 7 ? Math.max(0, 90 - this.time) : this.time,
+        objective(this.mode, cfg.chapter, this.wave, 5 - this.shards.length),
+        this.shards.map((s) => s.position),
+      );
+    }
+    this.world(this.time, cam, this.mode === 8 && cfg.dusk && !this.show);
+    this.renderer.render(this.scene, cam);
+  };
+}

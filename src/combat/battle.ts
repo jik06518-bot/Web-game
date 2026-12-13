@@ -1,0 +1,430 @@
+import { Vector3 } from "three";
+import { Fighter } from "../characters/fighter";
+import { attacks, beamPower, type Attack } from "./rules";
+import { roster } from "../config/catalog";
+import { cfg, t } from "../save/profile";
+import { fx } from "../audio/sound";
+import { blocked, move, floor } from "../physics/map";
+import { duel } from "../ai/duel";
+import type { Controls } from "../input/controls";
+import type { Hud } from "../ui/hud";
+import type { Effects } from "../vfx/effects";
+import type { Follow } from "../camera/follow";
+export const center = (a: Fighter) => a.p.clone().add(new Vector3(0, 1.2, 0));
+export class Battle {
+  enemy: Fighter | null = null;
+  shots: { pos: Vector3; v: Vector3; owner: Fighter; life: number }[] = [];
+  stats = { hits: 0, max: 0, attempts: 0, damage: 0, dodges: 0 };
+  power = 0;
+  freeze = 0;
+  counter = 0;
+  constructor(
+    public player: Fighter,
+    public mode: number,
+    private input: Controls,
+    private hud: Hud,
+    private effects: Effects,
+    private camera: Follow,
+  ) {}
+  get unlimited() {
+    return this.mode === 4 || (this.mode === 8 && cfg.infinite);
+  }
+  act = (a: Fighter, k: Attack) => {
+    const [, length, wind] = attacks[k],
+      p = a === this.player;
+    const slow = p ? 1 : k === "beam" ? 3 : 1.55;
+    a.act(k, length * slow, wind * slow);
+    a.guard = false;
+    if (p) this.stats.attempts++;
+    const b = p ? this.enemy : this.player;
+    if (b) {
+      a.face(b.p);
+      const dir = b.p.clone().sub(a.p);
+      if (!["beam", "orb", "burst"].includes(k) && dir.length() < 6) {
+        const step = Math.min(17, Math.max(0, (dir.length() - 1.36) / wind));
+        dir.normalize();
+        a.v.x = dir.x * step;
+        a.v.z = dir.z * step;
+        if (b.p.y > a.p.y + 1) {
+          a.flight = true;
+          a.v.y = dir.y * step;
+        }
+      } else a.v.set(0, 0, 0);
+    }
+    if (!p && k === "beam") {
+      fx("charge");
+      this.hud.say(t("Incoming beam!", "پرتو در راه است!"), 0.8);
+    }
+  };
+  evade(a: Fighter, b: Fighter) {
+    a.inv = 0.32;
+    a.v.set(0, 0, 0);
+    const dest = b.p
+      .clone()
+      .addScaledVector(b.root.getWorldDirection(new Vector3()), -1.6);
+    if (!blocked(dest)) {
+      a.p.copy(dest);
+      a.face(b.p);
+      a.flight = b.flight;
+    }
+    this.effects.burst(center(a), a.color, 1.28);
+    fx("boost");
+  }
+  hit(a: Fighter, b: Fighter, key: Attack, base: number) {
+    if (b.dead || a.dead) return;
+    const p = b === this.player;
+    if (b.inv > 0) {
+      if (p && b.action === "dash") {
+        this.stats.dodges++;
+        this.counter = 1;
+        this.hud.say(t("Perfect dodge", "جاخالی بی‌نقص"), 0.75);
+      }
+      return;
+    }
+    if (b.form === 4 && b.energy > 22 && !b.auto) {
+      this.evade(b, a);
+      b.energy -= 22;
+      b.auto = 2.2;
+      if (p) this.stats.dodges++;
+      return;
+    }
+    if (b.guard && b.blockTime < 0.18) {
+      a.stun = 0.62;
+      a.strike = false;
+      this.effects.burst(center(b), 0xffffff);
+      fx("form");
+      if (p) {
+        this.counter = 1;
+        this.stats.dodges++;
+        this.hud.say(t("Perfect guard", "دفاع بی‌نقص"), 0.78);
+      }
+      return;
+    }
+    const force =
+      key === "launch" || key === "slam" || key === "burst" || key === "beam";
+    if (b.guard) b.stamina = Math.max(0, b.stamina - (force ? 64 : 24));
+    const guarding = b.guard && b.stamina > 0;
+    const amount =
+      base *
+      a.style[3] *
+      roster[a.id][4] *
+      b.style[5] *
+      (p ? [0.53, 0.81, 1, 1.28][cfg.difficulty] : this.counter ? 1.55 : 1) *
+      (guarding ? 0.12 : 1);
+    if (this.mode !== 4 || !p) b.hp = Math.max(0, b.hp - amount);
+    if (!guarding) {
+      b.stun = !b.stamina ? 0.95 : force ? 0.48 : 0.29;
+      b.strike = false;
+      b.charge = b.timer = 0;
+      b.action = "";
+      if (key === "launch") {
+        b.flight = false;
+        b.v.y = 12;
+      }
+      if (key === "slam") {
+        b.flight = false;
+        b.v.y = -26;
+      }
+      const v = b.p.clone().sub(a.p);
+      v.y = 0;
+      v.normalize().multiplyScalar(force ? 13 : key === "kick" ? 8 : 2);
+      b.v.x = v.x;
+      b.v.z = v.z;
+    }
+    if (!b.hp) {
+      b.dead = true;
+      b.flight = false;
+      b.stun = 1.5;
+    }
+    b.flash = 0.116;
+    this.freeze = force ? 0.079 : 0.043;
+    this.camera.shake = force ? 0.39 : 0.18;
+    this.effects.burst(
+      center(b),
+      guarding ? 0x67fff5 : a.color,
+      force ? 3 : 1.5,
+    );
+    fx("hit");
+    if (p) {
+      this.stats.damage += amount;
+      b.link = b.combo = 0;
+    } else {
+      this.counter = 0;
+      a.combo++;
+      a.link = 1.48;
+      this.stats.max = Math.max(this.stats.max, a.combo);
+      this.stats.hits++;
+      a.meter = Math.min(100, a.meter + 15);
+      a.energy = Math.min(100, a.energy + 5);
+    }
+  }
+  resolve(a: Fighter, b: Fighter | null) {
+    if (a.dead || a.stun || !a.strike || a.duration - a.timer < a.wind) return;
+    a.strike = false;
+    const k = a.action as Attack;
+    const start = center(a),
+      end = b
+        ? center(b)
+        : start
+            .clone()
+            .addScaledVector(a.root.getWorldDirection(new Vector3()), 25);
+    const delta = end.clone().sub(start),
+      d = delta.length(),
+      dir = delta.normalize();
+    if (k === "orb") {
+      this.shots.push({
+        pos: start,
+        v: dir.multiplyScalar(35),
+        owner: a,
+        life: 1.4,
+      });
+      fx("orb");
+      return;
+    }
+    let damage: number = attacks[k][0],
+      range: number = attacks[k][3];
+    if (k === "beam") {
+      const beam = beamPower(a === this.player ? this.power : 0.94);
+      damage = beam.damage;
+      range = beam.range;
+      for (let r = 0.25; r < range; r += 0.4)
+        if (blocked(start.clone().addScaledVector(dir, r))) {
+          range = r;
+          break;
+        }
+      if (
+        b &&
+        d <= range &&
+        ((b.action === "beam" && b.strike) || b.charge > 0.45)
+      ) {
+        const mid = start.clone().lerp(end, 0.5);
+        this.effects.ray(start, mid, beam.radius, a.color);
+        this.effects.ray(end, mid, beam.radius, b.color);
+        this.effects.burst(mid, 0xffcb28, 5);
+        this.hud.say(t("Beam clash!", "تقابل پرتوها!"));
+        b.strike = false;
+        b.charge = 0;
+        this.freeze = 0.19;
+        this.camera.shake = 0.52;
+        fx("beam");
+        const heroWins =
+          (this.power >= 0.94 && a === this.player) ||
+          (a !== this.player && this.player.energy >= 35);
+        const foe = this.enemy!;
+        if (heroWins) {
+          this.player.energy = Math.max(0, this.player.energy - 20);
+          this.hit(this.player, foe, "beam", 45);
+        } else this.hit(foe, this.player, "beam", 28);
+        return;
+      }
+      const target = start.clone().addScaledVector(dir, range);
+      this.effects.ray(start, target, beam.radius, a.color);
+      fx("beam");
+      if (range < beam.range) this.effects.burst(target, a.color, 2);
+    } else if (k === "burst") {
+      this.effects.burst(start, a.color, 13);
+      fx("beam");
+    } else {
+      const m = this.effects.add(
+        "ring",
+        start.clone().addScaledVector(dir, 0.72),
+        a.color,
+        1.34,
+        0.16,
+      );
+      m.rotation.set(0.5, a.root.rotation.y, 0);
+    }
+    if (!b || d > range || b.dead) return;
+    if (k !== "beam" && k !== "burst") {
+      const facing = a.root.getWorldDirection(new Vector3());
+      if (facing.dot(dir) < 0.18 || Math.abs(a.p.y - b.p.y) > 2.24) return;
+    }
+    this.hit(a, b, k, damage);
+  }
+  control(dt: number) {
+    const p = this.player,
+      e = this.enemy,
+      i = this.input,
+      cam = this.camera;
+    const held = (s: string) => i.hold("Key" + s),
+      tap = (s: string) => i.tap("Key" + s);
+    if (tap("Q")) cam.locked = !cam.locked;
+    if (i.camera.lengthSq() > 0.00001) {
+      cam.locked = false;
+      cam.yaw -= i.camera.x;
+      cam.pitch = Math.min(0.99, Math.max(-0.61, cam.pitch + i.camera.y));
+      i.camera.set(0, 0);
+    }
+    if (this.unlimited) p.energy = p.meter = 100;
+    if (p.stun || p.dead) {
+      p.guard = false;
+      p.v.x *= 0.95;
+      p.v.z *= 0.95;
+      return;
+    }
+    const dir = new Vector3(i.move.x, 0, i.move.y).applyAxisAngle(
+      new Vector3(0, 1, 0),
+      cam.yaw,
+    );
+    if (!p.dash && p.stamina >= 21 && tap("Z")) {
+      if (dir.lengthSq() < 0.02)
+        dir.copy(p.root.getWorldDirection(new Vector3()));
+      p.act("dash", 0.19);
+      p.inv = 0.25;
+      p.dash = 0.63;
+      p.stamina -= 21;
+      p.v.copy(dir.normalize().multiplyScalar(29));
+      p.charge = 0;
+      fx("boost");
+    }
+    if (p.busy) {
+      if (p.action === "dash") {
+        this.effects.add("orb", center(p), p.color, 0.43, 0.2, 0.26);
+        return;
+      }
+      p.v.x *= 0.83;
+      p.v.z *= 0.83;
+      if (p.flight) p.v.y *= 0.82;
+      if (p.timer > 0.083 || p.strike) return;
+    }
+    if (tap("F")) {
+      p.flight = !p.flight;
+      p.v.y = p.flight ? 6 : 0;
+      fx("boost");
+    }
+    if (!p.flight && i.tap("Space") && p.ground) {
+      p.v.y = 9;
+      fx("boost");
+    }
+    if (p.flight) {
+      const y = i.hold("Space") ? 1 : held("C") ? -1 : 0;
+      p.v.y += (y * 15 - p.v.y) * Math.min(1, dt * 10);
+      if (y < 0 && p.ground) p.flight = false;
+    }
+    p.guard = held("V") && p.stamina > 0 && !p.charge;
+    p.blockTime = p.guard ? p.blockTime + dt : 0;
+    const fast =
+      (i.hold("ShiftLeft") ||
+        i.hold("ShiftRight") ||
+        i.stick.length() > 0.91) &&
+      p.stamina > 1;
+    const speed =
+      (p.guard ? 2 : p.flight ? (fast ? 32 : 12) : fast ? 14 : 7) *
+      p.style[4] *
+      roster[p.id][5];
+    if (fast && dir.length()) p.stamina -= dt * 7;
+    p.v.x = dir.x * speed;
+    p.v.z = dir.z * speed;
+    if (cam.locked && e) p.face(e.p);
+    else if (dir.lengthSq() > 0.01) p.face(p.p.clone().add(dir));
+    if (p.guard) return;
+    if (e && tap("T") && !p.blink && p.energy >= 18) {
+      p.blink = 2.8;
+      p.energy -= 18;
+      this.evade(p, e);
+      cam.locked = true;
+      return;
+    }
+    if (!p.cool && tap("R") && p.energy >= 7) {
+      p.setForm((p.form + 1) % 6);
+      p.energy -= 7;
+      p.cool = 0.79;
+      p.act("form", 0.55);
+      p.inv = 0.44;
+      p.charge = 0;
+      this.effects.burst(center(p), p.color, 4 + p.form * 0.6);
+      fx("form");
+      this.hud.say(t(p.style[0], p.style[1]), 0.9);
+      return;
+    }
+    if (held("E") && p.energy >= 14) {
+      if (!p.charge) fx("charge");
+      p.charge = Math.min(p.charge + dt, 1.6, (p.energy - 14) / 20 + 0.0001);
+      if (e) p.face(e.p);
+      this.effects.add(
+        "orb",
+        center(p).addScaledVector(p.root.getWorldDirection(new Vector3()), 0.6),
+        p.color,
+        0.15 + 0.33 * p.charge,
+        0.042,
+        0.65,
+      );
+      return;
+    }
+    if (p.charge || (tap("E") && p.energy >= 14)) {
+      this.power = p.charge;
+      p.energy = Math.max(0, p.energy - beamPower(p.charge).energy);
+      p.charge = 0;
+      i.tap("KeyE");
+      this.act(p, "beam");
+    } else if (tap("X") && p.meter >= 100) {
+      p.meter = 0;
+      p.inv = 0.65;
+      this.act(p, "burst");
+    } else if ((held("L") || tap("L")) && p.energy >= 9) {
+      p.energy -= 9;
+      this.act(p, "orb");
+    } else if (tap("K")) this.act(p, p.ground ? "launch" : "slam");
+    else if (held("J") || tap("J")) {
+      this.act(
+        p,
+        (["left", "right", "kick", "launch"] as const)[p.chain++ % 4],
+      );
+      p.link = 0.86;
+    }
+  }
+  step(dt: number) {
+    const p = this.player,
+      e = this.enemy;
+    this.counter = Math.max(0, this.counter - dt);
+    p.tick(dt);
+    e?.tick(dt);
+    this.control(dt);
+    if (e) {
+      if (e.stun) {
+        e.v.x *= 0.95;
+        e.v.z *= 0.95;
+      }
+      if (e.guard) e.blockTime += dt;
+      else e.blockTime = 0;
+      duel(
+        e,
+        p,
+        dt,
+        (this.mode === 4 || this.mode === 8) && e.think > 50,
+        this.act,
+      );
+      if (e.busy && !e.stun && e.action !== "dash") {
+        e.v.x *= 0.88;
+        e.v.z *= 0.88;
+      }
+      move(e, dt);
+      if (e.p.distanceTo(p.p) < 1.17 && !e.dead) {
+        const n = e.p.clone().sub(p.p);
+        n.y = 0;
+        if (n.lengthSq() < 0.0001) n.z = -1;
+        n.normalize();
+        e.v.addScaledVector(n, 3);
+        p.v.addScaledVector(n, -2);
+      }
+    }
+    move(p, dt);
+    this.resolve(p, e);
+    if (e) this.resolve(e, p);
+    this.shots = this.shots.filter((s) => {
+      s.pos.addScaledVector(s.v, dt);
+      s.life -= dt;
+      const target = s.owner === p ? e : p;
+      if (blocked(s.pos) || s.pos.y < floor(s.pos.x, s.pos.z, s.pos.y)) {
+        this.effects.burst(s.pos, s.owner.color, 1.2);
+        return false;
+      }
+      if (target && center(target).distanceTo(s.pos) < 1) {
+        this.hit(s.owner, target, "orb", 13);
+        return false;
+      }
+      this.effects.add("orb", s.pos, s.owner.color, 0.26, 0.115, 0.85);
+      return s.life > 0;
+    });
+  }
+}

@@ -15,18 +15,23 @@ export class Follow {
     const d = b ? a.p.distanceTo(b.p) : 99;
     const lock = this.locked && b && !b.dead && d < 45;
     if (lock) {
-      const angle = Math.atan2(a.p.x - b.p.x, a.p.z - b.p.z);
+      const angle =
+        Math.atan2(a.p.x - b.p.x, a.p.z - b.p.z) +
+        (innerWidth < innerHeight ? 0.3 : Math.min(1.15, 0.22 + 2.6 / d));
       this.yaw +=
         Math.atan2(Math.sin(angle - this.yaw), Math.cos(angle - this.yaw)) *
         (1 - Math.exp(-dt * 6));
-      focus.lerp(b.p.clone().add(new T.Vector3(0, 1, 0)), 0.18);
+      focus.lerp(
+        b.p.clone().add(new T.Vector3(0, 1, 0)),
+        Math.min(0.46, 1.81 / d),
+      );
     }
     const boost = a.v.length() > 14;
     const zoom = a.action === "burst" || a.action === "form";
     const distance =
-      (innerWidth < innerHeight ? 7 : 5.25) +
+      (innerWidth < innerHeight ? 7 : 6.25) +
       (boost ? 1.55 : 0) -
-      (zoom ? 1.6 : 0);
+      (zoom ? 0.6 : 0);
     const pitch = T.MathUtils.clamp(
       this.pitch + (lock ? Math.atan2(a.p.y - b.p.y, d) * 0.78 : 0),
       -0.76,

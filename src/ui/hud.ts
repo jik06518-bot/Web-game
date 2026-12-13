@@ -1,0 +1,155 @@
+import { icon, type Icon } from "./icons";
+import { cfg, t } from "../save/profile";
+import { modes, names } from "../config/catalog";
+import type { Fighter } from "../characters/fighter";
+import type { Camera, Vector3 } from "three";
+import "./hud.css";
+const buttons: [string, string, Icon, string, string][] = [
+  ["KeyJ", "J", "Swords", "Strike", "ضربه"],
+  ["KeyK", "K", "Flame", "Heavy", "سنگین"],
+  ["KeyL", "L", "Zap", "Blast", "انرژی"],
+  ["KeyE", "E", "Orbit", "Beam", "پرتو"],
+  ["KeyZ", "Z", "FastForward", "Dash", "جهش"],
+  ["KeyV", "V", "Shield", "Guard", "دفاع"],
+  ["KeyF", "F", "Rocket", "Fly", "پرواز"],
+  ["KeyT", "T", "Wind", "Blink", "انتقال"],
+  ["KeyR", "R", "Sparkles", "Form", "فرم"],
+  ["KeyX", "X", "Star", "Burst", "انفجار"],
+  ["KeyQ", "Q", "Crosshair", "Lock", "قفل"],
+  ["Space", "␣", "MoveUp", "Up", "بالا"],
+  ["KeyC", "C", "MoveDown", "Down", "پایین"],
+  ["KeyG", "G", "Hand", "Use", "تعامل"],
+];
+export class Hud {
+  timer = 0;
+  constructor(
+    public el: HTMLElement,
+    mode: number,
+  ) {
+    el.innerHTML = `<div id="hud">
+ <div id="flash"></div><div id="speed"></div>
+ <div id="vitals"><div id="name"></div><div class="bar"><i id="hp"></i></div><div class="bar"><i id="energy"></i></div><div class="bar"><i id="stamina"></i></div><div class="bar"><i id="meter"></i></div></div>
+ <div id="goal"><b>${modes()[mode][0]}</b><span id="objective"></span><small id="clock"></small></div>
+ <div id="enemy"><span></span><div class="bar"><i></i></div></div><div id="aim"></div><div id="count"></div>
+ <div id="notice"></div><div id="map"><canvas width="180" height="180"></canvas></div>
+ <button data-k="pause" aria-label="Pause" class="tool">${icon("Pause")}</button>
+ <div id="keys">${buttons.map(([k, l, i, en, fa]) => `<button data-k="${k}" title="${t(en, fa)}" aria-label="${t(en, fa)}">${icon(i)}<kbd>${l}</kbd><small>${t(en, fa)}</small></button>`).join("")}</div>
+ <div data-k="stick"><i></i></div></div>`;
+    this.scale();
+  }
+  scale() {
+    const s = this.el.style;
+    s.setProperty("--size", String(cfg.size / 100));
+    s.setProperty("--op", String(cfg.opacity / 100));
+    s.setProperty("--pad", cfg.offset + "px");
+  }
+  get(id: string) {
+    return document.getElementById(id)!;
+  }
+  say(msg: string, duration = 2) {
+    this.get("notice").textContent = msg;
+    this.timer = duration;
+  }
+  update(
+    p: Fighter,
+    e: Fighter | null,
+    cam: Camera,
+    dt: number,
+    yaw: number,
+    lock: boolean,
+    time: number,
+    goal: string,
+    points: Vector3[],
+  ) {
+    const hp = Math.ceil(p.hp);
+    this.get("name").textContent =
+      names(p.id) + "  /  " + t(p.style[0], p.style[1]) + "  •  " + hp + " HP";
+    this.get("hp").style.width = (100 * hp) / p.max + "%";
+    for (const k of ["energy", "stamina", "meter"] as const)
+      this.get(k).style.width = p[k] + "%";
+    this.get("objective").textContent = goal;
+    this.get("clock").textContent =
+      Math.floor(time / 60) +
+      ":" +
+      String(Math.floor(time % 60)).padStart(2, "0");
+    this.get("speed").style.opacity = p.v.length() > 17 ? ".42" : "0";
+    this.get("count").textContent =
+      p.combo > 1 ? p.combo + " " + t("HITS", "ضربه") : "";
+    this.get("flash").style.opacity = String(p.flash * cfg.flash * 0.069);
+    this.timer -= dt;
+    this.get("notice").style.opacity = this.timer > 0 ? "1" : "0";
+    const aim = this.get("aim"),
+      enemy = this.get("enemy");
+    enemy.hidden = !e;
+    aim.hidden = true;
+    if (e) {
+      const q = e.p.clone();
+      q.y += 2.8;
+      q.project(cam);
+      if (q.z < 1 && q.z > 0 && Math.abs(q.x) < 1 && Math.abs(q.y) < 1) {
+        aim.hidden = false;
+        aim.style.left = (q.x + 1) * 50 + "%";
+        aim.style.top = (1 - q.y) * 50 + "%";
+        aim.style.color = lock ? "#ffde20" : "white";
+        aim.textContent = Math.round(e.p.distanceTo(p.p)) + " m";
+      }
+      enemy.children[0].textContent = names(e.id) + " · " + Math.ceil(e.hp);
+      (enemy.querySelector("i") as HTMLElement).style.width =
+        (e.hp / e.max) * 100 + "%";
+    }
+    const ctx = this.get("map").querySelector("canvas")!.getContext("2d")!;
+    ctx.clearRect(0, 0, 180, 180);
+    ctx.save();
+    ctx.translate(90, 90);
+    ctx.rotate(yaw);
+    ctx.strokeStyle = "#c2dfef47";
+    ctx.lineWidth = 7;
+    for (const x of [-80, -38, 38, 80])
+      ctx.strokeRect(x - p.p.x, -115 - p.p.z, 1, 210);
+    for (const z of [-102, -32, 34, 72])
+      ctx.strokeRect(-105 - p.p.x, z - p.p.z, 210, 1);
+    for (const [x, z] of [
+      [0, 0],
+      [0, -69],
+      [64, -18],
+    ]) {
+      ctx.beginPath();
+      ctx.arc(x - p.p.x, z - p.p.z, 20, 0, 7);
+      ctx.lineWidth = 2;
+      ctx.stroke();
+    }
+    function mark(q: Vector3, c: string) {
+      const dx = q.x - p.p.x,
+        dz = q.z - p.p.z,
+        r = Math.max(1, Math.hypot(dx, dz) / 80);
+      ctx.fillStyle = c;
+      ctx.beginPath();
+      ctx.arc(dx / r, dz / r, 6, 0, 7);
+      ctx.fill();
+    }
+    points.forEach((q) => mark(q, "#ffe020"));
+    if (e) mark(e.p, "#ff3159");
+    ctx.restore();
+    ctx.fillStyle = "#56ffff";
+    ctx.beginPath();
+    ctx.moveTo(90, 76);
+    ctx.lineTo(99, 101);
+    ctx.lineTo(90, 96);
+    ctx.lineTo(81, 101);
+    ctx.fill();
+    for (const [k, , , en, fa] of buttons) {
+      const b = this.el.querySelector<HTMLElement>('[data-k="' + k + '"]')!;
+      const cd =
+        k === "KeyZ"
+          ? p.dash
+          : k === "KeyT"
+            ? p.blink
+            : k === "KeyR"
+              ? p.cool
+              : 0;
+      b.classList.toggle("empty", cd > 0 || (k === "KeyX" && p.meter < 100));
+      b.querySelector("small")!.textContent =
+        cd > 0 ? cd.toFixed(1) : t(en, fa);
+    }
+  }
+}
