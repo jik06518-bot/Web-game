@@ -1,0 +1,361 @@
+import "@fontsource/anton/latin-400.css";
+import "@fontsource/barlow-condensed/latin-700.css";
+import "@fontsource/barlow-condensed/latin-700-italic.css";
+import "@fontsource-variable/vazirmatn";
+import "./ui/style.css";
+import { cfg, save, t } from "./save/profile";
+import {
+  areas,
+  bindings,
+  levels,
+  modes,
+  names,
+  roster,
+} from "./config/catalog";
+import { audio, fx, track } from "./audio/sound";
+import { icon, modeIcons, type Icon } from "./ui/icons";
+import { logo } from "./ui/logo";
+import type { Game } from "./core/game";
+const ui = document.querySelector<HTMLElement>("#ui")!,
+  modal = document.querySelector<HTMLElement>("#modal")!;
+const screen = document.querySelector<HTMLCanvasElement>("#screen")!;
+let game: Game | undefined,
+  page = "home",
+  mode = 0,
+  busy = false,
+  previous = "home",
+  showing = false;
+document.querySelector("#dust")!.innerHTML = Array.from(
+  { length: 35 },
+  () =>
+    `<i style="left:${Math.random() * 100}%;top:${Math.random() * 100}%;animation-delay:-${Math.random() * 9}s"></i>`,
+).join("");
+const btn = (a: string, i: Icon, label = "", cl = "", title = label) =>
+  `<button data-a="${a}" class="${cl}" aria-label="${title}">${icon(i)}${label ? "<span>" + label + "</span>" : ""}</button>`;
+const row = (a: string, i: Icon, label: string, primary = false) =>
+  `<button data-a="${a}" class="row ${primary ? "primary" : ""}">${icon(i)}<span>${label}</span>${icon(primary ? "ChevronsRight" : "ChevronRight")}</button>`;
+const toolbar = () =>
+  `<aside>${btn("lang", "Globe", t("EN", "فا"), "tool")}${btn("sound", cfg.sound ? "Volume2" : "VolumeX", "", "tool", t("Sound", "صدا"))}${btn("settings", "Settings", "", "tool", t("Settings", "تنظیمات"))}</aside>`;
+const range = (key: keyof typeof cfg, label: string, min = 0, max = 100) =>
+  `<label>${label}<input type="range" min="${min}" max="${max}" value="${cfg[key]}" data-key="${key}"><output>${cfg[key]}</output></label>`;
+function pick(
+  key: keyof typeof cfg,
+  label: string,
+  options: readonly string[],
+) {
+  return `<label>${label}<select data-key="${key}">${options.map((o, i) => `<option value="${i}" ${Number(cfg[key]) === i ? "selected" : ""}>${o}</option>`).join("")}</select></label>`;
+}
+const difficulty = () => pick("difficulty", t("Difficulty", "سختی"), levels());
+function dialog(title: string, html: string, cls = "") {
+  modal.innerHTML = `<div class="veil"><article class="${cls}"><header><h2>${title}</h2>${btn("back", "X", "", "tool", t("Close", "بستن"))}</header>${html}</article></div>`;
+}
+function home() {
+  document.body.className = "home";
+  page = "home";
+  track(0);
+  modal.innerHTML = "";
+  ui.innerHTML = `${toolbar()}<div class="title">${logo}<nav>
+ ${row("campaign", "Swords", cfg.started && !cfg.done ? t("Continue", "ادامه") : t("Campaign", "داستان"), true)}
+ ${row("modes", "LayoutGrid", t("Game Modes", "حالت‌های بازی"))}
+ ${row("characters", "UserRound", t("Characters", "شخصیت‌ها"))}
+ </nav></div><footer>${btn("controls", "Gamepad2", t("Controls", "کنترل‌ها"))}<b></b>${btn("credits", "Info", t("Credits", "سازندگان"))}<small dir="ltr">V 0.1.0 &nbsp; <em></em></small></footer>`;
+}
+async function engine() {
+  if (!game) {
+    const { Game } = await import("./core/game");
+    game = new Game(
+      screen,
+      ui,
+      () => render("pause"),
+      (result) => {
+        render("result");
+        dialog(result.title, result.html);
+      },
+    );
+  }
+  return game;
+}
+function render(next: string) {
+  if (next === "home") {
+    home();
+    return;
+  }
+  if (next === "settings" || next === "controls" || next === "credits")
+    previous = page;
+  page = next;
+  const toggle = [t("Off", "خاموش"), t("On", "روشن")];
+  if (page === "settings")
+    dialog(
+      t("Settings", "تنظیمات"),
+      pick("quality", t("Graphics", "گرافیک"), [
+        t("Battery saver", "کم‌مصرف"),
+        t("Low", "پایین"),
+        t("Medium", "متوسط"),
+        t("High", "بالا"),
+        t("Ultra", "فوق‌العاده"),
+        t("Auto", "خودکار"),
+      ]) +
+        difficulty() +
+        range("music", t("Music", "موسیقی")) +
+        range("sfx", t("Effects", "جلوه‌های صوتی")) +
+        range("ambient", t("Ambience", "صدای محیط")) +
+        range("flash", t("Flash", "نور ضربه")) +
+        range("shake", t("Camera shake", "لرزش دوربین")) +
+        range("size", t("Touch size", "اندازه دکمه‌ها"), 65, 120) +
+        range("opacity", t("Touch opacity", "شفافیت")) +
+        range("offset", t("Touch inset", "فاصله از لبه"), 3, 80) +
+        btn(
+          "sound",
+          cfg.sound ? "Volume2" : "VolumeX",
+          t("Toggle sound", "قطع و وصل صدا"),
+          "tool",
+        ),
+    );
+  if (page === "credits")
+    dialog(
+      t("Credits", "سازندگان"),
+      `<h3>Astral Break</h3><p>${t("Original world, fighter designs, animation and synthesized score for Astral Break. Illustrations created with OpenAI.", "دنیای اختصاصی، طراحی شخصیت‌ها، انیمیشن و موسیقی ساخته شده برای استرال بریک. تصویرسازی با OpenAI.")}</p><p>Three.js · Lucide<br>Anton · Barlow Condensed · Vazirmatn</p><p><a target="_blank" href="./licenses.txt">${t("Open source licenses", "مجوزها")}</a></p>`,
+    );
+  if (page === "controls")
+    dialog(
+      t("Controls", "کنترل‌ها"),
+      `<div class="bindings">${bindings()
+        .map(([k, v]) => `<div><kbd dir="ltr">${k}</kbd>${v}</div>`)
+        .join(
+          "",
+        )}</div><p>${t("Gamepad • Move / look with sticks. X strike, Y heavy, A jump, B dodge, triggers guard / beam, bumpers lock / blast.", "دسته • حرکت و نگاه با استیک‌ها. X ضربه، Y سنگین، A پرش، B جاخالی، ماشه‌ها دفاع و پرتو، دکمه‌های بالا قفل و انرژی.")}</p>`,
+      "wide",
+    );
+  if (page === "modes")
+    dialog(
+      t("Game Modes", "حالت‌های بازی"),
+      '<div class="modes">' +
+        modes()
+          .map(
+            ([n, h], i) =>
+              `<button data-a="mode${i}">${icon(modeIcons[i])}<strong>${n}</strong><small>${h}</small>${cfg.records[i] ? "<b>" + cfg.records[i].rank + "</b>" : ""}</button>`,
+          )
+          .join("") +
+        "</div>",
+      "wide",
+    );
+  if (page === "setup")
+    dialog(
+      modes()[mode][0],
+      `<p>${modes()[mode][1]}</p>` +
+        pick(
+          "character",
+          t("Fighter", "مبارز"),
+          roster.map((_, i) => names(i)),
+        ) +
+        (mode !== 1 ? difficulty() : "") +
+        (mode === 0
+          ? ""
+          : pick("arena", t("Starting area", "منطقه شروع"), areas())) +
+        ([3, 4, 8].includes(mode)
+          ? pick(
+              "foe",
+              t("Opponent", "حریف"),
+              roster.map((_, i) => names(i)),
+            )
+          : "") +
+        (mode === 8
+          ? pick("infinite", t("Infinite energy", "انرژی بی‌پایان"), toggle) +
+            pick("dusk", t("Sunset", "غروب"), toggle)
+          : "") +
+        (mode === 0 && cfg.started && !cfg.done
+          ? row("new", "RotateCcw", t("New Game", "بازی جدید"))
+          : "") +
+        row(
+          "start",
+          "Play",
+          mode === 0 && cfg.started && !cfg.done
+            ? t("Continue", "ادامه")
+            : t("Start", "شروع"),
+          true,
+        ),
+    );
+  if (page === "pause")
+    dialog(
+      t("Paused", "توقف"),
+      row("resume", "Play", t("Resume", "ادامه"), true) +
+        row("restart", "RotateCcw", t("Restart", "شروع دوباره")) +
+        row("controls", "Gamepad2", t("Controls", "کنترل‌ها")) +
+        row("settings", "Settings", t("Settings", "تنظیمات")) +
+        row("home", "House", t("Main Menu", "منوی اصلی")),
+    );
+}
+async function action(a: string) {
+  if (busy) return;
+  audio();
+  fx("ui");
+  if (a === "sound") {
+    cfg.sound = !cfg.sound;
+    save();
+    document
+      .querySelectorAll("[data-a=sound]")
+      .forEach(
+        (x) =>
+          (x.querySelector("svg")!.outerHTML = icon(
+            cfg.sound ? "Volume2" : "VolumeX",
+          )),
+      );
+    return;
+  }
+  if (a === "lang") {
+    cfg.fa = !cfg.fa;
+    save();
+    dir();
+    home();
+    return;
+  }
+  if (a === "back") {
+    a =
+      page === "result"
+        ? "home"
+        : page === "pause"
+          ? "resume"
+          : page === "setup"
+            ? "modes"
+            : ["settings", "controls", "credits"].includes(page)
+              ? previous
+              : "home";
+  }
+  if (a === "resume") {
+    modal.innerHTML = "";
+    page = "play";
+    game?.resume();
+    return;
+  }
+  if (a === "home") {
+    game?.stop();
+    showing = false;
+    home();
+    return;
+  }
+  if (a === "campaign") {
+    mode = 0;
+    a = "start";
+  }
+  if (/^mode\d/.test(a)) {
+    mode = Number(a.slice(4));
+    a = "setup";
+  }
+  if (a === "new") {
+    cfg.chapter = 0;
+    cfg.done = false;
+    a = "start";
+  }
+  if (["start", "restart", "next", "characters", "cycle"].includes(a)) {
+    busy = true;
+    try {
+      if (!showing)
+        modal.innerHTML =
+          '<div class="veil"><h2 class="loading">' +
+          t("Entering Astral Bay…", "ورود به خلیج اختری…") +
+          "</h2></div>";
+      const g = await engine();
+      if (a === "characters" || a === "cycle") {
+        showing = true;
+        page = "characters";
+        if (a === "cycle") cfg.character = (cfg.character + 1) % 3;
+        const r = roster[cfg.character];
+        document.body.className = "showroom";
+        ui.innerHTML = "";
+        modal.innerHTML = "";
+        await g.preview();
+        ui.innerHTML = `<div class="select">${btn("home", "ArrowLeft", t("Back", "بازگشت"), "tool")}<h2>${names(cfg.character)}</h2><h3>${t(r[2], r[3])}</h3>${[t("Power", "قدرت"), t("Speed", "سرعت"), t("Health", "سلامت")].map((v, i) => `<label>${v}<meter min="0" max="1.25" value="${r[4 + i]}"></meter></label>`).join("")}${row("cycle", "Users", t("Next fighter", "مبارز بعدی"))}${row("select", "Check", t("Select", "انتخاب"), true)}</div>`;
+      } else {
+        if (!mode) {
+          if (cfg.done) {
+            cfg.chapter = 0;
+            cfg.done = false;
+          }
+          cfg.started = true;
+          save();
+        }
+        page = "play";
+        document.body.className = "playing";
+        ui.innerHTML = "";
+        await g.start(mode);
+        modal.innerHTML = "";
+      }
+    } catch (err) {
+      console.error(err);
+      page = "error";
+      dialog(
+        t("Unable to load", "بارگذاری ناموفق"),
+        "<p>" +
+          t(
+            "Check WebGL 2 support and reload the page.",
+            "پشتیبانی WebGL 2 را بررسی و صفحه را دوباره بارگیری کنید.",
+          ) +
+          "</p>",
+      );
+    } finally {
+      busy = false;
+    }
+    return;
+  }
+  if (a === "select") {
+    save();
+    game?.stop();
+    showing = false;
+    home();
+    return;
+  }
+  render(a);
+}
+function dir() {
+  document.documentElement.dir = cfg.fa ? "rtl" : "ltr";
+  document.documentElement.lang = cfg.fa ? "fa" : "en";
+}
+document.addEventListener("click", (e) => {
+  const a = (e.target as Element).closest<HTMLElement>("[data-a]")?.dataset.a;
+  if (a) void action(a);
+});
+document.addEventListener("input", (e) => {
+  const el = e.target as HTMLInputElement;
+  const key = el.dataset.key as keyof typeof cfg;
+  if (key) {
+    Object.assign(cfg, {
+      [key]: typeof cfg[key] === "boolean" ? !!+el.value : +el.value,
+    });
+    if (el.nextElementSibling) el.nextElementSibling.textContent = el.value;
+    save();
+  }
+});
+document.addEventListener("keydown", (e) => {
+  if (page === "play" || busy) return;
+  if (e.key === "Escape" && page !== "home") void action("back");
+  if (
+    (e.key === "ArrowDown" || e.key === "ArrowUp") &&
+    !(
+      e.target instanceof HTMLSelectElement ||
+      e.target instanceof HTMLInputElement
+    )
+  ) {
+    const bs = Array.from(
+      document.querySelectorAll<HTMLButtonElement>(
+        page === "home"
+          ? "nav button"
+          : page === "characters"
+            ? ".select button"
+            : "article button",
+      ),
+    );
+    const idx = bs.indexOf(document.activeElement as HTMLButtonElement);
+    bs[
+      (idx + (e.key === "ArrowDown" ? 1 : -1) + bs.length) % bs.length
+    ]?.focus();
+    e.preventDefault();
+  }
+  if (
+    e.key === "Enter" &&
+    page === "home" &&
+    !(e.target instanceof HTMLButtonElement)
+  )
+    void action("campaign");
+});
+dir();
+home();
