@@ -54,7 +54,15 @@ const css = output
   );
 const html = readFileSync("index.html", "utf8")
   .replace(/<link[^>]+>/g, "")
-  .replace("</head>", () => "<style>" + css + "</style></head>")
+  .replace(
+    "</head>",
+    () =>
+      '<link rel="icon" href="' +
+      url("star.svg", "image/svg+xml") +
+      '"><style>' +
+      css +
+      "</style></head>",
+  )
   .replace(
     /<script.*<\/script>/,
     () =>

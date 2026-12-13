@@ -1,8 +1,13 @@
-# Validation · 0.1.0
+# گزارش آزمون ۰٫۲٫۰
 
-- Node 24, TypeScript, Vite 8, Python 3.12. Two generated GLBs passed Khronos validation without warnings or errors. Five Node tests passed.
-- Playwright and cloud Chromium with software WebGL. Production build at 800×420. Verified English/Persian switching, persisted graphics preference, three character previews, first campaign victory, reload and second chapter checkpoint, transformation, beam damage, pause/resume and ascent.
-- Mobile emulation dispatched three simultaneous touch points in Sandbox, checked joystick displacement, blast damage, pressed controls and pause. This is not a test of a physical touchscreen or gamepad.
-- Reopened the cached production build offline and entered Free Roam, Arcade, Versus, Survival, Boss Rush and Time Attack. Verified guide dialogue and rival presence where applicable. These are entry checks, not full playthroughs.
-- Portable HTML launched the campaign over HTTP with secondary page requests blocked. Direct file navigation was blocked by the cloud browser policy. The production distribution is about 2 MB on disk including precached files. This is not a network transfer or frame rate measurement.
-- Not verified on Nothing Phone 3a, HP Victus, Safari, physical controllers or a public host. No real-device FPS claims. Long-session stability and balance require more testing.
+محیط اجرا Node 24، TypeScript، Vite 8، Python 3 و Chromium ابری با WebGL نرم‌افزاری و Playwright بود. اندازهٔ پنجرهٔ لمسی ۸۰۰ در ۴۲۰ پیکسل بود.
+
+- شش آزمون Node موفق بود. موارد آزمون شامل منحنی پرتو، بازه‌های ضربه، رتبه‌بندی، فرود، دیوار و پارکور روی چهار وجه است.
+- glTF Validator برای هفت مدل خطایی گزارش نکرد. سه مدل VRoid بدون هشدار بودند. برای هر مدل KayKit شش هشدار و برای ربات چهار هشدار مربوط به ساختار گره‌های دارای اسکلت یا تبدیل محلی وجود دارد. وزن‌های دست ربات در زمان آماده‌سازی نرمال شده‌اند. هشدارها پنهان نشده‌اند.
+- تغییر زبان فارسی و انگلیسی، تنظیمات، پیش‌نمایش، برد فصل اول، ادامه از فصل دوم، تغییر فرم طلایی، آسیب پرتو شارژی و پرواز در مرورگر بررسی شدند.
+- در شبیه‌سازی لمسی، اهرم، چرخش دوربین و حمله در یک حرکت سه‌لمسی اجرا شدند. در گشت آزاد، تعویض به شمشیر از منوی کوله‌پشتی، تغییر تعداد کنترل‌های قابل مشاهده از ۶ به ۱۵، صعود از دیوار و پرش از آن بررسی شد. رسیدن به پشت‌بام با صفحه‌کلید آزموده شد.
+- در بستهٔ میزبانی‌شده، بارگذاری مجدد پس از قطع شبکه و گفت‌وگو با راهنمای شهر آزمایش شد.
+- اندازهٔ کل پوشهٔ خروجی روی دیسک حدود ۱۰٫۳ مگابایت است. این اندازه‌گیری میزان انتقال شبکه یا نرخ فریم نیست.
+- اجرای مستقیم file:// توسط مرورگر مدیریت‌شدهٔ محیط محدود است. آزمایش تک‌فایل با یک سرور محلی بدون دارایی جانبی انجام می‌شود.
+- گوشی Nothing Phone 3a، لپ‌تاپ Victus، Safari، کنترلر فیزیکی و پایداری طولانی‌مدت آزموده نشده‌اند. برای همهٔ ترکیب‌های شخصیت، کلاس و تجهیز یا پایان تمام مراحل ادعای پوشش نداریم.
+- ورود به تمام ۹ حالت در ساخت تولیدی بررسی شد. پس از قراردادن آیکون در خود فایل، آزمون tests/portable.py هم بدون خطای شبکه گذشت. بعد از دریافت HTML، شبکه قطع شد، هفت شخصیت باز شدند و رکس وارد کمپین فارسی شد.

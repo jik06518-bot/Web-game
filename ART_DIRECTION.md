@@ -1,4 +1,5 @@
 # Astral Bay
-The four-point star links the wordmark, jacket and plaza inlay. Kael has ink-blue hair, a turquoise fringe and a long gold scarf. Ryn pairs silver with red. Sora uses lilac and mint. Maintain readable dark silhouettes against pale stone, a saturated sky and pink foliage.
 
-The character shader uses palette indices, stepped light bands, a softer face threshold and view-dependent rim. Scarf and fringe follow motion. Preserve +Y up, +Z forward and metre scale. Test poses against the illustrated menu, close-up selector and combat camera. Reference pages are for observation only. Do not copy their images, models, code or music.
+Use the supplied illustrations for color, silhouette and lighting direction. The title image is original key art. In-game character bodies are downloaded CC0 assets. Preserve their modeled proportions and textures. Animation, lighting, palette, facial expression and removable equipment supply the game-specific styling.
+
+Three VRoid characters use stepped lighting, a separate skin threshold, bright irises and two-tone rim. The other four retain the KayKit fantasy and Quaternius robot looks. Do not copy reference game imagery. Register source, version and license before importing additional models. See ASSET_MANIFEST.json.

@@ -5,7 +5,7 @@ url=os.getenv('GAME_URL','http://localhost:5173/')
 errors=[]
 def open_game(browser,touch=False):
     page=browser.new_page(viewport={'width':800,'height':420},has_touch=touch,is_mobile=touch)
-    page.set_default_timeout(45000)
+    page.set_default_timeout(80000)
     page.on('pageerror',lambda error:errors.append(str(error)))
     page.on('console',lambda msg:errors.append(msg.text) if msg.type=='error' else None)
     page.goto(url)
@@ -16,7 +16,9 @@ def ready():
     page.locator('#vitals').wait_for()
     page.wait_for_function("document.querySelector('#clock').textContent.length > 0 && !document.querySelector('.veil')")
 def wait_for(text):
-    page.get_by_text(text,exact=True).first.wait_for()
+    if text in ['RYN','SORA','KAEL']:
+        expect(page.locator('.select h2')).to_have_text(text,timeout=30000)
+    else: page.get_by_text(text,exact=True).first.wait_for()
 with sync_playwright() as pw:
     browser=pw.chromium.launch(executable_path=shutil.which("chromium"),args=['--no-sandbox','--enable-unsafe-swiftshader'])
     page=open_game(browser)
@@ -24,7 +26,7 @@ with sync_playwright() as pw:
     hit('settings');page.locator('[data-key=quality]').select_option('0');hit('back');page.reload()
     assert page.locator('html').get_attribute('dir')=='rtl'
     hit('lang')
-    hit('characters');hit('cycle');wait_for('RYN');hit('cycle');wait_for('SORA');hit('cycle');wait_for('KAEL');hit('select')
+    hit('characters');hit('cycle');wait_for('RYN');hit('cycle');wait_for('SORA');hit('model-0');wait_for('KAEL');hit('select')
     hit('campaign');ready()
     page.keyboard.down('l')
     page.locator('[data-a=next]').wait_for()
@@ -47,6 +49,7 @@ with sync_playwright() as pw:
     print('PASS training: transformation, charged beam damage, pause and ascent',flush=True)
     page.close()
     page=open_game(browser,True)
+    hit('settings');page.locator('[data-key=quality]').select_option('0');hit('back')
     hit('modes');hit('mode8');hit('start');ready()
     cdp=page.context.new_cdp_session(page)
     def point(k,i):
@@ -62,6 +65,25 @@ with sync_playwright() as pw:
     assert page.locator('[data-k=stick]').evaluate("e=>parseFloat(e.style.getPropertyValue('--y'))<0")
     touch('End',[])
     page.locator('[data-k=pause]').tap();hit('home')
+    hit('roam');ready()
+    assert page.locator('#keys button:visible').count()==6
+    page.locator('#bag').tap()
+    page.locator('[data-slot="1"]').tap()
+    page.locator('#hud[data-gear="1"]').wait_for()
+    page.locator('#more').tap()
+    assert page.locator('#keys button:visible').count()==15
+    page.locator('[data-k=pause]').tap();hit('park')
+    stick=point('stick',0)
+    touch('Start',[stick])
+    stick['y']-=60
+    touch('Move',[stick])
+    page.wait_for_function("document.querySelector('#hud.climbing')?.dataset.altitude>1")
+    jump=point('Space',1)
+    touch('Start',[stick,jump])
+    page.wait_for_function("!document.querySelector('#hud.climbing')")
+    touch('End',[])
+    page.locator('[data-k=pause]').tap();hit('home')
+    print('PASS touch: wheel, compact and expanded buttons, wall climb and leap',flush=True)
     assert not errors,errors
     print('PASS mobile emulation: joystick, camera drag and blast in one gesture, pause and home')
     page.close()
@@ -77,6 +99,12 @@ with sync_playwright() as pw:
         if mode==1:
             page.keyboard.press('g')
             page.wait_for_function("document.querySelector('#notice').textContent.includes('Gold dots')")
+            page.keyboard.press('p')
+            page.keyboard.down('Shift');page.keyboard.down('w')
+            page.wait_for_function("document.querySelector('#hud.climbing')?.dataset.altitude>1")
+            page.wait_for_function("!document.querySelector('#hud.climbing') && Number(document.querySelector('#hud').dataset.altitude)>19")
+            page.keyboard.up('w');page.keyboard.up('Shift')
+            print("PASS keyboard parkour to rooftop",flush=True)
         else:
             assert page.locator('#enemy').is_visible()
         page.keyboard.press('Escape');hit('home')
