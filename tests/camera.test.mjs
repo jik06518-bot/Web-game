@@ -42,3 +42,13 @@ test("camera distance is adjustable and boost doesn't lose the hero", () => {
   assert.ok(follow.cam.position.distanceTo(a.p) > close + 1.5);
   cfg.distance = 100;
 });
+
+import { extension } from "../src/animation/pose.ts";
+import { attacks } from "../src/combat/rules.ts";
+test("movement peaks at the hit window and settles before the next action", () => {
+  for (const [, duration, wind] of Object.values(attacks)) {
+    assert.equal(extension(0, wind, duration), 0);
+    assert.ok(extension(wind, wind, duration) > 0.99);
+    assert.ok(Math.abs(extension(duration, wind, duration)) < 0.001);
+  }
+});

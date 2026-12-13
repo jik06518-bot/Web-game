@@ -25,6 +25,22 @@ export class Companion {
         o.visible = false;
       o.frustumCulled = false;
       o.material = o.material.clone();
+      o.material.onBeforeCompile = (
+        shader: T.WebGLProgramParametersWithUniforms,
+      ) => {
+        shader.fragmentShader = shader.fragmentShader.replace(
+          "#include <opaque_fragment>",
+          `
+          float facing=max(0.,dot(normal,normalize(vViewPosition)));
+          float key=dot(normal,normalize(vec3(.64,.72,.48)));
+          vec3 tone=mix(vec3(.59,.68,.94),vec3(1.11,1.05,1.),smoothstep(.0,.04,key));
+          outgoingLight=outgoingLight*tone+vec3(.075,.18,.32)*smoothstep(.57,.94,1.-facing);
+          outgoingLight+=vec3(.21,.17,.1)*smoothstep(.95,.974,key);
+          outgoingLight*=.35+.65*smoothstep(.02,.13,facing);
+          #include <opaque_fragment>
+        `,
+        );
+      };
       this.meshes.push(o);
     });
     this.mixer = new T.AnimationMixer(model);
@@ -52,7 +68,12 @@ export class Companion {
     const a = this.a,
       k = a.action,
       r = this.robot;
-    let name = "Idle",
+    let name =
+        r || a.job === 1
+          ? "Idle"
+          : a.gear === 1
+            ? "2H_Melee_Idle"
+            : "Unarmed_Idle",
       loop = true;
     if (a.dead) {
       name = r ? "Death" : "Death_A";
@@ -77,20 +98,36 @@ export class Companion {
           : k === "kick" || k === "slam"
             ? "Unarmed_Melee_Attack_Kick"
             : "Unarmed_Melee_Attack_Punch_" + (k === "left" ? "A" : "B");
-    } else if (!a.wall && (a.flight || !a.ground))
+    } else if (!r && k === "land") name = "Jump_Land";
+    else if (!r && !a.wall && !a.flight && !a.ground && a.v.y > 6)
+      name = "Jump_Start";
+    else if (!a.wall && (a.flight || !a.ground))
       name = r ? "Jump" : "Jump_Idle";
-    else if (a.pace > 0.16) name = r ? "Running" : "Running_A";
+    else if (a.pace > 0.16)
+      name = r
+        ? "Running"
+        : a.pace < 0.52
+          ? "Walking_A"
+          : a.v.length() > 14
+            ? "Running_B"
+            : "Running_A";
+    if (k && k !== "win" && !a.stun) loop = false;
     const clip = this.clips.get(name)!;
     const next = this.mixer.clipAction(clip);
     if (next !== this.current) {
-      this.current?.fadeOut(0.11);
-      next.reset().fadeIn(0.11).play();
+      const fade = k ? Math.min(0.09, a.duration * 0.3) : 0.19;
+      next.reset().play();
+      if (this.current) next.crossFadeFrom(this.current, fade, false);
       next.setLoop(loop ? T.LoopRepeat : T.LoopOnce, loop ? Infinity : 1);
       next.clampWhenFinished = !loop;
       this.current = next;
     }
     next.timeScale =
-      k && a.duration ? Math.min(3.2, clip.duration / a.duration) : 1;
+      k && a.duration
+        ? Math.min(4, clip.duration / a.duration)
+        : name.startsWith("Running")
+          ? 1.08 + Math.min(0.5, a.v.length() / 64)
+          : 1;
     this.mixer.update(dt);
     for (const m of this.meshes)
       if (m.material.emissive)

@@ -3,3 +3,8 @@
 Use the supplied illustrations for color, silhouette and lighting direction. The title image is original key art. In-game character bodies are downloaded CC0 assets. Preserve their modeled proportions and textures. Animation, lighting, palette, facial expression and removable equipment supply the game-specific styling.
 
 Three VRoid characters use stepped lighting, a separate skin threshold, bright irises and two-tone rim. The other four retain the KayKit fantasy and Quaternius robot looks. Do not copy reference game imagery. Register source, version and license before importing additional models. See ASSET_MANIFEST.json.
+
+## Fight silhouettes
+The three VRoid costumes use an ice-white yoke, midnight undersuit, fingerless gloves, paired cuff bands and a compass crest. Stencil panels in the bind pose so the seams follow the supplied cloth mesh. Color each folded scarf with its owner's accent. Keep face shadows warmer and less contrasty than jacket shadows. Keep the eyes clear when adding a class accessory.
+
+The gallery defaults to a close view of the three human fighters and a full view of the other four. Dragging turns the actual model. Check both views in landscape and portrait. At neutral camera distance the player should occupy about half of the gameplay viewport with room to see the ground and the opponent.

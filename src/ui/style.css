@@ -639,3 +639,41 @@ nav .row {
     max-height: 49dvh;
   }
 }
+
+.showroom #screen {
+  cursor: grab;
+}
+.showroom #screen:active {
+  cursor: grabbing;
+}
+.zoom,
+.turntable {
+  position: absolute;
+  right: 2.4vw;
+  background: #081430b8;
+  font-size: clamp(12px, 1.7vw, 16px);
+  border-radius: 20px;
+}
+.zoom {
+  top: 3.6vh;
+}
+.turntable {
+  display: flex;
+  align-items: center;
+  gap: 0.4em;
+  padding: 0.35em 0.8em;
+  bottom: 3.6vh;
+}
+.turntable svg {
+  width: 1em;
+  height: 1em;
+}
+@media (max-aspect-ratio: 1/1) {
+  .turntable {
+    bottom: 50%;
+    font-size: 12px;
+  }
+  .zoom {
+    top: 2vh;
+  }
+}

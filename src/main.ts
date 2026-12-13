@@ -35,6 +35,13 @@ const btn = (a: string, i: Icon, label = "", cl = "", title = label) =>
   `<button data-a="${a}" class="${cl}" aria-label="${title}">${icon(i)}${label ? "<span>" + label + "</span>" : ""}</button>`;
 const row = (a: string, i: Icon, label: string, primary = false) =>
   `<button data-a="${a}" class="row ${primary ? "primary" : ""}">${icon(i)}<span>${label}</span>${icon(primary ? "ChevronsRight" : "ChevronRight")}</button>`;
+const zoomButton = (full: boolean) =>
+  btn(
+    "zoom",
+    full ? "UserRound" : "ScanLine",
+    full ? t("Portrait", "نمای نزدیک") : t("Full view", "تمام‌قد"),
+    "tool zoom",
+  );
 const toolbar = () =>
   `<aside>${btn("lang", "Globe", t("EN", "فا"), "tool")}${btn("sound", cfg.sound ? "Volume2" : "VolumeX", "", "tool", t("Sound", "صدا"))}${btn("settings", "Settings", "", "tool", t("Settings", "تنظیمات"))}</aside>`;
 const range = (key: keyof typeof cfg, label: string, min = 0, max = 100) =>
@@ -214,6 +221,15 @@ async function action(a: string) {
       );
     return;
   }
+  if (a === "zoom" && game?.show) {
+    const s = game.studio;
+    s.full = !s.full;
+    s.compose(cfg.character);
+    ui.querySelector<HTMLElement>("[data-a=zoom]")!.outerHTML = zoomButton(
+      s.full,
+    );
+    return;
+  }
   if (a === "lang") {
     cfg.fa = !cfg.fa;
     save();
@@ -306,7 +322,7 @@ async function action(a: string) {
               `<button data-a="job-${i}" aria-pressed="${cfg.job === i}">${n}</button>`,
           )
           .join("")}</div>
-<p>${jobs()[cfg.job][1]}</p>${row("cycle", "Users", t("Next fighter", "مبارز بعدی"))}${row("select", "Check", t("Select", "انتخاب"), true)}</div>`;
+<p>${jobs()[cfg.job][1]}</p>${row("cycle", "Users", t("Next fighter", "مبارز بعدی"))}${row("select", "Check", t("Select", "انتخاب"), true)}</div>${zoomButton(g.studio.full)}<div class="turntable">${icon("RotateCcw")}${t("Drag to rotate", "برای چرخاندن بکشید")}</div>`;
       } else {
         if (!mode) {
           if (cfg.done) {

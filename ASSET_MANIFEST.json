@@ -15,7 +15,9 @@
         "public/star.svg",
         "src/ui/logo.ts",
         "src/world/bay.ts",
-        "src/audio/sound.ts"
+        "src/audio/sound.ts",
+        "src/rendering/studio.ts",
+        "src/characters/mantle.ts"
       ],
       "source": "Original artwork, geometry and synthesized audio",
       "version": "1",
@@ -58,7 +60,7 @@
       "source": "https://raw.githubusercontent.com/madjin/vrm-samples/e16eb187100149a315ad92c3c9968f1d5baa6c7d/vroid/beta/Sakurada_Fumiriya.vrm",
       "version": "VRoid Studio beta, e16eb18",
       "license": "CC0, pixiv Inc., verified VRM meta. https://vroid.pixiv.help/hc/en-us/articles/4402614652569",
-      "changes": "Repacked weights, filtered morphs, optimized textures and mesh batches. Runtime retarget, palette and illustrated shading. See scripts/avatars.py for digests."
+      "changes": "Repacked weights, three expressions, up to 1024px textures with original alpha. Runtime pose retargeting, cel lighting, costume panels and trim. SHA256 pins in scripts/avatars.py"
     },
     {
       "files": [
@@ -67,7 +69,7 @@
       "source": "https://raw.githubusercontent.com/madjin/vrm-samples/e16eb187100149a315ad92c3c9968f1d5baa6c7d/vroid/beta/Sendagaya_Shino.vrm",
       "version": "VRoid Studio beta, e16eb18",
       "license": "CC0, pixiv Inc., verified VRM meta. https://vroid.pixiv.help/hc/en-us/articles/4402614652569",
-      "changes": "Repacked weights, filtered morphs, optimized textures and mesh batches. Runtime retarget, palette and illustrated shading. See scripts/avatars.py for digests."
+      "changes": "Repacked weights, three expressions, up to 1024px textures with original alpha. Runtime pose retargeting, cel lighting, costume panels and trim. SHA256 pins in scripts/avatars.py"
     },
     {
       "files": [
@@ -76,7 +78,7 @@
       "source": "https://raw.githubusercontent.com/madjin/vrm-samples/e16eb187100149a315ad92c3c9968f1d5baa6c7d/vroid/beta/Victoria_Rubin.vrm",
       "version": "VRoid Studio beta, e16eb18",
       "license": "CC0, pixiv Inc., verified VRM meta. https://vroid.pixiv.help/hc/en-us/articles/4402614652569",
-      "changes": "Repacked weights, filtered morphs, optimized textures and mesh batches. Runtime retarget, palette and illustrated shading. See scripts/avatars.py for digests."
+      "changes": "Repacked weights, three expressions, up to 1024px textures with original alpha. Runtime pose retargeting, cel lighting, costume panels and trim. SHA256 pins in scripts/avatars.py"
     },
     {
       "files": [
@@ -85,7 +87,7 @@
       "source": "https://raw.githubusercontent.com/KayKit-Game-Assets/KayKit-Character-Pack-Adventures-1.0/672074b73ba276876a19e8816ecdc5241817ab47/addons/kaykit_character_pack_adventures/Characters/gltf/Knight.glb",
       "version": "Adventurers 1.0 @ 672074b7",
       "license": "CC0 1.0 Kay Lousberg https://github.com/KayKit-Game-Assets/KayKit-Character-Pack-Adventures-1.0/blob/672074b73ba276876a19e8816ecdc5241817ab47/LICENSE.txt",
-      "changes": "Selected 18 source clips and rescaled at runtime. SHA256 pins in scripts/companions.py"
+      "changes": "Selected 23 source clips and rescaled at runtime. SHA256 pins in scripts/companions.py"
     },
     {
       "files": [
@@ -94,7 +96,7 @@
       "source": "https://raw.githubusercontent.com/KayKit-Game-Assets/KayKit-Character-Pack-Adventures-1.0/672074b73ba276876a19e8816ecdc5241817ab47/addons/kaykit_character_pack_adventures/Characters/gltf/Barbarian.glb",
       "version": "Adventurers 1.0 @ 672074b7",
       "license": "CC0 1.0 Kay Lousberg https://github.com/KayKit-Game-Assets/KayKit-Character-Pack-Adventures-1.0/blob/672074b73ba276876a19e8816ecdc5241817ab47/LICENSE.txt",
-      "changes": "Selected 18 source clips and rescaled at runtime. SHA256 pins in scripts/companions.py"
+      "changes": "Selected 23 source clips and rescaled at runtime. SHA256 pins in scripts/companions.py"
     },
     {
       "files": [
@@ -103,7 +105,7 @@
       "source": "https://raw.githubusercontent.com/KayKit-Game-Assets/KayKit-Character-Pack-Adventures-1.0/672074b73ba276876a19e8816ecdc5241817ab47/addons/kaykit_character_pack_adventures/Characters/gltf/Mage.glb",
       "version": "Adventurers 1.0 @ 672074b7",
       "license": "CC0 1.0 Kay Lousberg https://github.com/KayKit-Game-Assets/KayKit-Character-Pack-Adventures-1.0/blob/672074b73ba276876a19e8816ecdc5241817ab47/LICENSE.txt",
-      "changes": "Selected 18 source clips and rescaled at runtime. SHA256 pins in scripts/companions.py"
+      "changes": "Selected 23 source clips and rescaled at runtime. SHA256 pins in scripts/companions.py"
     },
     {
       "files": [

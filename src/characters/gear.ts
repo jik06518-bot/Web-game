@@ -55,8 +55,53 @@ export class Kit {
     a.root.add(this.prop);
     if (a.job === 2 && joint.J_Bip_C_Head) {
       const head = joint.J_Bip_C_Head;
-      part(head, "box", night, 0, 0.076, -0.104, 0.176, 0.041, 0.046);
-      part(head, "box", 0x34ffff, 0, 0.076, -0.129, 0.159, 0.012, 0.007, true);
+      const receiver = part(
+        head,
+        "band",
+        night,
+        -0.102,
+        0.044,
+        0.002,
+        0.071,
+        0.044,
+        0.071,
+      );
+      receiver.rotation.z = Math.PI / 2;
+      part(
+        receiver,
+        "ring",
+        0x35fcff,
+        0,
+        0.54,
+        0,
+        0.87,
+        0.82,
+        0.87,
+        true,
+      ).rotation.x = Math.PI / 2;
+      part(
+        head,
+        "box",
+        night,
+        -0.094,
+        0.055,
+        -0.052,
+        0.014,
+        0.013,
+        0.105,
+      ).rotation.x = 0.17;
+      part(
+        head,
+        "box",
+        0x35fcff,
+        -0.084,
+        0.079,
+        -0.103,
+        0.039,
+        0.006,
+        0.008,
+        true,
+      ).rotation.y = -0.24;
     }
   }
   equip(index: number) {

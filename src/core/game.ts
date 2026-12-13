@@ -58,6 +58,7 @@ export class Game {
       powerPreference: "high-performance",
     });
     this.input = new Controls(canvas, this.pause);
+    this.studio.bind(canvas, () => this.show);
     this.quality = new Quality(this.renderer, this.camera.cam);
     window.addEventListener("resize", () => {
       this.quality.resize(this.show);
@@ -91,7 +92,9 @@ export class Game {
     this.quality.resize(true);
     this.p = new Fighter(cfg.character, false, false, cfg.job, cfg.gear);
     this.studio.add(this.p.root);
-    this.p.root.rotation.y = -0.42;
+    this.p.root.rotation.y = this.studio.angle = this.p.id < 3 ? 0.14 : -0.31;
+    this.studio.full = this.p.id >= 3;
+    pose(this.p, 0, 1);
     this.studio.frame(this.p.id);
   }
   spawn() {
@@ -394,7 +397,8 @@ export class Game {
     const cam = this.camera.cam;
     if (this.show) {
       this.time += dt;
-      this.p.root.rotation.y = -0.42 + Math.sin(this.time * 0.72) * 0.32;
+      this.p.root.rotation.y =
+        this.studio.angle + Math.sin(this.time * 0.68) * 0.11;
       this.effects.tick(dt);
       pose(this.p, this.time, dt);
       this.renderer.render(this.studio, this.studio.camera);

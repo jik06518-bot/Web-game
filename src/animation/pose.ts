@@ -1,48 +1,92 @@
-import { orient } from "../physics/parkour";
-import { Fighter } from "../characters/fighter";
+import { orient } from "../physics/parkour.ts";
+import type { Fighter } from "../characters/fighter";
+import { MathUtils as M } from "three";
+
+// Strike timing is driven by the combat clock so hit stop freezes the contact pose.
+export function extension(elapsed: number, wind: number, duration: number) {
+  if (!wind) return Math.sin((Math.PI * elapsed) / (duration || 1));
+  const contact = M.smoothstep(elapsed, wind * 0.18, wind * 0.91);
+  const recover = M.smoothstep(
+    elapsed,
+    wind + (duration - wind) * 0.16,
+    duration * 0.96,
+  );
+  return (
+    contact -
+    recover -
+    0.19 * Math.sin(Math.PI * Math.min(1, elapsed / (wind * 0.48)))
+  );
+}
 export function pose(a: Fighter, time: number, dt: number) {
   const { bones: b, action: key, guard, stun, dead, flight } = a;
   const speed = a.wall ? a.v.length() : Math.hypot(a.v.x, a.v.z);
-  a.pace += (Math.min(1, speed * 0.13) - a.pace) * (1 - Math.exp(-dt * 12));
-  a.hover += ((flight ? 1 : 0) - a.hover) * (1 - Math.exp(-dt * 10));
-  const run = a.pace,
-    fly = a.hover;
+  a.pace = M.damp(a.pace, Math.min(1, speed * 0.14), 12, dt);
+  a.hover = M.damp(a.hover, flight ? 1 : 0, 10, dt);
   if (a.id >= 3) {
     orient(a, dt);
     a.avatar?.update(time, dt);
     return;
   }
-  a.stride += dt * (5 + run * 9);
-  const swing = Math.sin(a.stride) * run * (1 - fly),
-    breath = Math.sin(time * 3.1);
-  const blend = 1 - Math.exp(-dt * (a.busy ? 26 : 14));
+  const elapsed = a.duration - a.timer,
+    strike = extension(elapsed, a.wind, a.duration);
+  const casting = a.charge > 0 || key === "beam" || key === "orb",
+    dash = key === "dash",
+    kick = key === "kick" || key === "slam",
+    punch = key === "left" || key === "right" || key === "launch",
+    rise = key === "form" || key === "burst" || key === "win";
+  const airborne = (!a.ground || flight) && !a.wall;
+  const run = a.pace,
+    fly = a.hover,
+    sprint = M.smoothstep(speed, 9, 20),
+    land = key === "land" ? strike : 0;
+  a.stride += dt * (5 + run * 9 + sprint * 4);
+  const swing = Math.sin(a.stride) * run * (1 - fly);
+  const breath = Math.sin(time * 2.7 + a.id),
+    shift = Math.sin(time * 1.72 + a.id * 0.6);
+  const ready =
+    a.npc || airborne || dead || a.wall ? 0 : 1 - M.smoothstep(run, 0, 0.8);
+  const magic = a.job === 1 || a.job === 4;
+  const braced = guard || punch || kick || casting;
+  const stance = braced && !airborne ? 1 : ready;
+  const twist = (key === "left" || kick ? -1 : 1) * strike;
+  const blend = 1 - Math.exp(-dt * (a.busy ? 33 : guard ? 26 : 15));
   function turn(name: string, x = 0, y = 0, z = 0) {
     const r = b[name].rotation;
     r.x += (x - r.x) * blend;
     r.y += (y - r.y) * blend;
     r.z += (z - r.z) * blend;
   }
-  const progress = 1 - a.timer / (a.duration || 1),
-    strike = Math.sin(Math.PI * Math.min(1, progress * 1.15));
-  const casting = a.charge > 0 || key === "beam" || key === "orb",
-    dash = key === "dash";
-  const kick = key === "kick" || key === "slam",
-    punch = key === "left" || key === "right" || key === "launch";
-  const twist = (key === "left" || kick ? -1 : 1) * strike;
-  const rise = key === "form" || key === "burst" || key === "win";
+  const lean = dead
+    ? -1.42
+    : stun
+      ? -0.31
+      : dash
+        ? 1.05
+        : run * (0.18 + 0.86 * fly + 0.13 * sprint) + land * 0.37;
+  const pelvis = kick ? twist * 0.73 : -0.16 * stance + swing * 0.15;
+  const torso = punch
+    ? twist * 0.85
+    : kick
+      ? -0.52 * twist
+      : guard
+        ? -0.23
+        : casting
+          ? a.charge
+            ? 0.78
+            : -0.29
+          : -0.26 * ready - swing * 0.4 + 0.045 * shift;
   b.Hips.position.y =
     1.04 +
-    0.013 * breath +
-    Math.abs(swing) * 0.06 +
-    fly * breath * 0.056 -
-    (guard ? 0.09 : 0) -
+    0.009 * breath +
+    fly * breath * 0.056 +
+    run * (0.044 * Math.abs(swing) - 0.066) -
+    0.075 * stance -
+    (guard ? 0.08 : 0) -
     (dead ? 0.79 : 0) -
-    (key === "land" ? 0.14 * strike : 0);
-  turn(
-    "Hips",
-    dead ? -1.4 : stun ? -0.27 : dash ? 0.93 : run * (0.24 + 0.86 * fly),
-    kick ? twist * 0.76 : 0,
-  );
+    0.17 * land;
+  b.Hips.position.x =
+    ready * (0.034 * shift - 0.026) + run * 0.031 * Math.cos(a.stride);
+  turn("Hips", lean, pelvis, -swing * 0.045);
   turn(
     "Spine",
     stun
@@ -50,81 +94,98 @@ export function pose(a: Fighter, time: number, dt: number) {
       : kick
         ? -0.32 * strike
         : guard
-          ? 0.18
+          ? 0.21
           : punch
-            ? 0.12
-            : breath * 0.022,
-    punch ? twist * 0.74 : kick ? -0.5 * twist : guard ? 0.48 : swing * 0.23,
-    stun ? 0.22 : 0,
+            ? 0.16
+            : 0.06 * ready + breath * 0.027,
+    torso,
+    stun ? 0.22 : ready * (0.045 + 0.02 * shift) - swing * 0.034,
   );
   turn(
     "Head",
-    flight ? -run * 0.98 : rise ? -0.2 : guard ? 0.15 : -0.06,
-    punch ? -0.38 * twist : -swing * 0.14,
+    rise ? -0.2 : guard ? 0.08 : -0.86 * lean - 0.06 * ready + breath * 0.019,
+    -(torso + pelvis) * 0.83 + 0.047 * shift,
+    -0.04 * ready,
   );
+
   for (const s of [-1, 1]) {
     const side = s === 1 ? "L" : "R";
     const fist =
       (key === "left" && s > 0) ||
       ((key === "right" || key === "launch") && s < 0);
-    let arm = s * swing * 0.89 + 0.12,
-      elbow = -0.36 - run * 0.51,
-      spread = 0.14 + 0.025 * breath;
-    let leg = -s * swing * 0.92 + 0.08,
-      knee = 0.09 + Math.max(0, s * swing) * 1.18;
-    if ((!a.ground || flight) && !a.wall) {
-      arm = 0.42 + run * 0.48;
-      elbow = -0.28;
-      spread = 0.53 - run * 0.25;
-      leg = s === 1 ? -0.61 + run * 0.63 : 0.08;
-      knee = s === 1 ? 0.96 - run * 0.54 : 0.45;
+    // Opposite arm swing and a delayed heel lift keep the recovery foot clear.
+    let arm = s * swing * 1.04 + 0.18,
+      elbow = -0.34 - run * 0.86,
+      spread = 0.13 + 0.028 * breath,
+      inward = 0;
+    let leg = -s * swing * 1.02 - 0.07 - 0.18 * run,
+      knee = 0.11 + run * (0.21 + Math.max(0, -s * Math.cos(a.stride)) * 1.26),
+      apart = 0.085 - run * 0.047;
+    if (airborne) {
+      arm = 0.44 + run * 0.46;
+      elbow = -0.26;
+      spread = 0.66 - run * 0.32;
+      leg = s === 1 ? -0.78 + run * 0.81 : 0.08;
+      knee = s === 1 ? 1.14 - run * 0.65 : 0.55;
     }
-    if (guard || punch || kick) {
-      arm = -0.44;
-      elbow = -1.52;
-      spread = 0.37;
-      leg = -0.34 + s * 0.24;
-      knee = 0.49;
+    if (stance > 0) {
+      const bend = (guard ? 0.89 : magic ? 0.37 : 0.65) + 0.047 * breath;
+      knee = M.lerp(knee, bend + s * 0.07, stance);
+      leg = M.lerp(leg, -0.5 * knee - s * (magic ? 0.18 : 0.265), stance);
+      apart = M.lerp(apart, magic ? 0.19 : 0.285, stance);
+    }
+    if (ready > 0 || braced) {
+      const w = braced ? 1 : ready;
+      const left = s > 0;
+      const loose = magic || (a.gear && !left);
+      arm = M.lerp(
+        arm,
+        loose ? 0.16 : left ? -0.53 + 0.045 * shift : 0.03 + 0.06 * shift,
+        w,
+      );
+      elbow = M.lerp(
+        elbow,
+        loose ? -0.58 : left ? -1.74 - 0.045 * breath : -2.24 - 0.07 * breath,
+        w,
+      );
+      spread = M.lerp(spread, loose ? 0.34 : left ? 0.25 : 0.31, w);
+      inward = loose ? 0 : (left ? 0.12 : 0.34) * w;
     }
     if (guard) {
-      arm = -0.8;
-      elbow = -1.7;
-      spread = 0.1;
+      arm = -0.66;
+      elbow = -1.98;
+      spread = 0.18;
+      inward = 0.49;
     }
     if (fist) {
-      arm = -0.34 - strike * (key === "launch" ? 2.29 : 1.55);
-      elbow = -1.6 * (1 - strike);
-      spread = 0.13;
+      arm = -0.04 - strike * (key === "launch" ? 2.48 : 1.75);
+      elbow = -1.92 * (1 - strike) - 0.05;
+      spread = 0.2;
+      inward = 0.26;
     }
     if (kick && s === 1) {
-      leg = -2.06 * strike;
-      knee = 0.95 * (1 - strike);
-      arm = 0.61;
+      leg = -2.02 * strike;
+      knee = 1.23 * (1 - strike);
+      arm = 0.68;
+      inward = 0;
     }
     if (casting) {
-      arm = a.charge ? -0.18 : -1.49;
-      elbow = a.charge ? -1.5 : -0.08;
-      spread = a.charge ? 0.58 : 0.1;
+      arm = a.charge ? (s > 0 ? -0.63 : 0.1) : -1.54;
+      elbow = a.charge ? -1.36 : -0.06;
+      spread = a.charge ? 0.63 : 0.16;
+      inward = a.charge ? 0.45 : 0.31;
     }
     if (rise) {
       arm = -0.36;
       elbow = -0.17;
       spread = key === "win" ? 2.56 : 0.77 + strike;
-    }
-    if (stun || dead) {
-      spread = 1;
-      arm = 0.48;
-      elbow = -0.26;
-    }
-    if (a.gear && s === -1 && !casting && !a.wall) {
-      arm -= 0.22;
-      spread += 0.21;
+      inward = 0;
     }
     if (key === "burst") {
       spread = [0.36, 1.63, 0.66, 1.12, 2.4, 0.32, 1.3][a.job];
       arm = -strike * (a.job === 5 ? 2.45 : 1.04);
       elbow = -0.62;
-      if (a.job === 1 || a.job === 4) {
+      if (magic) {
         leg = -0.55 + s * 0.34;
         knee = 0.97;
       }
@@ -135,12 +196,25 @@ export function pose(a: Fighter, time: number, dt: number) {
       arm = 0.48;
       spread = 0.74;
     }
-    turn("Arm" + side, arm, casting ? s * -0.16 : 0, s * spread);
-    turn("Elbow" + side, elbow);
+    if (dash || stun || dead) {
+      spread = dash ? 0.46 : 1;
+      arm = dash ? 0.94 : 0.48;
+      elbow = -0.26;
+      inward = 0;
+    }
+    leg -= land * 0.83;
+    knee += land * 1.01;
+    turn("Arm" + side, arm, -s * inward, s * spread);
+    turn("Elbow" + side, elbow, 0, -s * inward * 0.4);
     turn("Hand" + side, 0, guard ? 0.22 : 0, s * -0.07);
-    turn("Leg" + side, leg, 0, s * (0.105 + (guard || kick ? 0.18 : 0)));
+    turn("Leg" + side, leg, s * 0.12 * stance, s * apart);
     turn("Knee" + side, knee);
-    turn("Foot" + side, flight ? 0.52 : -knee * 0.35);
+    turn(
+      "Foot" + side,
+      airborne ? 0.54 : -(leg + knee + lean) * (0.96 - run * 0.44),
+      s * 0.08 * stance,
+      -s * apart,
+    );
   }
   orient(a, dt);
   a.avatar?.update(time, dt);

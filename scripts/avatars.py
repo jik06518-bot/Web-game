@@ -46,12 +46,14 @@ def convert(name,source,sha):
         m=doc['materials'][i]; label=m['name']
         src=m['pbrMetallicRoughness']['baseColorTexture']['index']
         image=Image.open(io.BytesIO(read(doc['images'][doc['textures'][src]['source']]['bufferView']))).convert('RGBA')
-        limit=512 if any(tag in label for tag in ('SKIN','Tops','Bottoms','Eye','Face')) else 256
+        limit=1024 if any(tag in label for tag in ('Face_','Tops','EyeIris','FaceEyeline')) else 512
         image.thumbnail((limit,limit),Image.Resampling.LANCZOS)
         opaque=image.getchannel('A').getextrema()[0]==255
         data=io.BytesIO()
-        if opaque:image.convert('RGB').save(data,format='JPEG',quality=90,optimize=True)
-        else:image.quantize(256,method=Image.Quantize.FASTOCTREE).save(data,format='PNG',optimize=True)
+        if opaque:image.convert('RGB').save(data,format='JPEG',quality=94,subsampling=0,optimize=True)
+        else:
+            # Thin lines and reflected highlights need unquantized alpha.
+            image.save(data,format='PNG',optimize=True)
         images.append(dict(bufferView=push(data.getvalue()),mimeType='image/jpeg' if opaque else 'image/png'))
         textures.append(dict(source=len(images)-1))
         mats.append(dict(name=label,doubleSided=True,alphaMode='OPAQUE' if opaque else 'MASK',

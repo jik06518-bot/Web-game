@@ -1,3 +1,5 @@
+import { Mantle } from "./mantle";
+import { cfg } from "../save/profile";
 import { Kit } from "./gear";
 import * as T from "three";
 import { clone } from "three/examples/jsm/utils/SkeletonUtils.js";
@@ -6,9 +8,10 @@ import type { Fighter } from "./fighter";
 const zAxis = new T.Vector3(0, 0, 1);
 const q = new T.Quaternion(),
   rest = new T.Quaternion();
-const accent = [0xffbd12, 0xff6533, 0x18e8ff];
-const hair = [0x172b56, 0xef431a, 0xc0adff];
-const trim = [0xecf5ff, 0x182446, 0x5550b8];
+const accent = [0xffbe09, 0xff442a, 0x20eeff];
+const hair = [0x192f63, 0xea3215, 0xc3acff];
+const ink = new T.Color(0x101b38);
+
 function paint(m: T.MeshStandardMaterial, a: Fighter) {
   const name = m.name;
   const kind = name.includes("HAIR")
@@ -26,66 +29,121 @@ function paint(m: T.MeshStandardMaterial, a: Fighter) {
               : 0;
   const mat = new T.MeshBasicMaterial({
     map: m.map,
-    alphaTest: m.alphaTest ? 0.32 : 0,
+    alphaTest: m.alphaTest ? 0.34 : 0,
     side: T.DoubleSide,
   });
   mat.onBeforeCompile = (s) => {
     s.uniforms.slot = { value: kind };
-    s.uniforms.dye = {
-      value: new T.Color(
-        [
-          0xffffff,
-          hair[a.id],
-          a.color,
-          trim[a.id],
-          accent[a.id],
-          0x192442,
-          0xffffff,
-        ][kind],
-      ),
-    };
+    s.uniforms.dye = { value: new T.Color(hair[a.id]) };
+    s.uniforms.accent = { value: new T.Color(accent[a.id]) };
+    s.uniforms.neck = { value: [1.595, 1.343, 1.421][a.id] };
+    s.uniforms.hero = { value: a.npc ? 0 : 1 };
     s.uniforms.hot = a.hot;
     s.uniforms.power = (a.avatar as Avatar).power;
     s.uniforms.awakened = (a.avatar as Avatar).awakened;
     s.vertexShader =
-      "varying vec3 N,V;\n" +
+      "varying vec3 N,V,bind;\n" +
       s.vertexShader.replace(
         "#include <project_vertex>",
-        "#include <project_vertex>\n N=transformedNormal;V=-mvPosition.xyz;",
+        "#include <project_vertex>\n N=transformedNormal;V=-mvPosition.xyz;bind=position;",
       );
     s.fragmentShader =
-      "varying vec3 N,V;uniform vec3 dye,power;uniform float hot,awakened,slot;\n" +
+      "varying vec3 N,V,bind; uniform vec3 dye,power,accent; uniform float hot,awakened,slot,neck,hero;\n" +
       s.fragmentShader.replace(
         "#include <color_fragment>",
         `
  vec3 n=normalize(N)*(gl_FrontFacing?1.:-1.);
- float l=dot(n,normalize(vec3(.64,.62,.48)));
+ float l=dot(n,normalize(vec3(.64,.72,.48)));
  float edge=1.-abs(dot(n,normalize(V)));
  vec3 tex=diffuseColor.rgb;
  float val=dot(tex,vec3(.29,.58,.13));
  vec3 base=tex;
+ vec3 midnight=vec3(.008,.015,.046), ice=vec3(.88,.96,1.);
+ // Anchor panels to the bind pose, keeping the embroidery attached through
+ // skinning. Normalize for different limb lengths on the three skeletons.
+ vec3 p=bind*(1.595/neck);
+ float x=abs(p.x), y=1.595-p.y;
+ bool skin=slot==6.;
  if(slot==1.){
-    base=mix(dye,power,awakened)*(.29+val*1.1);
-    base+=mix(vec3(.04,.077,.155),vec3(.24,.18,.1),awakened)*smoothstep(.54,.91,val);
+    base=mix(dye,power,awakened)*(.16+val*1.42);
+    float band=1.-smoothstep(.0,.034,abs(y+.20+p.x*.15+.012*sin(47.*p.x)));
+    base+=mix(vec3(.034,.083,.194),vec3(.24,.18,.1),awakened)*(smoothstep(.43,.88,val)+band*val*.56);
  }else if(slot==2.)base=power*(.08+val*2.35);
- else if(slot==3.)base=mix(tex, mix(vec3(.009,.02,.066),dye,pow(val,.68)),.57);
- else if(slot==4.)base=dye*(.25+val);
- else if(slot==5.)base=dye*(.48+val*2.);
- else if(slot==6.)base*=vec3(1.04,.91,.85);
- float threshold=slot==6.?-.27:.04;
- vec3 shade=mix(vec3(.45,.46,.70),vec3(1.06,1.,.98),smoothstep(threshold-.045,threshold+.045,l));
- vec3 lit=base*shade;
- if(slot==6.)lit=mix(base,lit,.64);
+ else if(slot==3.){
+    base=mix(tex,midnight,.56);
+    if(hero>.5) {
+      float v=y+x*.72;
+      base=midnight*1.7;
+      if(v<.306 || x>.19) base=ice;
+      if(v<.115) base=midnight*1.4;
+      if(abs(v-.325)<.009 || abs(v-.12)<.007)base=accent;
+      if(x>.235 && x<.35) {
+        float cuff=x-y*.32;
+        base=cuff<.235?ice:midnight;
+        if(abs(cuff-.259)<.016)base=accent;
+      }
+      if(y>.424 && x<.225)base=midnight;
+      if(abs(y-.46)<.012 && x<.225)base=accent;
+      if(abs(y-.489)<.006 && x<.225)base=ice;
+      if(p.z<-.018 && y>.1 && abs(x-.115)+abs(y-.213)*.61<.032)base=accent;
+      if(p.z>.018 && y>.1){
+        float h=abs(y-.234);
+        float diamond=x+h*.73;
+        if(diamond<.119)base=midnight;
+        if(abs(diamond-.096)<.005)base=accent;
+        if(x*1.27+h<.116 && min(x,h)<.038-.23*max(x,h))base=ice;
+        if(diamond<.025)base=accent;
+      }
+      base*=.43+.75*sqrt(val);
+    }
+ }else if(slot==4.)base=accent*(.31+val);
+ else if(slot==5.){
+    base=midnight*(.66+val*2.6);
+    if(hero>.5 && y>.5) {
+      if(x>.154 || (y>1.3 && x>.124))base=mix(midnight,ice,.13);
+      if(abs(y-x*.43-.61)<.015 || abs(y-1.36)<.019)base=accent;
+      if(y>1.45 && y<1.53) base=mix(midnight,ice,.44+val*.48);
+    }
+ }else if(skin){
+    base*=vec3(1.05,.935,.91);
+    if(hero>.5 && x>.433 && x<.732 && y<.27){
+      skin=false;
+      base=midnight*(.8+val);
+      if(x>.542 && x<.642)base=ice*(.5+val*.4);
+      if(abs(x-.645)<.015 || abs(x-.502)<.008)base=accent;
+    }
+ }
+ float threshold=skin?-.25:.09;
+ float day=smoothstep(threshold-.025,threshold+.025,l);
+ vec3 shadow=skin?vec3(.94,.69,.72):vec3(.32,.39,.61);
+ vec3 lit=base*mix(shadow,vec3(1.06,1.,.98),day);
  if(slot==0.||slot==2.)lit=base;
  else{
- lit+=smoothstep(.68,.95,edge)*mix(vec3(.12,.25,.44),vec3(.74,.37,.11),step(.0,n.x))*.53;
- lit+=step(.88,l)*base*.11;
+    lit+=smoothstep(.66,.93,edge)*mix(vec3(.09,.24,.46),vec3(.86,.43,.13),smoothstep(-.4,.4,n.x))*.48;
+    lit+=smoothstep(.83,.86,l)*base*.11;
+    lit=mix(lit,midnight,smoothstep(.935,.999,edge)*.79);
  }
  diffuseColor.rgb=mix(lit,vec3(1.,.88,.59),hot);
  `,
       );
   };
   return mat;
+}
+
+// Back faces of the same skinned surface supply a fine ink edge.
+function outline(m: T.SkinnedMesh) {
+  const mat = new T.MeshBasicMaterial({ color: ink, side: T.BackSide });
+  mat.onBeforeCompile = (s) => {
+    s.vertexShader = s.vertexShader.replace(
+      "#include <project_vertex>",
+      "transformed += normalize(objectNormal)*0.0031;\n#include <project_vertex>",
+    );
+  };
+  const shell = new T.SkinnedMesh(m.geometry, mat);
+  shell.bind(m.skeleton, m.bindMatrix);
+  shell.frustumCulled = false;
+  m.add(shell);
+  return shell;
 }
 
 /** Retarget the +Z action rig to the VRoid -Z T-pose without modifying bind matrices. */
@@ -99,6 +157,10 @@ export class Avatar {
   awakened = { value: 0 };
   height: number;
   kit?: Kit;
+  scarf?: Mantle;
+  baseAnkle = 0;
+  sole = new T.Vector3();
+  lift = 0;
   constructor(
     public actor: Fighter,
     template: T.Group,
@@ -120,7 +182,18 @@ export class Avatar {
     this.height = hip.position.y;
     model.scale.setScalar([1.13, 1.004, 1.073][actor.id] / this.height);
     actor.root.add(model);
-    if (!actor.npc) this.kit = new Kit(actor, this.joint);
+    this.baseAnkle = this.joint.J_Bip_L_Foot.getWorldPosition(this.sole).y;
+    if (!actor.npc) {
+      this.kit = new Kit(actor, this.joint);
+      this.scarf = new Mantle(actor, this.joint.J_Bip_C_Neck);
+      if (cfg.quality >= 2)
+        for (const m of this.meshes.slice()) {
+          const mat = m.material as T.MeshBasicMaterial;
+          if (!m.morphTargetInfluences && !mat.alphaTest)
+            this.meshes.push(outline(m));
+        }
+    }
+    actor.bones.Hips.position.y = 1.04;
     this.update(0, 1);
   }
   update(time: number, dt: number) {
@@ -131,6 +204,7 @@ export class Avatar {
     this.awakened.value = a.form ? 1 : 0;
     const alpha = 1 - Math.exp(-dt * 17);
     const hip = j.J_Bip_C_Hips;
+    hip.position.x = -b.Hips.position.x / this.root.scale.x;
     hip.position.y +=
       ((b.Hips.position.y - 1.04) / this.root.scale.x +
         this.height -
@@ -158,15 +232,27 @@ export class Avatar {
       rotate(prefix + "UpperLeg", "Leg" + side);
       rotate(prefix + "LowerLeg", "Knee" + side);
       rotate(prefix + "Foot", "Foot" + side);
+      const closed =
+        a.guard ||
+        a.gear ||
+        a.action === "left" ||
+        a.action === "right" ||
+        (!a.npc && !a.charge && !a.action && a.job !== 1 && a.job !== 4);
+      for (let i = 1; i <= 3; i++) {
+        const thumb = j["J_Bip_" + prefix + "Thumb" + i];
+        if (!thumb) continue;
+        const bend = closed ? 1 : 0.24;
+        thumb.rotation.x += (-0.39 * bend - thumb.rotation.x) * alpha;
+        thumb.rotation.y +=
+          ((i === 1 ? 0.4 : 0.52) * s * bend - thumb.rotation.y) * alpha;
+        thumb.rotation.z += (0.24 * s * bend - thumb.rotation.z) * alpha;
+      }
       for (const digit of ["Index", "Middle", "Ring", "Little"])
         for (let i = 1; i <= 3; i++) {
           const phalanx = j["J_Bip_" + prefix + digit + i];
           if (phalanx)
             phalanx.rotation.z +=
-              ((a.guard || a.action === "left" || a.action === "right"
-                ? 1.26
-                : 0.28) *
-                s -
+              ((closed ? (i === 1 ? 1.14 : 1.48) : 0.28) * s -
                 phalanx.rotation.z) *
               alpha;
         }
@@ -178,6 +264,24 @@ export class Avatar {
         Math.min(0.19, a.v.length() * 0.011);
       o.rotation.z = 0.034 * Math.sin(time * 3 + i);
     });
+    // Keep the lowest ankle at the bind-pose height for a grounded stance.
+    // Sample just the leg chains. Avoid a full skeleton traversal each frame.
+    const planted = !a.dead && !a.wall && a.ground && !a.flight && !a.dash;
+    let target = 0;
+    if (planted) {
+      const ankle = Math.min(
+        j.J_Bip_L_Foot.getWorldPosition(this.sole).y,
+        j.J_Bip_R_Foot.getWorldPosition(this.sole).y,
+      );
+      target = T.MathUtils.clamp(
+        this.baseAnkle - (ankle - a.p.y) / a.root.scale.y + this.lift,
+        -0.2,
+        0.19,
+      );
+    }
+    this.lift = T.MathUtils.damp(this.lift, target, planted ? 32 : 16, dt);
+    this.root.position.y = this.lift;
+    this.scarf?.update(time, dt);
     this.kit?.update(dt);
     const blink = Math.max(
       0,
@@ -191,6 +295,7 @@ export class Avatar {
     }
   }
   dispose() {
+    this.scarf?.dispose();
     const skeletons = new Set<T.Skeleton>();
     this.meshes.forEach((m) => {
       skeletons.add(m.skeleton);
