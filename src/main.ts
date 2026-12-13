@@ -67,7 +67,7 @@ function home() {
  ${row("roam", "Compass", t("Free Roam", "گشت آزاد شهر"))}
  ${row("modes", "LayoutGrid", t("Game Modes", "حالت‌های بازی"))}
  ${row("characters", "UserRound", t("Characters", "شخصیت‌ها"))}
- </nav></div><footer>${btn("controls", "Gamepad2", t("Controls", "راهنمای بازی"))}<b></b>${btn("credits", "Info", t("Credits", "سازندگان"))}<small dir="ltr">V 0.2.0 &nbsp; <em></em></small></footer>`;
+ </nav></div><footer>${btn("controls", "Gamepad2", t("Controls", "راهنمای بازی"))}<b></b>${btn("credits", "Info", t("Credits", "سازندگان"))}<small dir="ltr">V 0.3.0 &nbsp; <em></em></small></footer>`;
 }
 async function engine() {
   if (!game) {

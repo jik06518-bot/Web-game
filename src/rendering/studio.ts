@@ -33,8 +33,12 @@ export class Studio extends T.Scene {
       aspect = (cam.aspect = innerWidth / innerHeight),
       narrow = aspect <= 1;
     const c = this.back.image as HTMLCanvasElement;
+    // The WebGL texture storage is immutable. Drop the old allocation when
+    // changing the bitmap's aspect ratio (e.g. rotating a handset).
+    const width = Math.min(4096, Math.round(1024 * aspect));
+    if (c.width !== width) this.back.dispose();
     c.height = 1024;
-    c.width = Math.round(1024 * aspect);
+    c.width = width;
     const ctx = c.getContext("2d")!;
     const px = c.width * (narrow ? 0.5 : 0.726),
       py = narrow ? 255 : 440;

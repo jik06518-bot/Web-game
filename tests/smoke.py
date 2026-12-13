@@ -26,7 +26,12 @@ with sync_playwright() as pw:
     hit('settings');page.locator('[data-key=quality]').select_option('0');hit('back');page.reload()
     assert page.locator('html').get_attribute('dir')=='rtl'
     hit('lang')
-    hit('characters');hit('cycle');wait_for('RYN');hit('cycle');wait_for('SORA');hit('model-0');wait_for('KAEL');hit('select')
+    hit('characters')
+    expect(page.locator('[data-a=zoom]')).to_have_text('Full view')
+    hit('zoom')
+    expect(page.locator('[data-a=zoom]')).to_have_text('Portrait')
+    page.mouse.move(620,130);page.mouse.down();page.mouse.move(690,130);page.mouse.up()
+    hit('cycle');wait_for('RYN');hit('cycle');wait_for('SORA');hit('model-0');wait_for('KAEL');hit('select')
     hit('campaign');ready()
     page.keyboard.down('l')
     page.locator('[data-a=next]').wait_for()
