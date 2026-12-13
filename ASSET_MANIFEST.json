@@ -1,13 +1,96 @@
 {
- "version":"0.1.0",
- "assets":[
-  {"files":["public/assets/hero.webp","public/assets/sky.webp"],"source":"Original OpenAI image generation for this project, converted to WebP","version":"1","license":"Generated output under applicable OpenAI terms, not third-party stock"},
-  {"files":["public/assets/astral.glb","public/assets/astral-low.glb"],"source":"scripts/fighter.py","version":"1","license":"Original project work","triangles":[10004,4454],"rig":"Rigid humanoid node hierarchy, Y up, +Z forward. Pose runtime in src/animation/pose.ts. TEXCOORD_0.x encodes the palette slot divided by 32."},
-  {"files":["public/star.svg","src/ui/logo.ts","src/world/bay.ts","src/audio/sound.ts"],"source":"Original artwork, geometry and synthesized audio","version":"1","license":"Original project work"},
-  {"package":"lucide","source":"https://github.com/lucide-icons/lucide","version":"1.91.0","license":"ISC and MIT notices in public/licenses.txt"},
-  {"package":"@fontsource/anton","source":"https://fonts.google.com/specimen/Anton","version":"5.3.1","license":"OFL-1.1"},
-  {"package":"@fontsource/barlow-condensed","source":"https://fonts.google.com/specimen/Barlow+Condensed","version":"5.3.1","license":"OFL-1.1"},
-  {"package":"@fontsource-variable/vazirmatn","source":"https://github.com/rastikerdar/vazirmatn","version":"5.3.1","license":"OFL-1.1"},
-  {"package":"three","source":"https://github.com/mrdoob/three.js","version":"0.187.0","license":"MIT"}
- ]
+  "version": "0.1.0",
+  "assets": [
+    {
+      "files": [
+        "public/assets/hero.webp",
+        "public/assets/sky.webp"
+      ],
+      "source": "Original OpenAI image generation for this project, converted to WebP",
+      "version": "1",
+      "license": "Generated output under applicable OpenAI terms, not third-party stock"
+    },
+    {
+      "files": [
+        "public/assets/astral.glb",
+        "public/assets/astral-low.glb"
+      ],
+      "source": "scripts/fighter.py",
+      "version": "1",
+      "license": "Original project work",
+      "triangles": [
+        10004,
+        4454
+      ],
+      "rig": "Rigid humanoid node hierarchy, Y up, +Z forward. Pose runtime in src/animation/pose.ts. TEXCOORD_0.x encodes the palette slot divided by 32."
+    },
+    {
+      "files": [
+        "public/star.svg",
+        "src/ui/logo.ts",
+        "src/world/bay.ts",
+        "src/audio/sound.ts"
+      ],
+      "source": "Original artwork, geometry and synthesized audio",
+      "version": "1",
+      "license": "Original project work"
+    },
+    {
+      "package": "lucide",
+      "source": "https://github.com/lucide-icons/lucide",
+      "version": "1.91.0",
+      "license": "ISC and MIT notices in public/licenses.txt"
+    },
+    {
+      "package": "@fontsource/anton",
+      "source": "https://fonts.google.com/specimen/Anton",
+      "version": "5.3.1",
+      "license": "OFL-1.1"
+    },
+    {
+      "package": "@fontsource/barlow-condensed",
+      "source": "https://fonts.google.com/specimen/Barlow+Condensed",
+      "version": "5.3.1",
+      "license": "OFL-1.1"
+    },
+    {
+      "package": "@fontsource-variable/vazirmatn",
+      "source": "https://github.com/rastikerdar/vazirmatn",
+      "version": "5.3.1",
+      "license": "OFL-1.1"
+    },
+    {
+      "package": "three",
+      "source": "https://github.com/mrdoob/three.js",
+      "version": "0.187.0",
+      "license": "MIT"
+    },
+    {
+      "files": [
+        "public/assets/kael.glb"
+      ],
+      "source": "https://raw.githubusercontent.com/madjin/vrm-samples/e16eb187100149a315ad92c3c9968f1d5baa6c7d/vroid/beta/Sakurada_Fumiriya.vrm",
+      "version": "VRoid Studio beta, e16eb18",
+      "license": "CC0, pixiv Inc., verified VRM meta. https://vroid.pixiv.help/hc/en-us/articles/4402614652569",
+      "changes": "Repacked weights, filtered morphs, optimized textures and mesh batches. Runtime retarget, palette and illustrated shading. See scripts/avatars.py for digests."
+    },
+    {
+      "files": [
+        "public/assets/ryn.glb"
+      ],
+      "source": "https://raw.githubusercontent.com/madjin/vrm-samples/e16eb187100149a315ad92c3c9968f1d5baa6c7d/vroid/beta/Sendagaya_Shino.vrm",
+      "version": "VRoid Studio beta, e16eb18",
+      "license": "CC0, pixiv Inc., verified VRM meta. https://vroid.pixiv.help/hc/en-us/articles/4402614652569",
+      "changes": "Repacked weights, filtered morphs, optimized textures and mesh batches. Runtime retarget, palette and illustrated shading. See scripts/avatars.py for digests."
+    },
+    {
+      "files": [
+        "public/assets/sora.glb"
+      ],
+      "source": "https://raw.githubusercontent.com/madjin/vrm-samples/e16eb187100149a315ad92c3c9968f1d5baa6c7d/vroid/beta/Victoria_Rubin.vrm",
+      "version": "VRoid Studio beta, e16eb18",
+      "license": "CC0, pixiv Inc., verified VRM meta. https://vroid.pixiv.help/hc/en-us/articles/4402614652569",
+      "changes": "Repacked weights, filtered morphs, optimized textures and mesh batches. Runtime retarget, palette and illustrated shading. See scripts/avatars.py for digests."
+    }
+  ]
 }

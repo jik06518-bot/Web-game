@@ -10,7 +10,8 @@
     "assets": "python3 scripts/fighter.py && node scripts/check.mjs",
     "test": "node --experimental-strip-types --test tests/*.test.mjs",
     "smoke": "python3 tests/smoke.py",
-    "portable": "node scripts/portable.mjs"
+    "portable": "node scripts/portable.mjs",
+    "avatars": "python3 scripts/avatars.py && node scripts/check.mjs"
   },
   "dependencies": {
     "@fontsource-variable/vazirmatn": "5.3.1",

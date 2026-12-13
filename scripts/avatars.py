@@ -1,0 +1,106 @@
+"""Repack the three pinned CC0 models. Requires Python, NumPy and Pillow."""
+import io, json, struct, hashlib, urllib.request, collections
+from pathlib import Path
+import numpy as np
+from PIL import Image
+
+ROOT = Path(__file__).resolve().parents[1]
+CACHE = ROOT / 'node_modules/.cache/avatars'
+CACHE.mkdir(exist_ok=True, parents=True)
+SOURCE = 'https://raw.githubusercontent.com/madjin/vrm-samples/e16eb187100149a315ad92c3c9968f1d5baa6c7d/vroid/beta/'
+models = [
+ ('kael','Sakurada_Fumiriya','d8fb05f33e377df028cb6b9d58c441ce68326c41fa23f6c735d40c65ae3dc710'),
+ ('ryn','Sendagaya_Shino','1e177c1a7b14f783a9c48395831db8616260d3bddd4154cb2784b779adca49b5'),
+ ('sora','Victoria_Rubin','b1372131bdbf233f46320146d565f342a7e4f6f4b8f2aefb301f1a283ec07e1e')]
+types = {5121:'u1',5123:'<u2',5125:'<u4',5126:'<f4'}
+def convert(name,source,sha):
+    path = CACHE / (source+'.vrm')
+    raw = path.read_bytes() if path.exists() else urllib.request.urlopen(SOURCE+path.name,timeout=60).read()
+    if hashlib.sha256(raw).hexdigest()!=sha: raise ValueError('Unexpected source digest')
+    path.write_bytes(raw)
+    size=struct.unpack_from('<I',raw,12)[0]
+    doc=json.loads(raw[20:20+size])
+    vrm=doc['extensions']['VRM']
+    if vrm['meta']['licenseName']!='CC0':raise ValueError('Expected CC0')
+    views=[]; buf=bytearray(); acc=[]; mats=[]; textures=[]; images=[]
+    def read(i):
+        v=doc['bufferViews'][i]; start=28+size+v.get('byteOffset',0)
+        return raw[start:start+v['byteLength']]
+    def push(b):
+        buf.extend(bytes(-len(buf)%4))
+        views.append(dict(buffer=0,byteLength=len(b),byteOffset=len(buf)))
+        buf.extend(b)
+        return len(views)-1
+    def array(i):
+        a=doc['accessors'][i]
+        return np.frombuffer(read(a['bufferView']),dtype=types[a['componentType']],offset=a.get('byteOffset',0)).reshape(a['count'],-1)
+    def store(a,kind=5126,bounds=False):
+        cols={1:'SCALAR',2:'VEC2',3:'VEC3',4:'VEC4',16:'MAT4'}
+        data=a.astype(types[kind])
+        entry=dict(bufferView=push(data.tobytes()),componentType=kind,type=cols[data.shape[1]],count=len(data))
+        if bounds:entry.update(min=data.min(axis=0).tolist(),max=data.max(axis=0).tolist())
+        if kind==5123 and data.shape[1]==4:entry['normalized']=True
+        acc.append(entry)
+        return len(acc)-1
+    def material(i):
+        m=doc['materials'][i]; label=m['name']
+        src=m['pbrMetallicRoughness']['baseColorTexture']['index']
+        image=Image.open(io.BytesIO(read(doc['images'][doc['textures'][src]['source']]['bufferView']))).convert('RGBA')
+        limit=512 if any(tag in label for tag in ('SKIN','Tops','Bottoms','Eye','Face')) else 256
+        image.thumbnail((limit,limit),Image.Resampling.LANCZOS)
+        opaque=image.getchannel('A').getextrema()[0]==255
+        data=io.BytesIO()
+        if opaque:image.convert('RGB').save(data,format='JPEG',quality=90,optimize=True)
+        else:image.quantize(256,method=Image.Quantize.FASTOCTREE).save(data,format='PNG',optimize=True)
+        images.append(dict(bufferView=push(data.getvalue()),mimeType='image/jpeg' if opaque else 'image/png'))
+        textures.append(dict(source=len(images)-1))
+        mats.append(dict(name=label,doubleSided=True,alphaMode='OPAQUE' if opaque else 'MASK',
+            pbrMetallicRoughness=dict(baseColorTexture=dict(index=len(textures)-1),metallicFactor=0,roughnessFactor=1)))
+        return len(mats)-1
+    # Merge hair strips, drop unused vertices and keep three facial expressions.
+    expressions={x['presetName']:x['binds'][0]['index'] for x in vrm['blendShapeMaster']['blendShapeGroups'] if x['binds']}
+    count=0
+    for m in doc['meshes']:
+        groups=collections.defaultdict(list)
+        for p in m['primitives']:groups[p['material']].append(p)
+        out=[]
+        for mat,parts in groups.items():
+            first=parts[0]; attrs={}; targets=[]
+            verts,idx=np.unique(np.concatenate([array(p['indices']) for p in parts]),return_inverse=True)
+            count+=len(verts)
+            joints=array(first['attributes']['JOINTS_0'])[verts]
+            weights=array(first['attributes']['WEIGHTS_0'])[verts]
+            for i in range(1,4):
+                for j in range(i):
+                    dup=joints[:,i]==joints[:,j]
+                    weights[dup,j]+=weights[dup,i]
+                    weights[dup,i]=0
+            weights=np.round(65535*weights/weights.sum(axis=1,keepdims=True)).astype(int)
+            weights[np.arange(len(weights)),weights.argmax(axis=1)]+=65535-weights.sum(axis=1)
+            joints[weights==0]=0
+            for attr,index in first['attributes'].items():
+                a=array(index)[verts]
+                if attr=='NORMAL':a=a/np.maximum(np.linalg.norm(a,axis=1,keepdims=True),1e-8)
+                if attr=='WEIGHTS_0':a=weights
+                if attr=='JOINTS_0':a=joints
+                attrs[attr]=store(a,{'JOINTS_0':5121,'WEIGHTS_0':5123}.get(attr,5126),attr=='POSITION')
+            item=dict(material=material(mat),indices=store(idx.reshape(-1,1),5123,True),attributes=attrs)
+            if 'targets'in first:
+                for key in ['blink','angry','a']:
+                    src=first['targets'][expressions[key]]
+                    targets.append(dict(POSITION=store(array(src['POSITION'])[verts],bounds=True)))
+                item['targets']=targets
+            out.append(item)
+        m['primitives']=out
+    for n in doc['nodes']:
+        if n['name']=='Hairs':doc['scenes'][0]['nodes'].extend(n.pop('children',[]))
+    for skin in doc['skins']:skin['inverseBindMatrices']=store(array(skin['inverseBindMatrices']))
+    buf.extend(bytes(-len(buf)%4))
+    gltf={k:doc[k] for k in ['nodes','scenes','meshes','skins']}
+    gltf.update(asset=dict(version='2.0',generator='Astral Atelier',copyright='pixiv Inc. CC0 • '+source),scene=0,
+        textures=textures,images=images,materials=mats,buffers=[dict(byteLength=len(buf))],bufferViews=views,accessors=acc)
+    js=json.dumps(gltf,separators=(',',':')).encode();js+=b' '*(-len(js)%4)
+    path=ROOT/'public/assets'/(name+'.glb')
+    path.write_bytes(struct.pack('<4sIII4s',b'glTF',2,len(js)+len(buf)+28,len(js),b'JSON')+js+struct.pack('<I4s',len(buf),b'BIN\0')+buf)
+    print(name,count,'vertices',path.stat().st_size,'bytes')
+for model in models:convert(*model)

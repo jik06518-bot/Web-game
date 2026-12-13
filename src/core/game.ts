@@ -1,3 +1,4 @@
+import { Studio } from "../rendering/studio";
 import { Residents } from "../world/residents";
 import * as T from "three";
 import { Fighter, fightersReady } from "../characters/fighter";
@@ -20,6 +21,7 @@ const V = T.Vector3;
 export class Game {
   renderer: T.WebGLRenderer;
   scene = new T.Scene();
+  studio = new Studio();
   camera = new Follow();
   effects = new Effects(this.scene);
   input: Controls;
@@ -56,12 +58,16 @@ export class Game {
     });
     this.input = new Controls(canvas, this.pause);
     this.quality = new Quality(this.renderer, this.camera.cam);
-    window.addEventListener("resize", this.quality.resize);
+    window.addEventListener("resize", () => {
+      this.quality.resize();
+      if (this.show) this.studio.frame(this.p.id);
+    });
     this.renderer.setAnimationLoop(this.frame);
   }
   remove(a?: Fighter | null) {
     if (a) {
-      this.scene.remove(a.root);
+      a.root.removeFromParent();
+      a.avatar?.dispose();
       a.mat.dispose();
     }
   }
@@ -84,18 +90,9 @@ export class Game {
     this.last = performance.now();
     this.quality.resize();
     this.p = new Fighter(cfg.character);
-    this.scene.add(this.p.root);
-    this.p.p.set(0, 0, 5);
-    this.p.root.rotation.y = -0.44;
-    const cam = this.camera.cam;
-    cam.position.set(0, 1.5, 8.48);
-    cam.fov = 43;
-    cam.updateProjectionMatrix();
-    cam.lookAt(
-      innerWidth > innerHeight ? -1 : 0,
-      innerWidth > innerHeight ? 1.15 : 0.37,
-      5,
-    );
+    this.studio.add(this.p.root);
+    this.p.root.rotation.y = -0.42;
+    this.studio.frame(this.p.id);
   }
   spawn() {
     const m = this.mode;
@@ -318,9 +315,11 @@ export class Game {
     const cam = this.camera.cam;
     if (this.show) {
       this.time += dt;
-      this.p.root.rotation.y = -0.42 + Math.sin(this.time * 0.72) * 0.51;
+      this.p.root.rotation.y = -0.42 + Math.sin(this.time * 0.72) * 0.32;
       this.effects.tick(dt);
-      this.drawActor(this.p, dt);
+      pose(this.p, this.time, dt);
+      this.renderer.render(this.studio, this.studio.camera);
+      return;
     } else {
       this.input.poll(dt);
       if (this.input.tap("Escape")) {

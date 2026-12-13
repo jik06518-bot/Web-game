@@ -114,7 +114,7 @@ function render(next: string) {
   if (page === "credits")
     dialog(
       t("Credits", "سازندگان"),
-      `<h3>Astral Break</h3><p>${t("Original world, fighter designs, animation and synthesized score for Astral Break. Illustrations created with OpenAI.", "دنیای اختصاصی، طراحی شخصیت‌ها، انیمیشن و موسیقی ساخته شده برای استرال بریک. تصویرسازی با OpenAI.")}</p><p>Three.js · Lucide<br>Anton · Barlow Condensed · Vazirmatn</p><p><a target="_blank" href="./licenses.txt">${t("Open source licenses", "مجوزها")}</a></p>`,
+      `<h3>Astral Break</h3><p>${t("Avatar bases by pixiv Inc. (VRoid CC0), adapted for Astral Break. Illustrations created with OpenAI.", "مدل‌های پایهٔ VRoid از پیکسیو با مجوز CC0 برای بازی بازطراحی شده‌اند. تصویرسازی با OpenAI.")}</p><p>Three.js · Lucide<br>Anton · Barlow Condensed · Vazirmatn</p><p><a target="_blank" href="./licenses.txt">${t("Open source licenses", "مجوزها")}</a></p>`,
     );
   if (page === "controls")
     dialog(

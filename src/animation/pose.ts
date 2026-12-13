@@ -124,4 +124,5 @@ export function pose(a: Fighter, time: number, dt: number) {
       i === 0 ? 0.28 : 0.12 * Math.sin(time * 5 - i),
     );
   b.Hair.rotation.z = 0.028 * Math.sin(time * 5) * (0.36 + run);
+  a.avatar?.update(time, dt);
 }

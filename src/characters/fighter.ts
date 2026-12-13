@@ -1,3 +1,4 @@
+import { Avatar } from "./avatar";
 import * as T from "three";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { forms, roster } from "../config/catalog";
@@ -6,13 +7,14 @@ let models: T.Group[] = [];
 export async function fightersReady() {
   if (!models.length)
     models = await Promise.all(
-      ["astral", "astral-low"].map(
+      ["kael", "ryn", "sora", "astral-low"].map(
         async (name) =>
           (await new GLTFLoader().loadAsync("./assets/" + name + ".glb")).scene,
       ),
     );
 }
 export class Fighter {
+  avatar?: Avatar;
   root = new T.Group();
   p = this.root.position;
   v = new T.Vector3();
@@ -54,12 +56,16 @@ export class Fighter {
     public boss = false,
   ) {
     this.mat = ink(id);
-    const body = models[npc ? 1 : 0].clone();
+    const body = models[3].clone();
     this.root.add(body);
     body.traverse((o) => {
       this.bones[o.name] = o;
       if (o instanceof T.Mesh) o.material = this.mat;
     });
+    if (!npc) {
+      body.visible = false;
+      this.avatar = new Avatar(this, models[id]);
+    }
     this.hp = this.max = Math.round(120 * roster[id][6] * (boss ? 1.65 : 1));
     this.root.scale.setScalar(
       boss ? 1.15 : id === 1 ? 1.04 : id === 2 ? 0.96 : 1,
