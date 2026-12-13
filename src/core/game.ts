@@ -109,7 +109,7 @@ export class Game {
     e.p.copy(sites[this.area]);
     e.p.z -= 4;
     e.face(this.p.p);
-    if (m === 4 || m === 8) e.think = 9999;
+    if ((m === 4 || m === 8) && !this.spar) e.think = 9999;
     this.battle.enemy = e;
     this.scene.add(e.root);
     this.effects.burst(center(e), e.color);

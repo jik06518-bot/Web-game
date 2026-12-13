@@ -264,7 +264,7 @@ export class Battle {
     }
     const dir = new Vector3(i.move.x, 0, i.move.y).applyAxisAngle(
       new Vector3(0, 1, 0),
-      cam.yaw,
+      cam.locked && e ? Math.atan2(p.p.x - e.p.x, p.p.z - e.p.z) : cam.yaw,
     );
     if (!p.dash && p.stamina >= 21 && tap("Z")) {
       if (dir.lengthSq() < 0.02)

@@ -1,0 +1,13 @@
+{
+ "version":"0.1.0",
+ "assets":[
+  {"files":["public/assets/hero.webp","public/assets/sky.webp"],"source":"Original OpenAI image generation for this project, converted to WebP","version":"1","license":"Generated output under applicable OpenAI terms, not third-party stock"},
+  {"files":["public/assets/astral.glb","public/assets/astral-low.glb"],"source":"scripts/fighter.py","version":"1","license":"Original project work","triangles":[10004,4454],"rig":"Rigid humanoid node hierarchy, Y up, +Z forward. Pose runtime in src/animation/pose.ts. TEXCOORD_0.x encodes the palette slot divided by 32."},
+  {"files":["public/star.svg","src/ui/logo.ts","src/world/bay.ts","src/audio/sound.ts"],"source":"Original artwork, geometry and synthesized audio","version":"1","license":"Original project work"},
+  {"package":"lucide","source":"https://github.com/lucide-icons/lucide","version":"1.91.0","license":"ISC and MIT notices in public/licenses.txt"},
+  {"package":"@fontsource/anton","source":"https://fonts.google.com/specimen/Anton","version":"5.3.1","license":"OFL-1.1"},
+  {"package":"@fontsource/barlow-condensed","source":"https://fonts.google.com/specimen/Barlow+Condensed","version":"5.3.1","license":"OFL-1.1"},
+  {"package":"@fontsource-variable/vazirmatn","source":"https://github.com/rastikerdar/vazirmatn","version":"5.3.1","license":"OFL-1.1"},
+  {"package":"three","source":"https://github.com/mrdoob/three.js","version":"0.187.0","license":"MIT"}
+ ]
+}
