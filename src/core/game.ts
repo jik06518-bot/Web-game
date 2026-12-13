@@ -1,3 +1,4 @@
+import { Residents } from "../world/residents";
 import * as T from "three";
 import { Fighter, fightersReady } from "../characters/fighter";
 import { buildBay } from "../world/bay";
@@ -38,6 +39,7 @@ export class Game {
   between = 0;
   ended = false;
   spar = false;
+  residents = new Residents(this.scene);
   shards: T.Mesh[] = [];
   crystal = new T.OctahedronGeometry(0.69);
   gold = new T.MeshBasicMaterial({ color: 0xffde12 });
@@ -68,6 +70,7 @@ export class Game {
     this.input.reset();
     this.remove(this.p);
     this.remove(this.battle?.enemy);
+    this.residents.clear();
     this.shards.forEach((m) => this.scene.remove(m));
     this.shards = [];
     this.effects.tick(999);
@@ -233,7 +236,8 @@ export class Game {
       return;
     }
     this.time += dt;
-    if (this.input.tap("KeyG") && e && [4, 8].includes(this.mode)) {
+    const interact = this.input.tap("KeyG");
+    if (interact && e && [4, 8].includes(this.mode)) {
       this.spar = !this.spar;
       e.think = this.spar ? 0.3 : 9999;
       e.phase = 0;
@@ -249,6 +253,7 @@ export class Game {
       return;
     }
     if (this.mode === 1) {
+      this.residents.update(p, dt, this.time, interact, this.hud);
       this.shards = this.shards.filter((m) => {
         m.rotation.y += dt * 2;
         if (m.position.distanceTo(center(p)) > 2.5) return true;
@@ -340,7 +345,14 @@ export class Game {
         this.camera.yaw,
         this.camera.locked,
         this.mode === 7 ? Math.max(0, 90 - this.time) : this.time,
-        objective(this.mode, cfg.chapter, this.wave, 5 - this.shards.length),
+        this.mode === 1 && this.residents.near
+          ? t("G • Talk + recharge", "G • گفتگو و شارژ")
+          : objective(
+              this.mode,
+              cfg.chapter,
+              this.wave,
+              5 - this.shards.length,
+            ),
         this.shards.map((s) => s.position),
       );
     }

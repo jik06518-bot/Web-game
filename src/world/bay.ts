@@ -1,3 +1,4 @@
+import { cfg } from "../save/profile";
 import * as T from "three";
 import { sites, solids } from "../physics/map";
 const pi = Math.PI,
@@ -42,6 +43,11 @@ export function buildBay(scene: T.Scene) {
     mat: T.Material;
     poses: [T.Matrix4, number][];
   };
+  let detail = false;
+  const chunks = new Map<
+    string,
+    Batch & { x: number; z: number; mesh?: T.InstancedMesh }
+  >();
   const batches = new Map<string, Batch>();
   const tmp = new T.Object3D();
   function add(
@@ -58,12 +64,21 @@ export function buildBay(scene: T.Scene) {
     m: T.Material = basic,
   ) {
     const key = g.uuid + m.uuid;
-    if (!batches.has(key)) batches.set(key, { g, mat: m, poses: [] });
+
     tmp.position.set(x, y, z);
     tmp.rotation.set(tilt, angle, 0, "YXZ");
     tmp.scale.set(w, h, d);
     tmp.updateMatrix();
-    batches.get(key)!.poses.push([tmp.matrix.clone(), c]);
+    if (detail) {
+      const bx = Math.round(x / 40) * 40,
+        bz = Math.round(z / 40) * 40,
+        k = key + ":" + bx + ":" + bz;
+      if (!chunks.has(k)) chunks.set(k, { x: bx, z: bz, g, mat: m, poses: [] });
+      chunks.get(k)!.poses.push([tmp.matrix.clone(), c]);
+    } else {
+      if (!batches.has(key)) batches.set(key, { g, mat: m, poses: [] });
+      batches.get(key)!.poses.push([tmp.matrix.clone(), c]);
+    }
   }
   function flush() {
     for (const { g, mat, poses } of batches.values()) {
@@ -116,7 +131,7 @@ export function buildBay(scene: T.Scene) {
     if (id) add(cone, navy, x, y - 6.3, z, 20, 12, 20);
     add(disk, navy, x, y - 0.66, z, 20.2, 1.13, 20.2);
     add(disk, light, x, y - 0.35, z, 20.32, 0.19, 20.32, 0, 0, glow);
-    for (const [r, c] of [
+    const rings = [
       [20, white],
       [19.4, navy],
       [19, brass],
@@ -138,9 +153,39 @@ export function buildBay(scene: T.Scene) {
       [4, 0x5c82b3],
       [1.75, brass],
       [1.67, navy],
-    ]) {
-      add(disk, c, x, y - 0.105 - r * 0.004, z, r, 0.2, r);
-    }
+    ];
+    // One surface instead of overlapping the same pixels twenty-one times.
+    const positions: number[] = [],
+      colors: number[] = [];
+    rings.forEach(([r, c], i) => {
+      const inner = rings[i + 1]?.[0] ?? 0,
+        shade = new T.Color(c);
+      for (let j = 0; j < 80; j++) {
+        const a = (tau * j) / 80,
+          b = (tau * (j + 1)) / 80;
+        for (const [angle, radius] of [
+          [a, inner],
+          [a, r],
+          [b, r],
+          [a, inner],
+          [b, r],
+          [b, inner],
+        ]) {
+          positions.push(Math.sin(angle) * radius, 0, Math.cos(angle) * radius);
+          colors.push(shade.r, shade.g, shade.b);
+        }
+      }
+    });
+    const geo = new T.BufferGeometry();
+    geo.setAttribute("position", new T.Float32BufferAttribute(positions, 3));
+    geo.setAttribute("color", new T.Float32BufferAttribute(colors, 3));
+    geo.computeVertexNormals();
+    const deck = new T.Mesh(
+      geo,
+      new T.MeshLambertMaterial({ vertexColors: true }),
+    );
+    deck.position.copy(p);
+    scene.add(deck);
     for (let j = 0; j < 48; j++) {
       const a = (tau * j) / 48,
         s = Math.sin(a),
@@ -154,13 +199,13 @@ export function buildBay(scene: T.Scene) {
         color: number,
         m: T.Material = basic,
       ) => add(box, color, x + s * r, y + h, z + c * r, w, l, d, a, 0, m);
-      at(18.35, -0.056, j % 4 ? 0.13 : 0.5, 0.03, 1.12, white);
+      at(18.35, -0.009, j % 4 ? 0.13 : 0.5, 0.03, 1.12, white);
       if (j % 3 === 0) {
-        at(11.02, -0.029, 0.026, 0.037, 6.85, 0x8097bb);
+        at(11.02, -0.013, 0.026, 0.037, 6.85, 0x8097bb);
         at(7.05, 0.001, 0.13, 0.025, 0.5, white);
       }
       if (j % 6 === 0) {
-        at(4.44, -0.007, 0.06, 0.02, 4.4, white);
+        at(4.44, -0.002, 0.06, 0.02, 4.4, white);
         if (j % 12 !== 0 || id === 2) {
           at(19.51, 1.18, 0.74, 2.5, 0.75, navy);
           at(19.51, 2.33, 0.84, 0.18, 0.84, brass);
@@ -244,10 +289,12 @@ export function buildBay(scene: T.Scene) {
       );
       add(box, trim, x + s * w * 0.34, h / 2, z, 0.17, h, d + 0.16, 0, 0, glow);
     }
+    detail = true;
     for (let j = 1; j < h; j += 2.6) {
       add(box, 0x82c9f1, x, j, z, w + 0.14, 0.77, d + 0.12);
       add(box, navy, x, j + 0.45, z, w + 0.24, 0.17, d + 0.21);
     }
+    detail = false;
     add(box, white, x, h - 0.14, z, w + 0.74, 0.46, d + 0.74);
     add(box, trim, x, h - 0.72, z, w + 0.36, 0.26, d + 0.31, 0, 0, glow);
     if (h > 22) {
@@ -324,6 +371,7 @@ export function buildBay(scene: T.Scene) {
   for (let s of [-1, 1])
     for (let i = 0; i < 5; i++)
       tree(s * (11 + i * 3), -21 + i * 2, 1 + rand() * 0.35, i !== 2);
+  detail = true;
   for (let i = 0; i < 750; i++) {
     const a = rand() * tau,
       r = 20.1 + rand() * 9;
@@ -356,6 +404,29 @@ export function buildBay(scene: T.Scene) {
     return car;
   });
   return (time: number, cam: T.Camera, dusk: boolean) => {
+    const range = [42, 55, 72, 95, 115, 74][cfg.quality];
+    for (const chunk of chunks.values()) {
+      const distance = Math.hypot(
+        chunk.x - cam.position.x,
+        chunk.z - cam.position.z,
+      );
+      if (!chunk.mesh && distance < range) {
+        const m = (chunk.mesh = new T.InstancedMesh(
+          chunk.g,
+          chunk.mat,
+          chunk.poses.length,
+        ));
+        chunk.poses.forEach(([mt, c], i) => {
+          m.setMatrixAt(i, mt);
+          m.setColorAt(i, new T.Color(c));
+        });
+        scene.add(m);
+      } else if (chunk.mesh && distance > range + 15) {
+        scene.remove(chunk.mesh);
+        chunk.mesh.dispose();
+        chunk.mesh = undefined;
+      }
+    }
     sky.position.copy(cam.position);
     sea.material.uniforms.time.value = time;
     sky.material.color.set(dusk ? 0xff906e : 0xffffff);
