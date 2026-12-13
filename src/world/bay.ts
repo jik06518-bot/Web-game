@@ -1,3 +1,4 @@
+import { surfaces } from "./surfaces";
 import { cfg } from "../save/profile";
 import * as T from "three";
 import { sites, solids } from "../physics/map";
@@ -28,6 +29,7 @@ export function buildBay(scene: T.Scene) {
   sun.position.set(45, 69, 32);
   const hemi = new T.HemisphereLight(0xfffbff, 0xa0aeff, 2.03);
   scene.add(sun, hemi);
+  const tiles = surfaces();
   const basic = new T.MeshLambertMaterial({ flatShading: true }),
     glow = new T.MeshBasicMaterial();
   const box = new T.BoxGeometry(),
@@ -180,10 +182,11 @@ export function buildBay(scene: T.Scene) {
     geo.setAttribute("position", new T.Float32BufferAttribute(positions, 3));
     geo.setAttribute("color", new T.Float32BufferAttribute(colors, 3));
     geo.computeVertexNormals();
-    const deck = new T.Mesh(
-      geo,
-      new T.MeshLambertMaterial({ vertexColors: true }),
-    );
+    const uv: number[] = [];
+    for (let i = 0; i < positions.length; i += 3)
+      uv.push(positions[i] / 9, positions[i + 2] / 9);
+    geo.setAttribute("uv", new T.Float32BufferAttribute(uv, 2));
+    const deck = new T.Mesh(geo, tiles.plaza);
     deck.position.copy(p);
     scene.add(deck);
     for (let j = 0; j < 48; j++) {
@@ -259,6 +262,8 @@ export function buildBay(scene: T.Scene) {
         0.08,
         length,
         angle,
+        0,
+        c === 0x3e5270 ? tiles.road : basic,
       );
     strip(0, -0.106, 13, len, 0xabbccb);
     strip(0, -0.067, 10, len, 0x3e5270);
@@ -268,6 +273,14 @@ export function buildBay(scene: T.Scene) {
   }
   for (const x of [-38, 38, -80, 80]) road(x, -15, 215, 0);
   for (const z of [-32, -102, 34, 72]) road(0, z, 218, pi / 2);
+  for (const x of [-38, 38, -80, 80])
+    for (const z of [-32, 34, 72]) {
+      for (const s of [-1, 1])
+        for (let i = -4; i <= 4; i++) {
+          add(box, white, x + i, 0.012, z + s * 7, 0.52, 0.034, 2);
+          add(box, white, x + s * 7, 0.012, z + i, 2, 0.034, 0.52);
+        }
+    }
   // faceted glass towers
   function tower(x: number, z: number, w: number, d: number, h: number) {
     solids.push({ x, z, w: w * 0.5, d: d * 0.5, y: h });
@@ -275,7 +288,19 @@ export function buildBay(scene: T.Scene) {
       Math.floor(rand() * 4)
     ];
     const trim = [brass, 0x36efff, 0xff6694][Math.floor(rand() * 3)];
-    add(box, hue, x, h / 2, z, w, h, d);
+    add(
+      box,
+      new T.Color(hue).lerp(new T.Color(0xffffff), 0.46).getHex(),
+      x,
+      h / 2,
+      z,
+      w,
+      h,
+      d,
+      0,
+      0,
+      tiles.glass,
+    );
     for (const s of [-1, 1]) {
       add(
         box,
