@@ -86,7 +86,8 @@ export class Fighter {
         (boss ? 1.65 : 1),
     );
     this.root.scale.setScalar(
-      boss ? 1.15 : id === 1 ? 1.04 : id === 2 ? 0.96 : 1,
+      (boss ? 1.13 : 1) *
+        (npc ? 1 : [1.16, 1.21, 1.16, 1.05, 1.09, 1.1, 1.08][id]),
     );
     this.setForm(boss ? id + 1 : 0);
   }

@@ -50,8 +50,8 @@ export class Studio extends T.Scene {
     ctx.lineTo(0, 1024);
     ctx.fill();
     this.back.needsUpdate = true;
-    cam.position.set(0, 1.52, aspect < 1 ? 3.48 : full ? 3.92 : 2.34);
-    cam.lookAt(0, aspect < 1 ? 1.09 : full ? 1.09 : 1.324, 0);
+    cam.position.set(0, 1.92, aspect < 1 ? 3.64 : full ? 3.94 : 2.24);
+    cam.lookAt(0, aspect < 1 ? 1.36 : full ? 1.16 : 1.56, 0);
     cam.setViewOffset(
       innerWidth,
       innerHeight,

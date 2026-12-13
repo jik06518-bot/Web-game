@@ -1,61 +1,79 @@
 import * as T from "three";
-import { blocked, floor } from "../physics/map";
-import { cfg } from "../save/profile";
+import { blocked, floor } from "../physics/map.ts";
+import { cfg } from "../save/profile.ts";
 import type { Fighter } from "../characters/fighter";
 export class Follow {
-  cam = new T.PerspectiveCamera(54, 1, 0.05, 580);
+  cam = new T.PerspectiveCamera(49, 1, 0.05, 580);
   yaw = 0;
-  pitch = 0.21;
+  pitch = 0.13;
   locked = true;
   shake = 0;
+  previous = new T.Vector3();
+  focus = new T.Vector3();
   update(a: Fighter, b: Fighter | null, dt: number) {
     const cam = this.cam,
-      focus = a.p.clone();
-    focus.y += 1.36;
+      portrait = cam.aspect < 1;
     const d = b ? a.p.distanceTo(b.p) : 99;
     const lock = this.locked && b && !b.dead && d < 45;
+    const boost = T.MathUtils.smoothstep(a.v.length(), 11, 26);
+    const zoom = a.action === "burst" || a.action === "form";
+    const aim = a.p.clone();
+    aim.y += 1.42;
     if (lock) {
       const angle =
         Math.atan2(a.p.x - b.p.x, a.p.z - b.p.z) +
-        (innerWidth < innerHeight ? 0.3 : Math.min(1.15, 0.22 + 2.6 / d));
+        Math.min(portrait ? 0.73 : 1.34, (portrait ? 0.12 : 0.34) + 2.35 / d);
       this.yaw +=
         Math.atan2(Math.sin(angle - this.yaw), Math.cos(angle - this.yaw)) *
-        (1 - Math.exp(-dt * 6));
-      focus.lerp(
-        b.p.clone().add(new T.Vector3(0, 1, 0)),
-        Math.min(0.46, 1.81 / d),
+        (1 - Math.exp(-dt * 7));
+      aim.lerp(
+        b.p.clone().add(new T.Vector3(0, 1.27, 0)),
+        Math.min(0.46, 1.85 / d),
       );
+    } else if (!portrait) {
+      const shift = 0.78 * (1 - boost * 0.65);
+      aim.x += Math.cos(this.yaw) * shift;
+      aim.z -= Math.sin(this.yaw) * shift;
     }
-    const boost = a.v.length() > 14;
-    const zoom = a.action === "burst" || a.action === "form";
-    const distance =
-      (innerWidth < innerHeight ? 7 : 6.25) +
-      (boost ? 1.55 : 0) -
-      (zoom ? 0.6 : 0);
+    // Smooth framing independently of translation so a fast dash doesn't
+    // leave the camera behind or make it pass through the player.
+    const delta = a.p.clone().sub(this.previous);
+    if (dt >= 1) this.focus.copy(aim);
+    else {
+      this.focus.add(delta).lerp(aim, 1 - Math.exp(-dt * 12));
+      cam.position.add(delta);
+    }
+    this.previous.copy(a.p);
+    const focus = this.focus;
     const pitch = T.MathUtils.clamp(
       this.pitch + (lock ? Math.atan2(a.p.y - b.p.y, d) * 0.78 : 0),
       -0.76,
       1.14,
     );
+    const distance =
+      ((4.3 + (portrait ? 0.35 : 0) + boost * 0.2) * cfg.distance) / 100 +
+      (lock ? Math.min(1.62, d * 0.25) : 0) +
+      Math.abs(pitch - 0.13) * 0.84;
     const ray = new T.Vector3(
       Math.sin(this.yaw) * Math.cos(pitch),
       Math.sin(pitch),
       Math.cos(this.yaw) * Math.cos(pitch),
     );
-    const dest = focus.clone();
-    for (let n = 0.25; n <= distance; n += 0.25) {
-      const test = focus.clone().addScaledVector(ray, n);
+    const dest = focus.clone(),
+      test = new T.Vector3();
+    for (let n = 0; n < distance; n += 0.16) {
+      test.copy(focus).addScaledVector(ray, Math.min(n + 0.16, distance));
       if (blocked(test)) break;
       dest.copy(test);
     }
     dest.y = Math.max(dest.y, floor(dest.x, dest.z, a.p.y) + 0.4);
-    cam.position.lerp(dest, 1 - Math.exp(-dt * 17));
+    cam.position.lerp(dest, blocked(cam.position) ? 1 : 1 - Math.exp(-dt * 17));
     this.shake = Math.max(0, this.shake - dt * 1.6);
     cam.position.x += this.shake * (Math.random() - 0.5) * cfg.shake * 0.02;
     cam.position.y += this.shake * (Math.random() - 0.5) * cfg.shake * 0.02;
     cam.lookAt(focus);
     cam.fov +=
-      ((boost ? 71 : zoom ? 42 : 54) - cam.fov) * (1 - Math.exp(-dt * 8));
+      ((zoom ? 44 : 49 + boost * 11) - cam.fov) * (1 - Math.exp(-dt * 8));
     cam.updateProjectionMatrix();
   }
 }

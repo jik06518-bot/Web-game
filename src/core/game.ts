@@ -60,7 +60,7 @@ export class Game {
     this.input = new Controls(canvas, this.pause);
     this.quality = new Quality(this.renderer, this.camera.cam);
     window.addEventListener("resize", () => {
-      this.quality.resize();
+      this.quality.resize(this.show);
       if (this.show) this.studio.frame(this.p.id);
     });
     this.renderer.setAnimationLoop(this.frame);
@@ -88,7 +88,7 @@ export class Game {
     this.active = true;
     this.time = 0;
     this.last = performance.now();
-    this.quality.resize();
+    this.quality.resize(true);
     this.p = new Fighter(cfg.character, false, false, cfg.job, cfg.gear);
     this.studio.add(this.p.root);
     this.p.root.rotation.y = -0.42;
@@ -173,7 +173,7 @@ export class Game {
       }
     }
     this.camera.yaw = 0;
-    this.camera.pitch = 0.2;
+    this.camera.pitch = 0.13;
     this.camera.shake = 0;
     this.camera.update(p, this.battle.enemy, 1);
     this.hud.say(
@@ -390,7 +390,7 @@ export class Game {
     const delta = Math.max(0, (now - this.last) * 0.001);
     this.last = now;
     const dt = Math.min(0.1, delta);
-    this.quality.monitor(delta);
+    if (!this.show) this.quality.monitor(delta);
     const cam = this.camera.cam;
     if (this.show) {
       this.time += dt;

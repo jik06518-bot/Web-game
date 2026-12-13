@@ -109,6 +109,7 @@ function render(next: string) {
         range("ambient", t("Ambience", "صدای محیط")) +
         range("flash", t("Flash", "نور ضربه")) +
         range("shake", t("Camera shake", "لرزش دوربین")) +
+        range("distance", t("Camera distance", "فاصلهٔ دوربین"), 85, 150) +
         range("size", t("Touch size", "اندازه دکمه‌ها"), 65, 120) +
         range("opacity", t("Touch opacity", "شفافیت"), 30) +
         range("offset", t("Touch inset", "فاصله از لبه"), 3, 80) +

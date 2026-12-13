@@ -12,6 +12,7 @@ export const defaults = {
   flash: 45,
   shake: 55,
   quality: 5,
+  distance: 100,
   size: 100,
   opacity: 80,
   offset: 8,
