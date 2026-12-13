@@ -1,17 +1,17 @@
 {
   "name": "astral-break",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "type": "module",
   "scripts": {
     "dev": "vite --host 0.0.0.0",
     "build": "tsc --noEmit && vite build && node scripts/offline.mjs",
     "preview": "vite preview --host 0.0.0.0",
-    "assets": "python3 scripts/fighter.py && node scripts/check.mjs",
+    "assets": "node scripts/check.mjs",
     "test": "node --experimental-strip-types --test tests/*.test.mjs",
     "smoke": "python3 tests/smoke.py",
     "portable": "node scripts/portable.mjs",
-    "avatars": "python3 scripts/avatars.py && node scripts/check.mjs"
+    "avatars": "python3 scripts/avatars.py && python3 scripts/companions.py && npm run assets"
   },
   "dependencies": {
     "@fontsource-variable/vazirmatn": "5.3.1",

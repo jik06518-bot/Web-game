@@ -69,7 +69,6 @@ export class Game {
     if (a) {
       a.root.removeFromParent();
       a.avatar?.dispose();
-      a.mat.dispose();
     }
   }
   stop() {
@@ -109,8 +108,8 @@ export class Game {
       id,
       false,
       boss,
-      boss ? [6, 3, 1][id] : 0,
-      boss ? [1, 3, 4][id] : 0,
+      boss ? [6, 3, 1][id] : [0, 0, 0, 1, 3, 5, 6][id],
+      boss ? [1, 3, 4][id] : [0, 0, 0, 4, 3, 5, 1][id],
     );
     if (m === 0 && cfg.chapter === 0) e.hp = e.max = 90;
     e.p.copy(sites[this.area]);

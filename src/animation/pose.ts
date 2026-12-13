@@ -7,6 +7,11 @@ export function pose(a: Fighter, time: number, dt: number) {
   a.hover += ((flight ? 1 : 0) - a.hover) * (1 - Math.exp(-dt * 10));
   const run = a.pace,
     fly = a.hover;
+  if (a.id >= 3) {
+    orient(a, dt);
+    a.avatar?.update(time, dt);
+    return;
+  }
   a.stride += dt * (5 + run * 9);
   const swing = Math.sin(a.stride) * run * (1 - fly),
     breath = Math.sin(time * 3.1);
@@ -137,15 +142,6 @@ export function pose(a: Fighter, time: number, dt: number) {
     turn("Knee" + side, knee);
     turn("Foot" + side, flight ? 0.52 : -knee * 0.35);
   }
-  for (let i = 0; i < 5; i++)
-    turn(
-      "Scarf" + i,
-      (i === 0 ? 0.81 + run * (flight ? -0.35 : 0.64) : -0.16) +
-        0.145 * Math.sin(time * (7 + run * 6) - i),
-      0,
-      i === 0 ? 0.28 : 0.12 * Math.sin(time * 5 - i),
-    );
-  b.Hair.rotation.z = 0.028 * Math.sin(time * 5) * (0.36 + run);
   orient(a, dt);
   a.avatar?.update(time, dt);
 }

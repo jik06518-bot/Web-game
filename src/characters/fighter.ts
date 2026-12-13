@@ -3,19 +3,20 @@ import { Avatar } from "./avatar";
 import * as T from "three";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { forms, roster } from "../config/catalog";
-import { ink, palette } from "../shaders/cel";
-let models: T.Group[] = [];
+import { Companion } from "./companion";
+import type { GLTF } from "three/examples/jsm/loaders/GLTFLoader.js";
+let models: GLTF[] = [];
 export async function fightersReady() {
   if (!models.length)
     models = await Promise.all(
-      ["kael", "ryn", "sora", "astral-low"].map(
+      ["kael", "ryn", "sora", "mage", "robot", "barbarian", "knight"].map(
         async (name) =>
-          (await new GLTFLoader().loadAsync("./assets/" + name + ".glb")).scene,
+          await new GLTFLoader().loadAsync("./assets/" + name + ".glb"),
       ),
     );
 }
 export class Fighter {
-  avatar?: Avatar;
+  avatar?: Avatar | Companion;
   job = 0;
   gear = 0;
   wall: Wall | null = null;
@@ -25,7 +26,7 @@ export class Fighter {
   p = this.root.position;
   v = new T.Vector3();
   bones: Record<string, T.Object3D> = {};
-  mat: T.ShaderMaterial;
+  hot = { value: 0 };
   hp: number;
   max: number;
   form = 0;
@@ -65,17 +66,19 @@ export class Fighter {
   ) {
     this.job = job;
     this.gear = gear;
-    this.mat = ink(id);
-    const body = models[3].clone();
-    this.root.add(body);
-    body.traverse((o) => {
-      this.bones[o.name] = o;
-      if (o instanceof T.Mesh) o.material = this.mat;
-    });
-    if (!npc) {
-      body.visible = false;
-      this.avatar = new Avatar(this, models[id]);
-    }
+    if (id < 3) {
+      for (const name of [
+        "Hips",
+        "Head",
+        "Spine",
+        ...["Arm", "Elbow", "Leg", "Knee", "Hand", "Foot"].flatMap((x) => [
+          x + "L",
+          x + "R",
+        ]),
+      ])
+        this.bones[name] = new T.Object3D();
+      this.avatar = new Avatar(this, models[id].scene);
+    } else this.avatar = new Companion(this, models[id]);
     this.hp = this.max = Math.round(
       120 *
         roster[id][6] *
@@ -89,13 +92,6 @@ export class Fighter {
   }
   setForm(f: number) {
     this.form = f;
-    this.mat.uniforms.colors.value = palette(this.id, f);
-    this.bones.Hair.scale.set(
-      1 + 0.045 * this.id + 0.02 * f,
-      0.95 + 0.12 * f + 0.09 * this.id,
-      1 + 0.065 * f,
-    );
-    this.bones.Hair.rotation.x = -0.066 * f;
   }
   get style() {
     return forms[this.form];
@@ -131,7 +127,7 @@ export class Fighter {
       this[k] = Math.max(0, this[k] - dt);
     if (!this.link) this.combo = this.chain = 0;
     if (!this.timer) this.action = "";
-    this.mat.uniforms.hot.value = Math.min(0.85, this.flash * 8);
+    this.hot.value = Math.min(0.85, this.flash * 8);
     this.stamina = Math.min(
       100,
       this.stamina + (this.guard || this.dash || this.wall ? 0 : 19 * dt),

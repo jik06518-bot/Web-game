@@ -13,6 +13,8 @@ export class Studio extends T.Scene {
     this.add(key);
   }
   frame(id: number) {
+    const full = id >= 3;
+    id %= 3;
     const cam = this.camera,
       aspect = (cam.aspect = innerWidth / innerHeight);
     const c = this.back.image as HTMLCanvasElement;
@@ -48,8 +50,8 @@ export class Studio extends T.Scene {
     ctx.lineTo(0, 1024);
     ctx.fill();
     this.back.needsUpdate = true;
-    cam.position.set(0, 1.52, aspect < 1 ? 3.48 : 2.34);
-    cam.lookAt(0, aspect < 1 ? 1.09 : 1.324, 0);
+    cam.position.set(0, 1.52, aspect < 1 ? 3.48 : full ? 3.92 : 2.34);
+    cam.lookAt(0, aspect < 1 ? 1.09 : full ? 1.09 : 1.324, 0);
     cam.setViewOffset(
       innerWidth,
       innerHeight,

@@ -3,6 +3,10 @@ export const roster = [
   ["KAEL", "کائل", "Skybreaker", "آسمان‌شکن", 1, 1, 1, 0x24ecff],
   ["RYN", "رین", "Scarlet Fang", "نیش سرخ", 1.14, 0.88, 1.08, 0xff395d],
   ["SORA", "سورا", "Lunar Echo", "پژواک ماه", 0.94, 1.2, 0.9, 0xc283ff],
+  ["IRIS", "آیریس", "Mage", "جادوگر", 1, 1.08, 0.96, 0xd78dff],
+  ["NOVA", "نوا", "Robot", "ربات", 1.08, 0.92, 1.04, 0x4bddff],
+  ["BRAN", "بران", "Brawler", "جنگجوی تنومند", 1.13, 0.91, 1.06, 0xff8844],
+  ["REX", "رکس", "Knight", "شوالیه", 1.05, 0.95, 1.08, 0xffd341],
 ] as const;
 export const names = (i: number) => t(roster[i][0], roster[i][1]);
 export const forms = [

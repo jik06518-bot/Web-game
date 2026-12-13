@@ -1,5 +1,5 @@
 {
-  "version": "0.1.0",
+  "version": "0.2.0",
   "assets": [
     {
       "files": [
@@ -9,20 +9,6 @@
       "source": "Original OpenAI image generation for this project, converted to WebP",
       "version": "1",
       "license": "Generated output under applicable OpenAI terms, not third-party stock"
-    },
-    {
-      "files": [
-        "public/assets/astral.glb",
-        "public/assets/astral-low.glb"
-      ],
-      "source": "scripts/fighter.py",
-      "version": "1",
-      "license": "Original project work",
-      "triangles": [
-        10004,
-        4454
-      ],
-      "rig": "Rigid humanoid node hierarchy, Y up, +Z forward. Pose runtime in src/animation/pose.ts. TEXCOORD_0.x encodes the palette slot divided by 32."
     },
     {
       "files": [
@@ -91,6 +77,53 @@
       "version": "VRoid Studio beta, e16eb18",
       "license": "CC0, pixiv Inc., verified VRM meta. https://vroid.pixiv.help/hc/en-us/articles/4402614652569",
       "changes": "Repacked weights, filtered morphs, optimized textures and mesh batches. Runtime retarget, palette and illustrated shading. See scripts/avatars.py for digests."
+    },
+    {
+      "files": [
+        "public/assets/knight.glb"
+      ],
+      "source": "https://raw.githubusercontent.com/KayKit-Game-Assets/KayKit-Character-Pack-Adventures-1.0/672074b73ba276876a19e8816ecdc5241817ab47/addons/kaykit_character_pack_adventures/Characters/gltf/Knight.glb",
+      "version": "Adventurers 1.0 @ 672074b7",
+      "license": "CC0 1.0 Kay Lousberg https://github.com/KayKit-Game-Assets/KayKit-Character-Pack-Adventures-1.0/blob/672074b73ba276876a19e8816ecdc5241817ab47/LICENSE.txt",
+      "changes": "Selected 18 source clips and rescaled at runtime. SHA256 pins in scripts/companions.py"
+    },
+    {
+      "files": [
+        "public/assets/barbarian.glb"
+      ],
+      "source": "https://raw.githubusercontent.com/KayKit-Game-Assets/KayKit-Character-Pack-Adventures-1.0/672074b73ba276876a19e8816ecdc5241817ab47/addons/kaykit_character_pack_adventures/Characters/gltf/Barbarian.glb",
+      "version": "Adventurers 1.0 @ 672074b7",
+      "license": "CC0 1.0 Kay Lousberg https://github.com/KayKit-Game-Assets/KayKit-Character-Pack-Adventures-1.0/blob/672074b73ba276876a19e8816ecdc5241817ab47/LICENSE.txt",
+      "changes": "Selected 18 source clips and rescaled at runtime. SHA256 pins in scripts/companions.py"
+    },
+    {
+      "files": [
+        "public/assets/mage.glb"
+      ],
+      "source": "https://raw.githubusercontent.com/KayKit-Game-Assets/KayKit-Character-Pack-Adventures-1.0/672074b73ba276876a19e8816ecdc5241817ab47/addons/kaykit_character_pack_adventures/Characters/gltf/Mage.glb",
+      "version": "Adventurers 1.0 @ 672074b7",
+      "license": "CC0 1.0 Kay Lousberg https://github.com/KayKit-Game-Assets/KayKit-Character-Pack-Adventures-1.0/blob/672074b73ba276876a19e8816ecdc5241817ab47/LICENSE.txt",
+      "changes": "Selected 18 source clips and rescaled at runtime. SHA256 pins in scripts/companions.py"
+    },
+    {
+      "files": [
+        "public/assets/robot.glb"
+      ],
+      "source": "https://raw.githubusercontent.com/mrdoob/three.js/r187/examples/models/gltf/RobotExpressive/RobotExpressive.glb",
+      "version": "three.js r187",
+      "license": "CC0 1.0 Tomás Laulhé (Quaternius), Don McCurdy https://github.com/mrdoob/three.js/blob/r187/examples/models/gltf/RobotExpressive/README.md",
+      "changes": "Normalized hand weights, runtime scale and clip selection. See scripts/companions.py"
+    },
+    {
+      "files": [
+        "src/world/surfaces.ts",
+        "src/characters/gear.ts",
+        "public/icon192.png",
+        "public/icon512.png"
+      ],
+      "source": "Original equipment, city materials and app icons",
+      "version": "0.2.0",
+      "license": "Original project work"
     }
   ]
 }

@@ -46,144 +46,17 @@ function part(
 }
 export class Kit {
   prop = new T.Group();
-  pieces: T.Group[] = [];
+
   last = -1;
   constructor(
     private a: Fighter,
     private joint: Record<string, T.Object3D>,
   ) {
     a.root.add(this.prop);
-    this.outfit();
-  }
-  outfit() {
-    const { job } = this.a,
-      c = jobColor[job];
-    this.pieces.forEach((p) => p.removeFromParent());
-    this.pieces = [];
-    const attach = (name: string) => {
-      const g = new T.Group();
-      this.joint["J_Bip_" + name].add(g);
-      g.rotation.y = Math.PI;
-      this.pieces.push(g);
-      return g;
-    };
-    const head = attach("C_Head"),
-      chest = attach("C_UpperChest");
-    if (job === 1) {
-      part(head, "band", night, 0, 0.187, 0, 0.53, 0.024, 0.49);
-      part(head, "cone", night, 0, 0.315, 0, 0.302, 0.29, 0.285).rotation.z =
-        0.22;
-      part(head, "band", c, 0, 0.227, 0, 0.27, 0.029, 0.26, true);
-      part(head, "prism", white, 0, 0.226, 0.139, 0.034, 0.077, 0.022, true);
-    }
-    if (job === 2 || job === 3) {
-      part(head, "box", night, 0, 0.073, 0.105, 0.19, 0.053, 0.055);
-      part(head, "box", c, 0, 0.074, 0.134, 0.173, 0.016, 0.005, true);
-      for (const s of [-1, 1])
-        part(head, "orb", steel, s * 0.108, 0.07, 0, 0.057, 0.127, 0.106);
-    }
-    if (job === 4) {
-      const hoop = part(
-        chest,
-        "ring",
-        c,
-        0,
-        0.05,
-        -0.21,
-        0.68,
-        0.68,
-        0.68,
-        true,
-      );
-      hoop.rotation.x = 0.1;
-      for (const s of [-1, 1])
-        part(
-          chest,
-          "prism",
-          c,
-          s * 0.297,
-          0.21,
-          -0.205,
-          0.052,
-          0.245,
-          0.052,
-          true,
-        ).rotation.z = -s * 0.48;
-    }
-    if (job === 6) {
-      part(head, "band", steel, 0, 0.171, 0, 0.234, 0.046, 0.263);
-      for (let i = -1; i <= 1; i++)
-        part(
-          head,
-          "prism",
-          c,
-          i * 0.073,
-          0.21,
-          0.094,
-          0.069,
-          0.17 - Math.abs(i) * 0.047,
-          0.07,
-        );
-    }
-    if ([3, 6].includes(job)) {
-      part(
-        chest,
-        "orb",
-        job === 3 ? steel : white,
-        0,
-        -0.076,
-        0.007,
-        0.381,
-        0.36,
-        0.298,
-      );
-      part(chest, "prism", night, 0, -0.074, 0.146, 0.164, 0.236, 0.062);
-      part(chest, "prism", c, 0, -0.064, 0.18, 0.069, 0.131, 0.03, true);
-    }
-    for (const s of [-1, 1]) {
-      const side = s === 1 ? "L_" : "R_",
-        arm = attach(side + "UpperArm"),
-        fore = attach(side + "LowerArm");
-      const thick = job === 5 ? 1.32 : 1;
-      if (job === 5)
-        this.joint["J_Bip_" + side + "UpperArm"].scale.set(1, thick, thick);
-      if ([3, 6, 5].includes(job)) {
-        part(
-          arm,
-          "orb",
-          job === 6 ? white : night,
-          s * 0.055,
-          0,
-          0,
-          0.216,
-          0.188,
-          0.19,
-        );
-        part(arm, "prism", c, s * 0.063, 0.07, 0, 0.091, 0.115, 0.135);
-      }
-      part(
-        fore,
-        "band",
-        night,
-        s * 0.176,
-        0,
-        0,
-        0.094,
-        0.104,
-        0.094,
-      ).rotation.z = Math.PI / 2;
-      part(
-        fore,
-        "band",
-        c,
-        s * 0.202,
-        0,
-        0,
-        0.096,
-        0.014,
-        0.096,
-        true,
-      ).rotation.z = Math.PI / 2;
+    if (a.job === 2 && joint.J_Bip_C_Head) {
+      const head = joint.J_Bip_C_Head;
+      part(head, "box", night, 0, 0.076, -0.104, 0.176, 0.041, 0.046);
+      part(head, "box", 0x34ffff, 0, 0.076, -0.129, 0.159, 0.012, 0.007, true);
     }
   }
   equip(index: number) {

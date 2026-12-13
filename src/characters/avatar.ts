@@ -44,9 +44,9 @@ function paint(m: T.MeshStandardMaterial, a: Fighter) {
         ][kind],
       ),
     };
-    s.uniforms.hot = a.mat.uniforms.hot;
-    s.uniforms.power = a.avatar!.power;
-    s.uniforms.awakened = a.avatar!.awakened;
+    s.uniforms.hot = a.hot;
+    s.uniforms.power = (a.avatar as Avatar).power;
+    s.uniforms.awakened = (a.avatar as Avatar).awakened;
     s.vertexShader =
       "varying vec3 N,V;\n" +
       s.vertexShader.replace(
@@ -98,7 +98,7 @@ export class Avatar {
   power = { value: new T.Color() };
   awakened = { value: 0 };
   height: number;
-  kit: Kit;
+  kit?: Kit;
   constructor(
     public actor: Fighter,
     template: T.Group,
@@ -120,25 +120,7 @@ export class Avatar {
     this.height = hip.position.y;
     model.scale.setScalar([1.13, 1.004, 1.073][actor.id] / this.height);
     actor.root.add(model);
-    // Attach the five-link silk tail to the animated collar.
-    const collar = new T.Group();
-    this.joint.J_Bip_C_Neck.add(collar);
-    collar.rotation.y = Math.PI;
-    const scarf = actor.bones.Scarf0;
-    collar.add(scarf);
-    scarf.position.set(0.047, 0, -0.072);
-    scarf.scale.set(0.73, 0.71, 0.75);
-    if (actor.id !== 2) {
-      const band = new T.Mesh(
-        new T.TorusGeometry(0.086, 0.026, 8, 24),
-        new T.MeshStandardMaterial({ color: accent[actor.id] }),
-      );
-      band.rotation.x = Math.PI / 2 - 0.16;
-      band.scale.set(1, 0.9, 1.27);
-      band.position.y = -0.009;
-      collar.add(band);
-    } else scarf.visible = false;
-    this.kit = new Kit(actor, this.joint);
+    if (!actor.npc) this.kit = new Kit(actor, this.joint);
     this.update(0, 1);
   }
   update(time: number, dt: number) {
@@ -196,7 +178,7 @@ export class Avatar {
         Math.min(0.19, a.v.length() * 0.011);
       o.rotation.z = 0.034 * Math.sin(time * 3 + i);
     });
-    this.kit.update(dt);
+    this.kit?.update(dt);
     const blink = Math.max(
       0,
       1 - Math.abs(((time + 1.23 * a.id) % 3.52) - 2.1) * 12,
@@ -215,11 +197,5 @@ export class Avatar {
       (m.material as T.Material).dispose();
     });
     skeletons.forEach((s) => s.dispose());
-    this.root.traverse((m) => {
-      if (m instanceof T.Mesh && m.geometry.type === "TorusGeometry") {
-        m.geometry.dispose();
-        m.material.dispose();
-      }
-    });
   }
 }

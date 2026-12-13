@@ -122,7 +122,7 @@ function render(next: string) {
   if (page === "credits")
     dialog(
       t("Credits", "سازندگان"),
-      `<h3>Astral Break</h3><p>${t("Avatar bases by pixiv Inc. (VRoid CC0), adapted for Astral Break. Illustrations created with OpenAI.", "مدل‌های پایهٔ VRoid از پیکسیو با مجوز CC0 برای بازی بازطراحی شده‌اند. تصویرسازی با OpenAI.")}</p><p>Three.js · Lucide<br>Anton · Barlow Condensed · Vazirmatn</p><p><a target="_blank" href="./licenses.txt">${t("Open source licenses", "مجوزها")}</a></p>`,
+      `<h3>Astral Break</h3><p>${t("CC0 avatars by pixiv Inc., Kay Lousberg, Quaternius and Don McCurdy. Illustrations created with OpenAI.", "مدل‌های سه‌بعدی از پیکسیو، کی لاوسبرگ، کواترنیوس و دان مک‌کردی با مجوز CC0 دریافت شده‌اند. تصویرسازی با OpenAI.")}</p><p>Three.js · Lucide<br>Anton · Barlow Condensed · Vazirmatn</p><p><a target="_blank" href="./licenses.txt">${t("Open source licenses", "مجوزها")}</a></p>`,
     );
   if (page === "controls")
     dialog(
@@ -265,6 +265,12 @@ async function action(a: string) {
     cfg.done = false;
     a = "start";
   }
+  if (a.startsWith("model-")) {
+    cfg.character = Number(a.slice(6));
+    cfg.job = [0, 2, 4, 1, 3, 5, 6][cfg.character];
+    cfg.gear = startGear[cfg.job];
+    a = "characters";
+  }
   if (a.startsWith("job-")) {
     cfg.job = Number(a.slice(4));
     cfg.gear = startGear[cfg.job];
@@ -282,14 +288,18 @@ async function action(a: string) {
       if (a === "characters" || a === "cycle") {
         showing = true;
         page = "characters";
-        if (a === "cycle") cfg.character = (cfg.character + 1) % 3;
+        if (a === "cycle") {
+          cfg.character = (cfg.character + 1) % roster.length;
+          cfg.job = [0, 2, 4, 1, 3, 5, 6][cfg.character];
+          cfg.gear = startGear[cfg.job];
+        }
         const r = roster[cfg.character];
         document.body.className = "showroom";
         ui.innerHTML = "";
         modal.innerHTML = "";
         await g.preview();
-        ui.innerHTML = `<div class="select">${btn("home", "ArrowLeft", t("Back", "بازگشت"), "tool")}<h2>${names(cfg.character)}</h2><h3>${t(r[2], r[3])} · ${cfg.character ? t("Female", "زن") : t("Male", "مرد")}</h3>
-<div class="jobs">${jobs()
+        ui.innerHTML = `<div class="select">${btn("home", "ArrowLeft", t("Back", "بازگشت"), "tool")}<h2>${names(cfg.character)}</h2><h3>${t(r[2], r[3])}${cfg.character < 3 ? " · " + (cfg.character ? t("Female", "زن") : t("Male", "مرد")) : ""}</h3>
+<div class="jobs models">${roster.map((r, i) => `<button data-a="model-${i}" aria-pressed="${cfg.character === i}">${i < 3 ? names(i) : t(r[2], r[3])}</button>`).join("")}</div><strong class="subtitle">${t("Class", "کلاس مبارزه")}</strong><div class="jobs">${jobs()
           .map(
             ([n], i) =>
               `<button data-a="job-${i}" aria-pressed="${cfg.job === i}">${n}</button>`,

@@ -1,6 +1,14 @@
 import { readFileSync } from "node:fs";
 import validator from "gltf-validator";
-for (const model of ["astral", "astral-low", "kael", "ryn", "sora"]) {
+for (const model of [
+  "knight",
+  "mage",
+  "barbarian",
+  "robot",
+  "kael",
+  "ryn",
+  "sora",
+]) {
   const report = await validator.validateBytes(
     new Uint8Array(readFileSync("public/assets/" + model + ".glb")),
   );

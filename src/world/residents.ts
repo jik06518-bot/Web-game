@@ -1,4 +1,4 @@
-import { Scene, Vector3, Color } from "three";
+import { Scene, Vector3 } from "three";
 import { Fighter } from "../characters/fighter";
 import { pose } from "../animation/pose";
 import { sites } from "../physics/map";
@@ -15,7 +15,7 @@ export class Residents {
     const actor = this.people.get(i);
     if (!actor) return;
     this.scene.remove(actor.root);
-    actor.mat.dispose();
+    actor.avatar?.dispose();
     this.people.delete(i);
   }
   clear() {
@@ -49,14 +49,6 @@ export class Residents {
           this.people.set(i, a);
           this.scene.add(a.root);
           a.root.scale.multiplyScalar(0.84 + j * 0.045);
-          a.mat.uniforms.colors.value[2] = new Color(
-            [0xffae76, 0x459caf, 0x95ecb4][j],
-          );
-          a.mat.uniforms.colors.value[3] = new Color(
-            [0x6fffdb, 0xdaf1ff, 0xff8061][j],
-          );
-          a.bones.Hair.scale.set(0.84, 0.72, 0.87);
-          a.bones.Scarf0.visible = false;
         }
         const dist = p.p.distanceTo(a.p),
           danger =
