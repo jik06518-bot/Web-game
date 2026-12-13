@@ -527,7 +527,7 @@ export class Battle {
         );
         return false;
       }
-      this.effects.add("orb", s.pos, s.owner.color, 0.26, 0.115, 0.85);
+      this.effects.comet(s.pos, s.v, s.owner.color);
       return s.life > 0;
     });
   }

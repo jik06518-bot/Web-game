@@ -1,5 +1,5 @@
 import type { WebGLRenderer, PerspectiveCamera } from "three";
-import { cfg } from "../save/profile";
+import { cfg } from "../save/profile.ts";
 
 export function pixelBudget(
   width: number,
@@ -28,10 +28,12 @@ export class Quality {
   frames = 0;
   elapsed = 0;
   warmup = 0;
-  constructor(
-    public renderer: WebGLRenderer,
-    public cam: PerspectiveCamera,
-  ) {}
+  renderer: WebGLRenderer;
+  cam: PerspectiveCamera;
+  constructor(renderer: WebGLRenderer, cam: PerspectiveCamera) {
+    this.renderer = renderer;
+    this.cam = cam;
+  }
   resize = (studio = false) => {
     this.ratio = this.limit = pixelBudget(
       innerWidth,

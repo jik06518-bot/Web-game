@@ -52,3 +52,14 @@ test("movement peaks at the hit window and settles before the next action", () =
     assert.ok(Math.abs(extension(duration, wind, duration)) < 0.001);
   }
 });
+
+import { pixelBudget } from "../src/rendering/quality.ts";
+test("small touch screens use their pixel density within the auto budget", () => {
+  const ratio = pixelBudget(870, 390, 3, true, 5);
+  assert.ok(ratio > 1.65 && ratio * ratio * 870 * 390 <= 1650000);
+  assert.ok(pixelBudget(3840, 2160, 2, false, 5) ** 2 * 3840 * 2160 <= 2800001);
+  assert.ok(
+    pixelBudget(960, 540, 1, false, 5, true) >
+      pixelBudget(960, 540, 1, false, 5),
+  );
+});

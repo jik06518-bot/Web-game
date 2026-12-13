@@ -1,19 +1,23 @@
 import type { Wall } from "../physics/parkour";
 import { Avatar } from "./avatar";
 import * as T from "three";
-import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { forms, roster } from "../config/catalog";
 import { Companion } from "./companion";
 import type { GLTF } from "three/examples/jsm/loaders/GLTFLoader.js";
-let models: GLTF[] = [];
-export async function fightersReady() {
-  if (!models.length)
-    models = await Promise.all(
-      ["kael", "ryn", "sora", "mage", "robot", "barbarian", "knight"].map(
-        async (name) =>
-          await new GLTFLoader().loadAsync("./assets/" + name + ".glb"),
-      ),
-    );
+const files = ["kael", "ryn", "sora", "mage", "robot", "barbarian", "knight"];
+const models: GLTF[] = [];
+export async function fightersReady(...ids: number[]) {
+  const { GLTFLoader } =
+    await import("three/examples/jsm/loaders/GLTFLoader.js");
+  await Promise.all(
+    [...new Set(ids)].map(async (id) => {
+      if (models[id]) return;
+      const name = files[id];
+      models[id] = await new GLTFLoader().loadAsync(
+        "./assets/" + name + ".glb",
+      );
+    }),
+  );
 }
 export class Fighter {
   avatar?: Avatar | Companion;
@@ -79,6 +83,10 @@ export class Fighter {
         this.bones[name] = new T.Object3D();
       this.avatar = new Avatar(this, models[id].scene);
     } else this.avatar = new Companion(this, models[id]);
+    this.root.traverse((o) => {
+      if (o instanceof T.Mesh && o.material.side !== T.BackSide)
+        o.castShadow = true;
+    });
     this.hp = this.max = Math.round(
       120 *
         roster[id][6] *

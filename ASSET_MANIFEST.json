@@ -1,5 +1,5 @@
 {
-  "version": "0.2.0",
+  "version": "0.3.0",
   "assets": [
     {
       "files": [
@@ -17,10 +17,13 @@
         "src/world/bay.ts",
         "src/audio/sound.ts",
         "src/rendering/studio.ts",
-        "src/characters/mantle.ts"
+        "src/characters/mantle.ts",
+        "src/world/garden.ts",
+        "src/world/surfaces.ts",
+        "src/vfx/effects.ts"
       ],
       "source": "Original artwork, geometry and synthesized audio",
-      "version": "1",
+      "version": "3",
       "license": "Original project work"
     },
     {

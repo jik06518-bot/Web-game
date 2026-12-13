@@ -52,6 +52,27 @@ export function surfaces() {
         c.strokeStyle = "#ffffff";
         c.strokeRect(128 * i + 2, 128 * j + 2, 124, 124);
       }
+    // Light bevels around inset stone tiles and tiny brass anchor studs.
+    for (let i = 0; i < 4; i++)
+      for (let j = 0; j < 4; j++) {
+        c.save();
+        c.translate(i * 128, j * 128);
+        c.fillStyle = (i + j) % 3 === 1 ? "#a4bee422" : "#ffffff34";
+        c.fillRect(4, 4, 120, 120);
+        c.strokeStyle = "#779dcc57";
+        c.lineWidth = 1.2;
+        for (let k = 0; k < 4; k++) {
+          c.beginPath();
+          c.moveTo(6, 23);
+          c.lineTo(23, 6);
+          c.stroke();
+          c.fillStyle = "#a1885c88";
+          c.fillRect(6, 6, 4, 4);
+          c.translate(128, 0);
+          c.rotate(Math.PI / 2);
+        }
+        c.restore();
+      }
     for (let i = 0; i < 6900; i++) {
       c.fillStyle = i % 2 ? "#789bc72a" : "#ffffffaa";
       c.fillRect(random() * 512, random() * 512, 1 + random() * 4, 1.7);

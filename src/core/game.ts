@@ -3,7 +3,7 @@ import { Studio } from "../rendering/studio";
 import { Residents } from "../world/residents";
 import * as T from "three";
 import { Fighter, fightersReady } from "../characters/fighter";
-import { buildBay } from "../world/bay";
+import type { buildBay } from "../world/bay";
 import { floor, sites } from "../physics/map";
 import { pose } from "../animation/pose";
 import { Controls } from "../input/controls";
@@ -27,7 +27,7 @@ export class Game {
   effects = new Effects(this.scene);
   input: Controls;
   quality: Quality;
-  world = buildBay(this.scene);
+  world?: ReturnType<typeof buildBay>;
   p!: Fighter;
   hud!: Hud;
   battle!: Battle;
@@ -44,8 +44,13 @@ export class Game {
   spar = false;
   residents = new Residents(this.scene);
   shards: T.Mesh[] = [];
-  crystal = new T.OctahedronGeometry(0.69);
-  gold = new T.MeshBasicMaterial({ color: 0xffde12 });
+  crystal = new T.OctahedronGeometry(0.42);
+  gold = new T.MeshStandardMaterial({
+    color: 0xffbe13,
+    emissive: 0xd67400,
+    flatShading: true,
+    roughness: 0.25,
+  });
   constructor(
     canvas: HTMLCanvasElement,
     private ui: HTMLElement,
@@ -84,7 +89,8 @@ export class Game {
   }
   async preview() {
     this.stop();
-    await fightersReady();
+    await fightersReady(cfg.character);
+    this.renderer.shadowMap.enabled = false;
     this.show = true;
     this.active = true;
     this.time = 0;
@@ -127,7 +133,14 @@ export class Game {
   }
   async start(mode: number) {
     this.stop();
-    await fightersReady();
+    // The gallery only needs its selected model. Prepare the city and
+    // possible opponents together once a gameplay mode has been picked.
+    const actors = [3, 4, 8].includes(mode) ? [cfg.foe] : [0, 1, 2];
+    const [{ buildBay }] = await Promise.all([
+      import("../world/bay"),
+      fightersReady(cfg.character, ...actors),
+    ]);
+    this.world ??= buildBay(this.scene);
     this.mode = mode;
     this.wave = this.time = this.between = this.acc = 0;
     this.ended = this.spar = false;
@@ -199,6 +212,7 @@ export class Game {
     this.onPause();
   };
   resume() {
+    this.renderer.shadowMap.enabled = cfg.quality >= 2;
     this.quality.resize();
     this.active = this.input.active = true;
     this.last = performance.now();
@@ -318,9 +332,7 @@ export class Game {
     pose(a, this.time, dt);
     const pos = a.p.clone();
     pos.y = floor(pos.x, pos.z, pos.y) + 0.043;
-    const shadow = this.effects.add("disc", pos, 0x1d2645, 0.68, 0.1, 0.36);
-    shadow.rotation.x = -Math.PI / 2;
-    shadow.scale.y = 0.74;
+    this.effects.contact(pos, a.p.y - pos.y, this.renderer.shadowMap.enabled);
     if (a.form || a.guard) {
       const aura = this.effects.add(
         "orb",
@@ -451,7 +463,7 @@ export class Game {
         this.shards.map((s) => s.position),
       );
     }
-    this.world(this.time, cam, this.mode === 8 && cfg.dusk && !this.show);
+    this.world!(this.time, cam, this.mode === 8 && cfg.dusk && !this.show);
     this.renderer.render(this.scene, cam);
   };
 }

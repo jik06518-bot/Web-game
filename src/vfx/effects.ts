@@ -31,11 +31,43 @@ export class Effects {
             side: T.DoubleSide,
           }),
         );
+        // One shader for the entire pool, with variant selected per particle.
+        const layer = { value: 0 };
+        m.material.userData.layer = layer;
+        m.material.forceSinglePass = true;
+        m.material.onBeforeCompile = (s) => {
+          s.uniforms.layer = layer;
+          s.vertexShader =
+            "varying vec2 tile; varying vec3 N;\n" +
+            s.vertexShader.replace(
+              "#include <project_vertex>",
+              `
+            #include <project_vertex>
+            tile=uv; N=normalMatrix*normal;
+          `,
+            );
+          s.fragmentShader =
+            "uniform float layer; varying vec2 tile; varying vec3 N;\n" +
+            s.fragmentShader.replace(
+              "#include <opaque_fragment>",
+              `
+            if(layer==1.) diffuseColor.a*=pow(max(0.,1.-2.*length(tile-.5)),1.6);
+            if(layer==2.) {
+              float f=abs(normalize(N).z);
+              outgoingLight=mix(outgoingLight,outgoingLight*1.35+.68,smoothstep(.72,.97,f));
+              diffuseColor.a*=smoothstep(.0,.44,f);
+            }
+            #include <opaque_fragment>
+          `,
+            );
+        };
         this.scene.add(m);
       }
       this.pool.push(m);
     }
     m.geometry = shape[key];
+    m.material.userData.layer.value =
+      key === "disc" ? 1 : key === "orb" ? 2 : 0;
     m.visible = true;
     m.material.color.set(c);
     m.material.opacity = opacity;
@@ -44,6 +76,23 @@ export class Effects {
     m.rotation.set(0, 0, 0);
     m.userData = { life, max: life, r, key, opacity };
     return m;
+  }
+  contact(p: T.Vector3, height: number, shadowMap: boolean) {
+    const opacity =
+      (shadowMap ? 0.49 : 0.78) / (1 + Math.max(0, height) * 0.58);
+    if (opacity < 0.03) return;
+    const m = this.add("disc", p, 0x151736, 1.12, 0.017, opacity);
+    m.rotation.x = -Math.PI / 2;
+    m.scale.y = 0.74;
+  }
+  comet(p: T.Vector3, v: T.Vector3, color: number) {
+    const tail = this.add("beam", p, color, 0.14, 0.064, 0.42);
+    const dir = v.clone().normalize();
+    tail.position.addScaledVector(dir, -0.48);
+    tail.quaternion.setFromUnitVectors(up, dir);
+    tail.scale.y = 1.09;
+    this.add("orb", p, color, 0.32, 0.052, 0.92);
+    this.add("orb", p, 0xfffcde, 0.195, 0.037, 1);
   }
   ray(p: T.Vector3, q: T.Vector3, r: number, c: number) {
     const d = q.clone().sub(p);

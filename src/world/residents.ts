@@ -41,10 +41,10 @@ export class Residents {
                   0,
                   Math.sin(time * 0.45 + i) * 9,
                 )
-              : new Vector3(-2, 0, 6),
+              : new Vector3(2.4, 0, 6),
           );
         if (!a) {
-          a = new Fighter(i % 3, true);
+          a = new Fighter((i + p.id + 1) % 3, true);
           a.p.copy(target);
           this.people.set(i, a);
           this.scene.add(a.root);

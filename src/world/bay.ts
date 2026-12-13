@@ -1,3 +1,4 @@
+import { garden, pennant } from "./garden";
 import { surfaces } from "./surfaces";
 import { cfg } from "../save/profile";
 import * as T from "three";
@@ -24,11 +25,32 @@ export function buildBay(scene: T.Scene) {
     }),
   );
   scene.add(sky);
-  scene.fog = new T.FogExp2(0xa6dbff, 0.0084);
-  const sun = new T.DirectionalLight(0xffedcd, 2.1);
+  scene.fog = new T.FogExp2(0xa6dbff, 0.012);
+  const sun = new T.DirectionalLight(0xffedcd, 2.7);
   sun.position.set(45, 69, 32);
-  const hemi = new T.HemisphereLight(0xfffbff, 0xa0aeff, 2.03);
-  scene.add(sun, hemi);
+  const hemi = new T.HemisphereLight(0xfffbff, 0x7f95ed, 1.65);
+  scene.add(sun, hemi, sun.target);
+  const sunOffset = new T.Vector3(55, 74, -32);
+  sun.castShadow = true;
+  const radius = 15;
+  Object.assign(sun.shadow.camera, {
+    left: -radius,
+    right: radius,
+    top: radius,
+    bottom: -radius,
+    near: 0.5,
+    far: 184,
+  });
+  sun.shadow.camera.updateProjectionMatrix();
+  sun.shadow.mapSize.setScalar(
+    matchMedia("(pointer:coarse)").matches ? 1024 : 2048,
+  );
+  sun.shadow.normalBias = 0.018;
+  sun.shadow.bias = -0.0002;
+  sun.shadow.radius = 1.6;
+  const flowers = garden(scene),
+    flag = pennant();
+
   const tiles = surfaces();
   const basic = new T.MeshLambertMaterial({ flatShading: true }),
     glow = new T.MeshBasicMaterial();
@@ -89,6 +111,11 @@ export function buildBay(scene: T.Scene) {
         mesh.setMatrixAt(i, mt);
         mesh.setColorAt(i, new T.Color(c));
       });
+      mesh.receiveShadow = mat === basic || mat === tiles.road;
+      mesh.castShadow =
+        (mat === basic &&
+          (g === tube || g === box || g === cone || g === bush)) ||
+        mat === tiles.glass;
       scene.add(mesh);
     }
     batches.clear();
@@ -150,7 +177,7 @@ export function buildBay(scene: T.Scene) {
       [7.38, light],
       [7.23, navy],
       [6.71, brass],
-      [6.62, 0x869fc6],
+      [6.62, 0x778dba],
       [4.1, 0xc1dbf7],
       [4, 0x5c82b3],
       [1.75, brass],
@@ -187,6 +214,7 @@ export function buildBay(scene: T.Scene) {
       uv.push(positions[i] / 9, positions[i + 2] / 9);
     geo.setAttribute("uv", new T.Float32BufferAttribute(uv, 2));
     const deck = new T.Mesh(geo, tiles.plaza);
+    deck.receiveShadow = true;
     deck.position.copy(p);
     scene.add(deck);
     for (let j = 0; j < 48; j++) {
@@ -206,6 +234,10 @@ export function buildBay(scene: T.Scene) {
       if (j % 3 === 0) {
         at(11.02, -0.013, 0.026, 0.037, 6.85, 0x8097bb);
         at(7.05, 0.001, 0.13, 0.025, 0.5, white);
+      }
+      if (j % 2 === 0) {
+        at(7.85, 0.004, 0.046, 0.014, 0.3, brass);
+        at(8.05, 0.004, 0.24, 0.016, 0.034, white);
       }
       if (j % 6 === 0) {
         at(4.44, -0.002, 0.06, 0.02, 4.4, white);
@@ -241,6 +273,86 @@ export function buildBay(scene: T.Scene) {
         j % 2 ? 3.9 : 6,
         (j * pi) / 4,
       );
+  }
+  // Compass pylons frame the avenue. Fluted tiers hide the underside
+  // of the second platform from the plaza, leaving the route open.
+  for (const s of [-1, 1])
+    for (const dir of [-1, 1]) {
+      const x = s * 8,
+        z = dir * 21;
+      add(tube, navy, x, 3.8, z, 0.185, 7.6, 0.185);
+      add(tube, brass, x, 6.85, z, 0.29, 0.45, 0.29);
+      add(tube, white, x, 1.15, z, 0.48, 2.4, 0.48);
+      add(tube, navy, x, 0.34, z, 0.69, 0.78, 0.69);
+      add(tube, brass, x, 2.23, z, 0.51, 0.22, 0.51);
+      add(rock, brass, x, 7.81, z, 0.44, 0.88, 0.44);
+      add(box, brass, x - s, 6.85, z, 2.64, 0.13, 0.16);
+      add(
+        flag.geo,
+        white,
+        x - s * 1.22,
+        4.71,
+        z,
+        1.86,
+        4.32,
+        1,
+        s * 0.14,
+        0,
+        flag.material,
+      );
+    }
+  for (const p of sites.slice(1)) {
+    const { x, y, z } = p;
+    for (let i = 0; i < 3; i++) {
+      const r = 18.94 - i * 2.85;
+      add(disk, i === 1 ? white : brass, x, y - 1.6 - i * 2.3, z, r, 0.38, r);
+      add(torus, light, x, y - 2.02 - i * 2.3, z, r, r, r, 0, pi / 2, glow);
+    }
+    for (let j = 0; j < 28; j++) {
+      const a = (j * tau) / 28,
+        dx = Math.sin(a),
+        dz = Math.cos(a);
+      add(
+        box,
+        white,
+        x + dx * 16.8,
+        y - 3.5,
+        z + dz * 16.8,
+        1.3,
+        1.6,
+        8,
+        a,
+        -0.74,
+      );
+      add(
+        box,
+        brass,
+        x + dx * 16.8,
+        y - 3.5,
+        z + dz * 16.8,
+        0.34,
+        1.74,
+        8.5,
+        a,
+        -0.74,
+      );
+      if (j % 2 === 0)
+        add(
+          spire,
+          navy,
+          x + dx * 14.6,
+          y - 6.2,
+          z + dz * 14.6,
+          1.06,
+          5.1,
+          1.06,
+          a,
+          pi,
+        );
+    }
+    add(torus, brass, x, y + 5.25, z - 15, 11.46, 11.46, 10);
+    add(torus, light, x, y + 5.25, z - 15, 10.96, 10.96, 9, 0, 0, glow);
+    add(rock, light, x, y + 12.52, z - 15, 1.45, 3.21, 1.45, 0.5, 0, glow);
   }
   // boulevards and lane markings
   function road(x: number, z: number, len: number, angle: number) {
@@ -284,13 +396,13 @@ export function buildBay(scene: T.Scene) {
   // faceted glass towers
   function tower(x: number, z: number, w: number, d: number, h: number) {
     solids.push({ x, z, w: w * 0.5, d: d * 0.5, y: h });
-    const hue = [0x2868a0, 0x304884, 0x1f5483, 0x328fb2][
+    const hue = [0x2669a4, 0x272865, 0x0e4572, 0x2280ab][
       Math.floor(rand() * 4)
     ];
     const trim = [brass, 0x36efff, 0xff6694][Math.floor(rand() * 3)];
     add(
       box,
-      new T.Color(hue).lerp(new T.Color(0xffffff), 0.46).getHex(),
+      new T.Color(hue).lerp(new T.Color(0xffffff), 0.25).getHex(),
       x,
       h / 2,
       z,
@@ -369,20 +481,37 @@ export function buildBay(scene: T.Scene) {
   function tree(x: number, z: number, s: number, pink: boolean) {
     add(tube, 0x6a4250, x, 1.65 * s, z, 0.26 * s, 3.4 * s, 0.24 * s);
     add(tube, 0x44877a, x, -0.094, z, 2.36 * s, 0.03, 1.64 * s);
+    for (let j = 0; j < 4; j++) {
+      const ang = j * 1.62 + x;
+      add(
+        tube,
+        0x603854,
+        x + Math.sin(ang) * 0.78 * s,
+        2.58 * s,
+        z + Math.cos(ang) * 0.78 * s,
+        0.13 * s,
+        2.55 * s,
+        0.12 * s,
+        ang,
+        0.79,
+      );
+    }
     for (let i = 0; i < 7; i++) {
       const a = i * 2.39,
         r = i ? 1.5 : 0;
+      const bx = x + Math.cos(a) * r * s,
+        bz = z + Math.sin(a) * r * s,
+        by = (i ? 3.45 + (i % 3) * 0.65 : 5.36) * s;
+      flowers.cluster(bx, by, bz, 4.61 * s, pink, 0.71 + 0.14 * (i % 3));
       add(
         bush,
-        (pink
-          ? [0xe66b96, 0xff97bc, 0xffc7d7]
-          : [0x268b6a, 0x75bd49, 0xaff267])[i % 3],
-        x + Math.cos(a) * r * s,
-        (i ? 3 + (i % 3) * 0.56 : 5) * s,
-        z + Math.sin(a) * r * s,
-        s * 1.82,
-        s * 1.31,
-        s * 1.7,
+        pink ? 0xc43972 : 0x226648,
+        bx,
+        by,
+        bz,
+        1.32 * s,
+        0.97 * s,
+        1.29 * s,
         a,
       );
     }
@@ -417,6 +546,7 @@ export function buildBay(scene: T.Scene) {
       0.22,
     );
   }
+  flowers.finish();
   flush();
   const traffic = Array.from({ length: 6 }, (_, i) => {
     const car = new T.Group();
@@ -458,12 +588,17 @@ export function buildBay(scene: T.Scene) {
         chunk.mesh = undefined;
       }
     }
+    flowers.tick(time, cfg.quality);
+    flag.time.value = time;
+    sun.target.position.copy(cam.position);
+    sun.target.position.y -= 1;
+    sun.position.copy(sun.target.position).add(sunOffset);
     sky.position.copy(cam.position);
     sea.material.uniforms.time.value = time;
     sky.material.color.set(dusk ? 0xff906e : 0xffffff);
-    hemi.color.set(dusk ? 0xff8aa6 : 0xfffbff);
+    hemi.color.set(dusk ? 0xff8aa6 : 0xe1ecff);
     sun.color.set(dusk ? 0xffac72 : 0xffedcd);
-    scene.fog!.color.set(dusk ? 0xff997f : 0xa6dbff);
+    scene.fog!.color.set(dusk ? 0xff997f : 0x9bcdff);
     traffic.forEach(
       (car, i) =>
         (car.position.x =
