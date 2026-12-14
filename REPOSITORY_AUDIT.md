@@ -50,3 +50,6 @@
 | 145 | DataElement | https://github.com/dataelement/awesome-gpt-6.3-astra | 200 | CC0-1.0 | README.md, LICENSE |  | Discovery only | Review individual rights before import. |
 
 Static inspection of public metadata and the listed files. See the [catalog](project-library/manifests/SELECTED_ASSET_CATALOG.json) for page evidence. Runtime testing covers Astral Break and integrated packages. Independent execution of all external projects remains pending.
+
+## Integration follow-up for 0.4.0
+Since this static audit, #25 supplied three more individually checked CC0 avatars. #102 supplied the Three.js addon APIs used in photography and traffic. #110 supplied @dimforge/rapier3d-compat 0.21.0 for the Clock City motor. #113 supplied glTF Transform 4.5.1 for optional validation and optimization. Existing pinned KayKit clips remain active. The chosen npm APIs were exercised by tests. The 82 source checks did not include running every repository. See ASSET_MANIFEST.json and THIRD_PARTY_LICENSES.md for release provenance.

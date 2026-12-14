@@ -1,0 +1,8 @@
+[
+ {"name":"Battery Saver","megapixels":0.65,"pixelRatio":0.72,"shadows":false},
+ {"name":"Low","megapixels":1,"pixelRatio":0.9,"shadows":false},
+ {"name":"Medium","megapixels":1.6,"pixelRatio":1.2,"shadows":true},
+ {"name":"High","megapixels":2.7,"pixelRatio":1.65,"shadows":true},
+ {"name":"Ultra","megapixels":5,"pixelRatio":2.25,"shadows":true},
+ {"name":"Auto","touchMegapixels":1.65,"desktopMegapixels":2.8,"adaptive":true,"shadows":true}
+]

@@ -1,0 +1,74 @@
+{
+  "ai": [
+    "src/ai/duel.ts"
+  ],
+  "animation": [
+    "src/animation/pose.ts"
+  ],
+  "audio": [
+    "src/audio/sound.ts"
+  ],
+  "camera": [
+    "src/camera/follow.ts"
+  ],
+  "characters": [
+    "src/characters/avatar.ts",
+    "src/characters/companion.ts",
+    "src/characters/fighter.ts",
+    "src/characters/gear.ts",
+    "src/characters/mantle.ts",
+    "src/characters/regalia.ts",
+    "src/characters/traits.ts"
+  ],
+  "combat": [
+    "src/combat/battle.ts",
+    "src/combat/rules.ts"
+  ],
+  "config": [
+    "src/config/catalog.ts",
+    "src/config/kit.ts"
+  ],
+  "core": [
+    "src/core/game.ts"
+  ],
+  "engine": [
+    "src/engine/clock.ts",
+    "src/engine/garage.ts",
+    "src/engine/photo.ts",
+    "src/engine/physics.ts",
+    "src/engine/traffic.ts"
+  ],
+  "input": [
+    "src/input/controls.ts"
+  ],
+  "missions": [
+    "src/missions/silver.ts",
+    "src/missions/stages.ts"
+  ],
+  "physics": [
+    "src/physics/map.ts",
+    "src/physics/parkour.ts"
+  ],
+  "rendering": [
+    "src/rendering/quality.ts",
+    "src/rendering/studio.ts"
+  ],
+  "save": [
+    "src/save/profile.ts"
+  ],
+  "ui": [
+    "src/ui/hud.ts",
+    "src/ui/icons.ts",
+    "src/ui/logo.ts"
+  ],
+  "vfx": [
+    "src/vfx/effects.ts"
+  ],
+  "world": [
+    "src/world/bay.ts",
+    "src/world/garden.ts",
+    "src/world/residents.ts",
+    "src/world/surfaces.ts",
+    "src/world/ward.ts"
+  ]
+}

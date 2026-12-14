@@ -1,0 +1,7 @@
+# 0.4.0 • 2026-12-14
+
+- Combat lock retains manual orbit. Follow-up attacks pursue airborne rivals. Double jump, wall pose and directional crossfades added.
+- Ten downloaded fighters. New Mira, Lyra and Nell, character traits, localized dialogue and a second boss phase.
+- Clock City, two free roam maps, drivable parked cars, local challenges and a branching investigation.
+- Photo mode, desktop and touch regression tests, CI and a new offline build.
+- The previous playable version is preserved on stable/0.3.0. See DEVELOPMENT_ROADMAP.md for open work.

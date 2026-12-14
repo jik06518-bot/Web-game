@@ -13,3 +13,8 @@ Three sky gates connect the square, rooftops and sanctuary. Stop Ryn, break the 
 Runner shortens dash cooldown and rushes on burst. Mage recovers health. Cyborg blinks behind the rival. Robot resists damage and gains temporary invulnerability. Conduit regenerates energy and enhances beams. Brawler boosts melee damage and delivers a short-range slam. Knight guards more efficiently and delivers a long energy arc. Press X with a full purple meter. The class also suggests starting gear. Swap from the backpack at any time.
 
 The parkour practice point is at (-25, 0, -33). Sprint toward an exterior tower face. Wall motion consumes stamina and follows the facade tangent. Jump launches outward. Climbing through the top vaults onto the roof.
+
+## ۰٫۴ • اولویت مبارزه
+سه حلقهٔ کوتاه بازی دوئل فوری، تمرین زنجیرهٔ هوایی و گشت با چالش اختیاری در دو شهر هستند. تعقیب به پرتاب موفق و توان باقیمانده وابسته است. شخصیت و کلاس مستقل‌اند. مزیت هر شخصیت در traits ثبت می‌شود. قفل دوربین در دوئل با کشیدن حفظ می‌شود و Q آن را قطع می‌کند.
+
+پروندهٔ میرا از شاهد به ایستگاه، بام، باغ، پل، ناقوس‌ها و دربار می‌رسد. مبارزات تک‌حریف‌اند. رویارویی با ربات، جادوگر، جنگجوی تنومند و شوالیهٔ دربار در پایان به انتخاب میان بازگرداندن مسافران و توقف زمان می‌رسد. زمان بازی و توازن چهار درجهٔ سختی نیازمند بازی‌سنجی انسانی است.

@@ -156,6 +156,26 @@
       "version": "e16eb18",
       "license": "CC0 in VRM meta, author field empty. Commercial use explicitly allowed.",
       "changes": "Pinned in scripts/avatars.py. Repacked rig, facial expressions, runtime costume and palette."
+    },
+    {
+      "files": [
+        "src/world/ward.ts",
+        "src/engine/traffic.ts",
+        "src/missions/silver.ts"
+      ],
+      "license": "Original project work except the credited public-domain Persian verse and Three.js APIs",
+      "version": "0.4.0",
+      "source": "https://ganjoor.net/saadi/golestan/gbab1/sh10",
+      "changes": "One hemistich by Saadi, original English rendering. New story, geometry, paint and local dialogue."
+    },
+    {
+      "files": [
+        "src/engine/physics.ts"
+      ],
+      "license": "Apache-2.0",
+      "version": "0.21.0",
+      "source": "https://github.com/dimforge/rapier.js",
+      "changes": "Uses unmodified @dimforge/rapier3d-compat JS/WASM via public API."
     }
   ]
 }
