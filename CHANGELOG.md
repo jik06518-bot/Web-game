@@ -10,3 +10,4 @@
 - Added a bilingual Clock City rooftop trial and a chase-and-slam practice partner.
 - Tuned camera defaults by pointer class while retaining the saved distance multiplier. Roof transfers require a supported clear landing.
 - Source use this phase. Applied Skybreak's launch, chase and slam sequence as a design reference and BREAK as a framing reference. Reused the Three.js camera and existing Rapier motor. No external game code or assets were imported.
+- Rival tactics now respect the selected class and check sight lines before firing. Source use this phase. Reviewed Astral Wake for enemy and boss behavior and kept the existing licensed character rigs while documenting replacement candidates.
