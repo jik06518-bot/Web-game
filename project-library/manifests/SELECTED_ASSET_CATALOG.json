@@ -22,7 +22,10 @@
     "inspected": "",
     "dependencies": "",
     "branch": "",
-    "api": ""
+    "api": "",
+    "http_recheck": 200,
+    "recheck_url": "https://dawn-to-dusk-games.itch.io/3d-anime-female-adventurer",
+    "rechecked_utc": "2026-12-14"
   },
   {
     "id": "14",
@@ -47,7 +50,10 @@
     "inspected": "",
     "dependencies": "",
     "branch": "",
-    "api": ""
+    "api": "",
+    "http_recheck": 200,
+    "recheck_url": "https://sketchfab.com/3d-models/lowpoly-anime-character-cyberstyle-9c284506f1e247348acd0de4151974d6",
+    "rechecked_utc": "2026-12-14"
   },
   {
     "id": "16",
@@ -72,7 +78,10 @@
     "inspected": "",
     "dependencies": "",
     "branch": "",
-    "api": ""
+    "api": "",
+    "http_recheck": 200,
+    "recheck_url": "https://sketchfab.com/3d-models/rigged-anime-girl-outfits-facial-expressions-7deb2ee3b4da42769c2578e5d761a73c",
+    "rechecked_utc": "2026-12-14"
   },
   {
     "id": "18",
@@ -97,7 +106,10 @@
     "inspected": "",
     "dependencies": "",
     "branch": "",
-    "api": ""
+    "api": "",
+    "http_recheck": 200,
+    "recheck_url": "https://sketchfab.com/3d-models/polly-low-poly-anime-character-66872127cde644d687fd25bd9e7a70f9",
+    "rechecked_utc": "2026-12-14"
   },
   {
     "id": "19",
@@ -122,7 +134,10 @@
     "inspected": "",
     "dependencies": "",
     "branch": "",
-    "api": ""
+    "api": "",
+    "http_recheck": 200,
+    "recheck_url": "https://sketchfab.com/3d-models/lowpoly-anime-girl-rigged-2dcc08114c274ad69d746ceeb692ad4b",
+    "rechecked_utc": "2026-12-14"
   },
   {
     "id": "21",
@@ -147,7 +162,10 @@
     "inspected": "",
     "dependencies": "",
     "branch": "",
-    "api": ""
+    "api": "",
+    "http_recheck": 200,
+    "recheck_url": "https://sketchfab.com/3d-models/elven-couple-psxps1-style-c127f3028dcb4ed4b4a39f2564744884",
+    "rechecked_utc": "2026-12-14"
   },
   {
     "id": "25",
@@ -172,7 +190,10 @@
     "access": "Repository",
     "inspected": "README.md",
     "dependencies": "",
-    "api": ""
+    "api": "",
+    "http_recheck": 200,
+    "recheck_url": "https://github.com/madjin/vrm-samples",
+    "rechecked_utc": "2026-12-14"
   },
   {
     "id": "27",
@@ -197,7 +218,10 @@
     "inspected": "",
     "dependencies": "",
     "branch": "",
-    "api": ""
+    "api": "",
+    "http_recheck": 200,
+    "recheck_url": "https://sketchfab.com/3d-models/playstation-mega-man-legends-megaman-volnutt-3d00a90fbcfa47babfe93921d4b18a83",
+    "rechecked_utc": "2026-12-14"
   },
   {
     "id": "29",
@@ -222,7 +246,10 @@
     "inspected": "",
     "dependencies": "",
     "branch": "",
-    "api": ""
+    "api": "",
+    "http_recheck": 403,
+    "recheck_url": "https://models.spriters-resource.com/playstation/tailconcerto/",
+    "rechecked_utc": "2026-12-14"
   },
   {
     "id": "30",
@@ -247,7 +274,10 @@
     "inspected": "",
     "dependencies": "",
     "branch": "",
-    "api": ""
+    "api": "",
+    "http_recheck": 403,
+    "recheck_url": "https://models.spriters-resource.com/playstation/megamanlegends2/",
+    "rechecked_utc": "2026-12-14"
   },
   {
     "id": "31",
@@ -272,7 +302,10 @@
     "inspected": "",
     "dependencies": "",
     "branch": "",
-    "api": ""
+    "api": "",
+    "http_recheck": 200,
+    "recheck_url": "https://gamebanana.com/models/5589",
+    "rechecked_utc": "2026-12-14"
   },
   {
     "id": "32",
@@ -297,7 +330,10 @@
     "inspected": "",
     "dependencies": "",
     "branch": "",
-    "api": ""
+    "api": "",
+    "http_recheck": 200,
+    "recheck_url": "https://sketchfab.com/3d-models/stylized-neon-japanese-city-917ae55bb755447891d37a609f5006f5",
+    "rechecked_utc": "2026-12-14"
   },
   {
     "id": "34",
@@ -322,7 +358,10 @@
     "inspected": "",
     "dependencies": "",
     "branch": "",
-    "api": ""
+    "api": "",
+    "http_recheck": 200,
+    "recheck_url": "https://sketchfab.com/3d-models/japan-street-e5cdc0a52c074d82af6b7d087043acba",
+    "rechecked_utc": "2026-12-14"
   },
   {
     "id": "42",
@@ -347,7 +386,10 @@
     "inspected": "",
     "dependencies": "",
     "branch": "",
-    "api": ""
+    "api": "",
+    "http_recheck": 200,
+    "recheck_url": "https://noclip.website/",
+    "rechecked_utc": "2026-12-14"
   },
   {
     "id": "43",
@@ -372,7 +414,10 @@
     "inspected": "",
     "dependencies": "",
     "branch": "",
-    "api": ""
+    "api": "",
+    "http_recheck": 200,
+    "recheck_url": "https://library.pardallgames.com/",
+    "rechecked_utc": "2026-12-14"
   },
   {
     "id": "45",
@@ -397,7 +442,10 @@
     "inspected": "",
     "dependencies": "",
     "branch": "",
-    "api": ""
+    "api": "",
+    "http_recheck": 200,
+    "recheck_url": "https://valsekamerplant.itch.io/psx-style-urban-stacked-pack",
+    "rechecked_utc": "2026-12-14"
   },
   {
     "id": "46",
@@ -422,7 +470,10 @@
     "inspected": "",
     "dependencies": "",
     "branch": "",
-    "api": ""
+    "api": "",
+    "http_recheck": 200,
+    "recheck_url": "https://kenney.nl/assets/retro-urban-kit",
+    "rechecked_utc": "2026-12-14"
   },
   {
     "id": "47",
@@ -447,7 +498,10 @@
     "inspected": "",
     "dependencies": "",
     "branch": "",
-    "api": ""
+    "api": "",
+    "http_recheck": 200,
+    "recheck_url": "https://elegantcrow.itch.io/retro-skyscraper-pack",
+    "rechecked_utc": "2026-12-14"
   },
   {
     "id": "48",
@@ -472,7 +526,10 @@
     "inspected": "",
     "dependencies": "",
     "branch": "",
-    "api": ""
+    "api": "",
+    "http_recheck": 200,
+    "recheck_url": "https://elegantcrow.itch.io/retro-modular-house-pack",
+    "rechecked_utc": "2026-12-14"
   },
   {
     "id": "49",
@@ -497,7 +554,10 @@
     "inspected": "",
     "dependencies": "",
     "branch": "",
-    "api": ""
+    "api": "",
+    "http_recheck": 200,
+    "recheck_url": "https://nartier.itch.io/ps1-style-industrial-buildings",
+    "rechecked_utc": "2026-12-14"
   },
   {
     "id": "51",
@@ -522,7 +582,10 @@
     "inspected": "",
     "dependencies": "",
     "branch": "",
-    "api": ""
+    "api": "",
+    "http_recheck": 200,
+    "recheck_url": "https://kenney.nl/assets/city-kit-suburban",
+    "rechecked_utc": "2026-12-14"
   },
   {
     "id": "52",
@@ -547,7 +610,10 @@
     "inspected": "",
     "dependencies": "",
     "branch": "",
-    "api": ""
+    "api": "",
+    "http_recheck": 200,
+    "recheck_url": "https://burakdd.itch.io/psx-retro-street-props-asset-pack-free",
+    "rechecked_utc": "2026-12-14"
   },
   {
     "id": "53",
@@ -572,7 +638,10 @@
     "inspected": "",
     "dependencies": "",
     "branch": "",
-    "api": ""
+    "api": "",
+    "http_recheck": 200,
+    "recheck_url": "https://zenthrall.itch.io/ultimate-psx-city-pack-free-sample",
+    "rechecked_utc": "2026-12-14"
   },
   {
     "id": "54",
@@ -597,7 +666,10 @@
     "inspected": "",
     "dependencies": "",
     "branch": "",
-    "api": ""
+    "api": "",
+    "http_recheck": 200,
+    "recheck_url": "https://ggbot.itch.io/psx-style-cars",
+    "rechecked_utc": "2026-12-14"
   },
   {
     "id": "56",
@@ -622,7 +694,10 @@
     "inspected": "",
     "dependencies": "",
     "branch": "",
-    "api": ""
+    "api": "",
+    "http_recheck": 200,
+    "recheck_url": "https://the-atr0city.itch.io/psx-vehicles-free-sampler",
+    "rechecked_utc": "2026-12-14"
   },
   {
     "id": "57",
@@ -647,7 +722,10 @@
     "inspected": "",
     "dependencies": "",
     "branch": "",
-    "api": ""
+    "api": "",
+    "http_recheck": 200,
+    "recheck_url": "https://semayt.itch.io/psx-vehicles",
+    "rechecked_utc": "2026-12-14"
   },
   {
     "id": "59",
@@ -672,7 +750,10 @@
     "inspected": "",
     "dependencies": "",
     "branch": "",
-    "api": ""
+    "api": "",
+    "http_recheck": 200,
+    "recheck_url": "https://kenney.nl/assets/car-kit",
+    "rechecked_utc": "2026-12-14"
   },
   {
     "id": "70",
@@ -697,7 +778,10 @@
     "inspected": "",
     "dependencies": "",
     "branch": "",
-    "api": ""
+    "api": "",
+    "http_recheck": 200,
+    "recheck_url": "https://valsekamerplant.itch.io/psx-style-opulent-office",
+    "rechecked_utc": "2026-12-14"
   },
   {
     "id": "79",
@@ -722,7 +806,10 @@
     "access": "Repository",
     "inspected": "package.json, LICENSE, README.md",
     "dependencies": "cannon-es,cannon-es-debugger,lil-gui,lodash,stats.js,sweetalert2,three,three-to-cannon",
-    "api": ""
+    "api": "",
+    "http_recheck": 200,
+    "recheck_url": "https://github.com/manuelhintermayr/sketchbook-upgraded",
+    "rechecked_utc": "2026-12-14"
   },
   {
     "id": "81",
@@ -747,7 +834,10 @@
     "access": "Repository",
     "inspected": "LICENSE, package.json",
     "dependencies": "zustand",
-    "api": ""
+    "api": "",
+    "http_recheck": 200,
+    "recheck_url": "https://github.com/pmndrs/ecctrl",
+    "rechecked_utc": "2026-12-14"
   },
   {
     "id": "84",
@@ -772,7 +862,10 @@
     "access": "Reference or unavailable",
     "inspected": "LICENSE, package.json, README.md",
     "dependencies": "peerjs,three",
-    "api": ""
+    "api": "",
+    "http_recheck": 200,
+    "recheck_url": "https://github.com/czinabu/power-trip",
+    "rechecked_utc": "2026-12-14"
   },
   {
     "id": "90",
@@ -797,7 +890,10 @@
     "access": "Repository",
     "inspected": "README.md",
     "dependencies": "",
-    "api": ""
+    "api": "",
+    "http_recheck": 200,
+    "recheck_url": "https://github.com/cozminrebeja/grand-theft-chisinau",
+    "rechecked_utc": "2026-12-14"
   },
   {
     "id": "91",
@@ -822,7 +918,10 @@
     "inspected": "",
     "dependencies": "",
     "branch": "",
-    "api": ""
+    "api": "",
+    "http_recheck": 200,
+    "recheck_url": "https://quaternius.com/packs/universalanimationlibrary.html",
+    "rechecked_utc": "2026-12-14"
   },
   {
     "id": "92",
@@ -847,7 +946,10 @@
     "inspected": "",
     "dependencies": "",
     "branch": "",
-    "api": ""
+    "api": "",
+    "http_recheck": 200,
+    "recheck_url": "https://quaternius.com/packs/universalanimationlibrary2.html",
+    "rechecked_utc": "2026-12-14"
   },
   {
     "id": "96",
@@ -872,7 +974,10 @@
     "access": "Repository",
     "inspected": "package.json, README.md",
     "dependencies": "lucide-react,pathfinding,react,react-dom,three",
-    "api": ""
+    "api": "",
+    "http_recheck": 200,
+    "recheck_url": "https://github.com/CatsJuice/random-city",
+    "rechecked_utc": "2026-12-14"
   },
   {
     "id": "97",
@@ -897,7 +1002,10 @@
     "access": "Repository",
     "inspected": "LICENSE, package.json, README.md",
     "dependencies": "three",
-    "api": ""
+    "api": "",
+    "http_recheck": 200,
+    "recheck_url": "https://github.com/jstrait/city-tour",
+    "rechecked_utc": "2026-12-14"
   },
   {
     "id": "98",
@@ -922,7 +1030,10 @@
     "access": "Repository",
     "inspected": "LICENSE, package.json, README.md",
     "dependencies": "",
-    "api": ""
+    "api": "",
+    "http_recheck": 200,
+    "recheck_url": "https://github.com/YusufEminoglu/osm_3d_model",
+    "rechecked_utc": "2026-12-14"
   },
   {
     "id": "102",
@@ -947,7 +1058,10 @@
     "inspected": "",
     "dependencies": "",
     "branch": "",
-    "api": ""
+    "api": "",
+    "http_recheck": 200,
+    "recheck_url": "https://threejs.org/examples/",
+    "rechecked_utc": "2026-12-14"
   },
   {
     "id": "103",
@@ -972,7 +1086,10 @@
     "access": "Repository",
     "inspected": "README.md",
     "dependencies": "",
-    "api": ""
+    "api": "",
+    "http_recheck": 200,
+    "recheck_url": "https://github.com/Leonxlnx/watershed",
+    "rechecked_utc": "2026-12-14"
   },
   {
     "id": "104",
@@ -997,7 +1114,10 @@
     "access": "Repository",
     "inspected": "README.md, LICENSE, skills/shader-art-coding/SKILL.md",
     "dependencies": "",
-    "api": ""
+    "api": "",
+    "http_recheck": 200,
+    "recheck_url": "https://github.com/gokayfem/shader-skills",
+    "rechecked_utc": "2026-12-14"
   },
   {
     "id": "105",
@@ -1022,7 +1142,10 @@
     "access": "Repository",
     "inspected": "LICENSE, README.md",
     "dependencies": "",
-    "api": ""
+    "api": "",
+    "http_recheck": 200,
+    "recheck_url": "https://github.com/gokayfem/glsl-studies",
+    "rechecked_utc": "2026-12-14"
   },
   {
     "id": "106",
@@ -1047,7 +1170,10 @@
     "access": "Repository",
     "inspected": "LICENSE, package.json, README.md",
     "dependencies": "",
-    "api": ""
+    "api": "",
+    "http_recheck": 200,
+    "recheck_url": "https://github.com/openai/codex",
+    "rechecked_utc": "2026-12-14"
   },
   {
     "id": "107",
@@ -1072,7 +1198,10 @@
     "access": "Repository",
     "inspected": "README.md",
     "dependencies": "",
-    "api": ""
+    "api": "",
+    "http_recheck": 200,
+    "recheck_url": "https://github.com/blender/blender",
+    "rechecked_utc": "2026-12-14"
   },
   {
     "id": "108",
@@ -1097,7 +1226,10 @@
     "access": "Repository",
     "inspected": "README.md, LICENSE",
     "dependencies": "",
-    "api": ""
+    "api": "",
+    "http_recheck": 200,
+    "recheck_url": "https://github.com/ahujasid/mcp-for-blender",
+    "rechecked_utc": "2026-12-14"
   },
   {
     "id": "109",
@@ -1122,7 +1254,10 @@
     "access": "Repository",
     "inspected": "LICENSE, package.json",
     "dependencies": "",
-    "api": ""
+    "api": "",
+    "http_recheck": 200,
+    "recheck_url": "https://github.com/pmndrs/react-three-fiber",
+    "rechecked_utc": "2026-12-14"
   },
   {
     "id": "110",
@@ -1147,7 +1282,10 @@
     "access": "Repository",
     "inspected": "README.md, package.json, LICENSE",
     "dependencies": "",
-    "api": ""
+    "api": "",
+    "http_recheck": 200,
+    "recheck_url": "https://github.com/dimforge/rapier.js",
+    "rechecked_utc": "2026-12-14"
   },
   {
     "id": "110b",
@@ -1172,7 +1310,10 @@
     "notes": "HTTP 404. Missing directory at supplied URL. Use JS distribution.",
     "access": "Reference or unavailable",
     "inspected": "LICENSE, README.md",
-    "dependencies": ""
+    "dependencies": "",
+    "http_recheck": 404,
+    "recheck_url": "https://github.com/dimforge/rapier/tree/master/typescript",
+    "rechecked_utc": "2026-12-14"
   },
   {
     "id": "111",
@@ -1197,7 +1338,10 @@
     "access": "Repository",
     "inspected": "package.json, README.md",
     "dependencies": "",
-    "api": ""
+    "api": "",
+    "http_recheck": 200,
+    "recheck_url": "https://github.com/pmndrs/postprocessing",
+    "rechecked_utc": "2026-12-14"
   },
   {
     "id": "112",
@@ -1222,7 +1366,10 @@
     "access": "Repository",
     "inspected": "README.md, LICENSE, package.json",
     "dependencies": "",
-    "api": ""
+    "api": "",
+    "http_recheck": 200,
+    "recheck_url": "https://github.com/gkjohnson/three-mesh-bvh",
+    "rechecked_utc": "2026-12-14"
   },
   {
     "id": "113",
@@ -1247,7 +1394,10 @@
     "access": "Repository",
     "inspected": "README.md, package.json",
     "dependencies": "",
-    "api": ""
+    "api": "",
+    "http_recheck": 200,
+    "recheck_url": "https://github.com/donmccurdy/glTF-Transform",
+    "rechecked_utc": "2026-12-14"
   },
   {
     "id": "114",
@@ -1272,7 +1422,10 @@
     "access": "Repository",
     "inspected": "README.md, package.json",
     "dependencies": "@fontsource/cinzel,@fontsource/outfit,three",
-    "api": ""
+    "api": "",
+    "http_recheck": 200,
+    "recheck_url": "https://github.com/rafaelrabl/astral-wake",
+    "rechecked_utc": "2026-12-14"
   },
   {
     "id": "115",
@@ -1297,7 +1450,10 @@
     "access": "Reference or unavailable",
     "inspected": "landing page",
     "dependencies": "",
-    "api": ""
+    "api": "",
+    "http_recheck": 200,
+    "recheck_url": "https://github.com/millZach/skybreak",
+    "rechecked_utc": "2026-12-14"
   },
   {
     "id": "116",
@@ -1322,7 +1478,10 @@
     "access": "Repository",
     "inspected": "README.md, LICENSE, package.json",
     "dependencies": "@fontsource/barlow,@fontsource/barlow-condensed,meshoptimizer,three",
-    "api": ""
+    "api": "",
+    "http_recheck": 200,
+    "recheck_url": "https://github.com/earthtojake/swingverse",
+    "rechecked_utc": "2026-12-14"
   },
   {
     "id": "117",
@@ -1347,7 +1506,10 @@
     "access": "Repository",
     "inspected": "package.json",
     "dependencies": "@fontsource/caveat,@fontsource/nunito,three",
-    "api": ""
+    "api": "",
+    "http_recheck": 200,
+    "recheck_url": "https://github.com/sepehr071/sunflower-drive",
+    "rechecked_utc": "2026-12-14"
   },
   {
     "id": "118",
@@ -1372,7 +1534,10 @@
     "access": "Repository",
     "inspected": "README.md, LICENSE",
     "dependencies": "",
-    "api": ""
+    "api": "",
+    "http_recheck": 200,
+    "recheck_url": "https://github.com/BenDBSS/Riposte-Frontline-Source",
+    "rechecked_utc": "2026-12-14"
   },
   {
     "id": "119",
@@ -1397,7 +1562,10 @@
     "access": "Repository",
     "inspected": "package.json, README.md, LICENSE",
     "dependencies": "three",
-    "api": ""
+    "api": "",
+    "http_recheck": 200,
+    "recheck_url": "https://github.com/alan313313/small-magic",
+    "rechecked_utc": "2026-12-14"
   },
   {
     "id": "120",
@@ -1422,7 +1590,10 @@
     "inspected": "",
     "dependencies": "",
     "branch": "",
-    "api": ""
+    "api": "",
+    "http_recheck": 404,
+    "recheck_url": "https://git.patch.gg/blendi/small-magic",
+    "rechecked_utc": "2026-12-14"
   },
   {
     "id": "121",
@@ -1447,7 +1618,10 @@
     "inspected": "",
     "dependencies": "",
     "branch": "",
-    "api": ""
+    "api": "",
+    "http_recheck": 404,
+    "recheck_url": "https://git.patch.gg/oddava/small-magic",
+    "rechecked_utc": "2026-12-14"
   },
   {
     "id": "122",
@@ -1472,7 +1646,10 @@
     "access": "Repository",
     "inspected": "package.json, LICENSE, README.md",
     "dependencies": "jquery,lodash,sweetalert2,three,three-csm",
-    "api": ""
+    "api": "",
+    "http_recheck": 200,
+    "recheck_url": "https://github.com/swift502/Sketchbook",
+    "rechecked_utc": "2026-12-14"
   },
   {
     "id": "123",
@@ -1497,7 +1674,10 @@
     "access": "Repository",
     "inspected": "LICENSE, README.md, package.json",
     "dependencies": "@dimforge/rapier3d-compat,lil-gui,lodash,stats.js,sweetalert2,three",
-    "api": ""
+    "api": "",
+    "http_recheck": 200,
+    "recheck_url": "https://github.com/manuelhintermayr/sketchbook-rapier",
+    "rechecked_utc": "2026-12-14"
   },
   {
     "id": "124",
@@ -1522,7 +1702,10 @@
     "access": "Repository",
     "inspected": "LICENSE, README.md, package.json",
     "dependencies": "three",
-    "api": ""
+    "api": "",
+    "http_recheck": 200,
+    "recheck_url": "https://github.com/Token-Gremlin/summer-haven",
+    "rechecked_utc": "2026-12-14"
   },
   {
     "id": "125",
@@ -1547,7 +1730,10 @@
     "access": "Repository",
     "inspected": "README.md, LICENSE, package.json",
     "dependencies": "three",
-    "api": ""
+    "api": "",
+    "http_recheck": 200,
+    "recheck_url": "https://github.com/Token-Gremlin/natural-disasters",
+    "rechecked_utc": "2026-12-14"
   },
   {
     "id": "126",
@@ -1572,7 +1758,10 @@
     "access": "Repository",
     "inspected": "LICENSE, README.md, package.json",
     "dependencies": "three",
-    "api": ""
+    "api": "",
+    "http_recheck": 200,
+    "recheck_url": "https://github.com/Token-Gremlin/realistic-forest",
+    "rechecked_utc": "2026-12-14"
   },
   {
     "id": "127",
@@ -1597,7 +1786,10 @@
     "access": "Repository",
     "inspected": "package.json, README.md, LICENSE",
     "dependencies": "three",
-    "api": ""
+    "api": "",
+    "http_recheck": 200,
+    "recheck_url": "https://github.com/Token-Gremlin/gremlin-church",
+    "rechecked_utc": "2026-12-14"
   },
   {
     "id": "128",
@@ -1622,7 +1814,10 @@
     "access": "Repository",
     "inspected": "README.md, LICENSE, package.json",
     "dependencies": "",
-    "api": ""
+    "api": "",
+    "http_recheck": 200,
+    "recheck_url": "https://github.com/BrandeisPatrick/web-engine",
+    "rechecked_utc": "2026-12-14"
   },
   {
     "id": "129",
@@ -1647,7 +1842,10 @@
     "access": "Repository",
     "inspected": "README.md, package.json",
     "dependencies": "@dimforge/rapier3d-compat,meshoptimizer,three",
-    "api": ""
+    "api": "",
+    "http_recheck": 200,
+    "recheck_url": "https://github.com/hec-ovi/urbe-engine",
+    "rechecked_utc": "2026-12-14"
   },
   {
     "id": "130",
@@ -1672,7 +1870,10 @@
     "access": "Repository",
     "inspected": "LICENSE, README.md, package.json",
     "dependencies": "",
-    "api": ""
+    "api": "",
+    "http_recheck": 200,
+    "recheck_url": "https://github.com/mrdoob/three.js",
+    "rechecked_utc": "2026-12-14"
   },
   {
     "id": "131",
@@ -1697,7 +1898,10 @@
     "access": "Repository",
     "inspected": "README.md, LICENSE, package.json",
     "dependencies": "@babel/runtime,@mediapipe/tasks-vision,@monogrid/gainmap-js,@use-gesture/react,camera-controls,cross-env,detect-gpu,glsl-noise,hls.js,maath,meshline,stats-gl,stats.js,suspend-react,three-mesh-bvh,three-stdlib,troika-three-text,tunnel-rat,use-sync-external-store,utility-types,zust",
-    "api": ""
+    "api": "",
+    "http_recheck": 200,
+    "recheck_url": "https://github.com/pmndrs/drei",
+    "rechecked_utc": "2026-12-14"
   },
   {
     "id": "132",
@@ -1722,7 +1926,10 @@
     "access": "Repository",
     "inspected": "LICENSE, README.md",
     "dependencies": "",
-    "api": ""
+    "api": "",
+    "http_recheck": 200,
+    "recheck_url": "https://github.com/dimforge/rapier",
+    "rechecked_utc": "2026-12-14"
   },
   {
     "id": "133",
@@ -1747,7 +1954,10 @@
     "access": "Repository",
     "inspected": "package.json, LICENSE, README.md",
     "dependencies": "",
-    "api": ""
+    "api": "",
+    "http_recheck": 200,
+    "recheck_url": "https://github.com/isaac-mason/recast-navigation-js",
+    "rechecked_utc": "2026-12-14"
   },
   {
     "id": "134",
@@ -1772,7 +1982,10 @@
     "access": "Repository",
     "inspected": "README.md, package.json",
     "dependencies": "@babel/core,@babel/preset-env,@babel/preset-react,@babel/preset-typescript,@changesets/cli,@preconstruct/cli,@testing-library/jest-dom,@testing-library/react,@types/jest,@types/react,@types/react-dom,@types/testing-library__jest-dom,jest,jest-environment-jsdom,react,react-dom,rim",
-    "api": ""
+    "api": "",
+    "http_recheck": 200,
+    "recheck_url": "https://github.com/hmans/miniplex",
+    "rechecked_utc": "2026-12-14"
   },
   {
     "id": "135",
@@ -1797,7 +2010,10 @@
     "access": "Repository",
     "inspected": "LICENSE, README.md",
     "dependencies": "",
-    "api": ""
+    "api": "",
+    "http_recheck": 200,
+    "recheck_url": "https://github.com/ahujasid/mcp-for-blender",
+    "rechecked_utc": "2026-12-14"
   },
   {
     "id": "136",
@@ -1822,7 +2038,10 @@
     "access": "Repository",
     "inspected": "package.json, README.md, LICENSE",
     "dependencies": "",
-    "api": ""
+    "api": "",
+    "http_recheck": 200,
+    "recheck_url": "https://github.com/holokat/game-assets",
+    "rechecked_utc": "2026-12-14"
   },
   {
     "id": "137",
@@ -1847,7 +2066,10 @@
     "access": "Repository",
     "inspected": "package.json, README.md, LICENSE",
     "dependencies": "",
-    "api": ""
+    "api": "",
+    "http_recheck": 200,
+    "recheck_url": "https://github.com/vitejs/vite",
+    "rechecked_utc": "2026-12-14"
   },
   {
     "id": "138",
@@ -1872,7 +2094,10 @@
     "access": "Repository",
     "inspected": "README.md, package.json, LICENSE",
     "dependencies": "",
-    "api": ""
+    "api": "",
+    "http_recheck": 200,
+    "recheck_url": "https://github.com/ionic-team/capacitor",
+    "rechecked_utc": "2026-12-14"
   },
   {
     "id": "139",
@@ -1897,7 +2122,10 @@
     "inspected": "",
     "dependencies": "",
     "branch": "",
-    "api": ""
+    "api": "",
+    "http_recheck": 200,
+    "recheck_url": "https://action-3d.cheekygleam4096.chatgpt.site/",
+    "rechecked_utc": "2026-12-14"
   },
   {
     "id": "140",
@@ -1922,7 +2150,10 @@
     "inspected": "",
     "dependencies": "",
     "branch": "",
-    "api": ""
+    "api": "",
+    "http_recheck": 200,
+    "recheck_url": "https://vespers-requiem.tokengremlin.chatgpt.site/",
+    "rechecked_utc": "2026-12-14"
   },
   {
     "id": "141",
@@ -1947,7 +2178,10 @@
     "inspected": "",
     "dependencies": "",
     "branch": "",
-    "api": ""
+    "api": "",
+    "http_recheck": 200,
+    "recheck_url": "https://www.astrocade.com/games/halcyon-reach/01M9MV9Y39CZA95YBFTSRQH3P0",
+    "rechecked_utc": "2026-12-14"
   },
   {
     "id": "142",
@@ -1972,7 +2206,10 @@
     "inspected": "",
     "dependencies": "",
     "branch": "",
-    "api": ""
+    "api": "",
+    "http_recheck": 200,
+    "recheck_url": "https://www.astrocade.com/s/KcKHjOFiUR",
+    "rechecked_utc": "2026-12-14"
   },
   {
     "id": "143",
@@ -1997,7 +2234,10 @@
     "access": "Repository",
     "inspected": "README.md, package.json, LICENSE",
     "dependencies": "",
-    "api": ""
+    "api": "",
+    "http_recheck": 200,
+    "recheck_url": "https://github.com/flowith-ai/awesome-gpt-6.3-astra",
+    "rechecked_utc": "2026-12-14"
   },
   {
     "id": "144",
@@ -2022,7 +2262,10 @@
     "access": "Repository",
     "inspected": "README.md, package.json, LICENSE",
     "dependencies": "",
-    "api": ""
+    "api": "",
+    "http_recheck": 200,
+    "recheck_url": "https://github.com/flowith-ai/awesome-gpt-6.3-astra/blob/main/cases/games.md",
+    "rechecked_utc": "2026-12-14"
   },
   {
     "id": "145",
@@ -2047,6 +2290,9 @@
     "access": "Repository",
     "inspected": "README.md, LICENSE",
     "dependencies": "",
-    "api": ""
+    "api": "",
+    "http_recheck": 200,
+    "recheck_url": "https://github.com/dataelement/awesome-gpt-6.3-astra",
+    "rechecked_utc": "2026-12-14"
   }
 ]

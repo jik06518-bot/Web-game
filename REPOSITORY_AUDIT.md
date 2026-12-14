@@ -53,3 +53,9 @@ Static inspection of public metadata and the listed files. See the [catalog](pro
 
 ## Integration follow-up for 0.4.0
 Since this static audit, #25 supplied three more individually checked CC0 avatars. #102 supplied the Three.js addon APIs used in photography and traffic. #110 supplied @dimforge/rapier3d-compat 0.21.0 for the Clock City motor. #113 supplied glTF Transform 4.5.1 for optional validation and optimization. Existing pinned KayKit clips remain active. The chosen npm APIs were exercised by tests. The 82 source checks did not include running every repository. See ASSET_MANIFEST.json and THIRD_PARTY_LICENSES.md for release provenance.
+
+## Recheck for the modular-engine branch
+
+`python3 scripts/audit_sources.py` rechecked all 82 approved public landing pages and recorded the UTC check date and resolved URL in both catalogs. The network returned 77 successful responses, 403 for #29 and #30, and 404 for #110b, #120 and #121. This pass measured access to landing pages. License, package, screenshot and runtime evidence remain independent of the HTTP result.
+
+Skybreak is a mechanics reference. BREAK, Vespers, Halcyon Reach and SKYRIFT have web references in the supplied list. Use the existing checked-in assets and Rapier and Three.js APIs for the first playable changes. Check a specific source file and its redistribution terms before importing it. Next, reproduce the plaza baseline and validate traversal and combat on the development branch.
