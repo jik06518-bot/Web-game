@@ -1,3 +1,4 @@
+import { gravity, contact } from "../engine/locomotion.ts";
 import { Vector3, MathUtils } from "three";
 import type { Fighter } from "../characters/fighter";
 export const sites = [
@@ -47,12 +48,10 @@ export function move(a: Fighter, dt: number) {
   if (blocked(p)) p.x = x;
   p.z = MathUtils.clamp(p.z + a.v.z * dt, -115, 85);
   if (blocked(p)) p.z = z;
+  a.v.x = (p.x - x) / dt;
+  a.v.z = (p.z - z) / dt;
   const base = floor(p.x, p.z, p.y);
-  if (!a.flight) a.v.y -= 24 * dt;
+  gravity(a, dt);
   p.y = MathUtils.clamp(p.y + a.v.y * dt, base, 86);
-  a.ground = p.y <= base + 0.001;
-  if (a.ground) {
-    if (a.v.y < -14 && !a.busy) a.act("land", 0.21);
-    a.v.y = Math.max(0, a.v.y);
-  }
+  contact(a, p.y <= base + 0.001, p.y >= 86);
 }

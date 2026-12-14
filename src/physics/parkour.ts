@@ -1,4 +1,4 @@
-import { Vector3, Matrix4, Quaternion } from "three";
+import { Vector3, MathUtils as M } from "three";
 import { blocked, floor, solids } from "./map.ts";
 import type { Fighter } from "../characters/fighter";
 const up = new Vector3(0, 1, 0);
@@ -8,6 +8,7 @@ export type Wall = {
   side: number;
   width: number;
   plane: number;
+  mantle?: { start: Vector3; end: Vector3; elapsed: number };
 };
 // A wall uses an outward normal, a horizontal tangent and an elevation span.
 export function wallAt(p: Vector3, dir: Vector3): Wall | null {
@@ -46,57 +47,70 @@ export function climb(
     tangent = up.clone().cross(n);
   const axis = n.x ? "x" : "z",
     other = n.x ? "z" : "x";
-  a.p[axis] = wall.plane + n[axis] * 0.31;
-  a.v.copy(tangent).multiplyScalar(x * 7);
-  a.v.y = -y * 10;
-  if (jump || a.stamina < 1 || a.stun || a.dead || (a.p.y < 0.2 && y > 0)) {
+  if (!wall.mantle && (jump || a.stamina < 1 || (a.p.y < 0.2 && y > 0))) {
     a.v.copy(n).multiplyScalar(jump ? 10 : 4);
     a.v.y = jump ? 10 : 0;
     a.wall = null;
-    a.act("vault", 0.32);
+    a.act("vault", jump ? 0.32 : 0.12);
     a.ground = false;
     return;
   }
-  a.stamina = Math.max(0, a.stamina - 6 * dt);
-  a.p.addScaledVector(a.v, dt);
-  a.p[other] = Math.max(
-    wall.side - wall.width + 0.12,
-    Math.min(wall.side + wall.width - 0.12, a.p[other]),
-  );
-  if (a.p.y >= wall.height - 0.06) {
-    const landing = a.p.clone().addScaledVector(n, -1.15);
-    landing.y = wall.height + 0.2;
-    const supported =
-      floor(landing.x, landing.z, landing.y) >= wall.height - 0.15;
-    if (!supported || blocked(landing)) {
-      a.p.y = wall.height - 0.06;
-      a.v.y = 0;
+  const old = a.p.clone();
+  if (!wall.mantle) {
+    // Settle into the grip, then follow the facade in its tangent plane.
+    const gap = (a.p[axis] - wall.plane) * n[axis];
+    a.p[axis] = wall.plane + n[axis] * M.damp(gap, 0.44, 20, dt);
+    const grip = 1 - Math.exp(-dt * 17);
+    const lateral = M.lerp(a.v[other], tangent[other] * x * 6, grip);
+    const vertical = M.lerp(a.v.y, -y * 9, grip);
+    const edge = Math.max(0, wall.width - 0.18);
+    a.p[other] = M.clamp(
+      a.p[other] + lateral * dt,
+      wall.side - edge,
+      wall.side + edge,
+    );
+    a.p.y = M.clamp(a.p.y + vertical * dt, 0, wall.height);
+    if (blocked(a.p)) a.p.copy(old);
+    a.stamina = Math.max(0, a.stamina - 6 * dt);
+    if (y < -0.1 && a.p.y >= wall.height - 0.72) {
+      const end = a.p.clone().addScaledVector(n, -1.15);
+      end.y = wall.height;
+      if (floor(end.x, end.z, end.y) >= wall.height - 0.15 && !blocked(end)) {
+        wall.mantle = { start: a.p.clone(), end, elapsed: 0 };
+      } else {
+        a.p.y = Math.min(a.p.y, wall.height - 0.06);
+      }
+    }
+  } else {
+    // Lift clear first. Only move over the lip once the capsule is above it.
+    const m = wall.mantle;
+    const t = Math.min(1, (m.elapsed += dt) / 0.34);
+    a.p.lerpVectors(m.start, m.end, M.smoothstep(t, 0.4, 1));
+    a.p.y =
+      M.lerp(m.start.y, m.end.y, M.smoothstep(t, 0, 0.4)) +
+      0.12 * Math.sin(Math.PI * t);
+    if (blocked(a.p)) {
+      a.p.copy(old);
+      a.wall = null;
+      a.v.copy(n).multiplyScalar(3);
       return;
     }
-    a.p.copy(landing);
-    a.v.copy(n).multiplyScalar(-6);
-    a.v.y = 3;
-    a.wall = null;
-    a.act("vault", 0.27);
+    if (t === 1) {
+      a.wall = null;
+      a.v.copy(n).multiplyScalar(-2);
+      a.impact = 0.28;
+      a.impactAge = 0;
+      return;
+    }
   }
+  a.v.subVectors(a.p, old).multiplyScalar(1 / dt);
 }
+
+// A climber faces the wall even while descending or traversing sideways.
 export function orient(a: Fighter, dt: number) {
-  const model = a.avatar?.root;
-  if (!model) return;
-  const target = new Quaternion();
-  if (a.wall) {
-    const n = a.wall.normal,
-      forward = up
-        .clone()
-        .multiplyScalar(a.v.y)
-        .add(new Vector3(a.v.x, 0, a.v.z));
-    if (forward.length() < 0.1) forward.copy(up);
-    forward.normalize();
-    target.setFromRotationMatrix(
-      new Matrix4().makeBasis(n.clone().cross(forward), n, forward),
-    );
-    target.premultiply(a.root.quaternion.clone().invert());
-  }
-  target.multiply(new Quaternion().setFromAxisAngle(up, Math.PI));
-  model.quaternion.slerp(target, 1 - Math.exp(-dt * 15));
+  if (!a.wall) return;
+  const n = a.wall.normal;
+  const diff = Math.atan2(-n.x, -n.z) - a.root.rotation.y;
+  a.root.rotation.y +=
+    Math.atan2(Math.sin(diff), Math.cos(diff)) * (1 - Math.exp(-dt * 19));
 }

@@ -1,4 +1,5 @@
-import { climb, wallAt } from "../physics/parkour";
+import { steerVelocity } from "../engine/locomotion";
+import { climb, orient, wallAt } from "../physics/parkour";
 import { jobs } from "../config/kit";
 import { Vector3 } from "three";
 import { Fighter } from "../characters/fighter";
@@ -331,6 +332,7 @@ export class Battle {
     }
     if (this.unlimited) p.energy = p.meter = 100;
     if (p.stun || p.dead) {
+      p.jump.reset();
       p.wall = null;
       p.guard = false;
       p.v.x *= 0.95;
@@ -344,6 +346,7 @@ export class Battle {
         : cam.movementYaw(i.move.lengthSq() > 0.01),
     );
     if (p.wall) {
+      orient(p, dt);
       climb(p, i.move.x, i.move.y, i.tap("Space") || !cfg.parkour, dt);
       return;
     }
@@ -413,15 +416,20 @@ export class Battle {
       p.v.y = p.flight ? 6 : 0;
       fx("boost");
     }
-    if (p.ground) p.airJump = true;
-    if (!p.flight && i.tap("Space") && (p.ground || p.airJump)) {
-      if (!p.ground) {
-        p.airJump = false;
-        this.effects.add("ring", p.p, p.color, 0.95, 0.29).rotation.x =
-          Math.PI / 2;
+    if (p.flight) {
+      p.jump.reset();
+      i.tap("Space"); // Flight uses the held button, never buffer it for dismount.
+    } else {
+      const launch = p.jump.step(p.ground, i.tap("Space"), dt);
+      if (launch) {
+        if (launch < 9)
+          this.effects.add("ring", p.p, p.color, 0.95, 0.29).rotation.x =
+            Math.PI / 2;
+        p.v.y = launch;
+        p.ground = false;
+        p.impact = 0;
+        fx("boost");
       }
-      p.v.y = p.ground ? 9 : 8.2;
-      fx("boost");
     }
     if (p.flight) {
       const y = i.hold("Space") ? 1 : held("C") ? -1 : 0;
@@ -448,6 +456,7 @@ export class Battle {
     ) {
       p.wall = wallAt(p.p, dir);
       if (p.wall) {
+        p.jump.reset();
         p.v.set(0, 0, 0);
         p.ground = false;
         cam.locked = false;
@@ -461,10 +470,7 @@ export class Battle {
       }
     }
     if (fast && dir.length()) p.stamina = Math.max(0, p.stamina - dt * 27);
-    const traction =
-      1 - Math.exp(-dt * (p.flight ? 14 : dir.lengthSq() ? 25 : 36));
-    p.v.x += (dir.x * speed - p.v.x) * traction;
-    p.v.z += (dir.z * speed - p.v.z) * traction;
+    steerVelocity(p.v, dir, speed, p.ground, p.flight, dt);
     if (cam.locked && e) p.face(e.p);
     else if (dir.lengthSq() > 0.01) {
       const turn = Math.atan2(dir.x, dir.z) - p.root.rotation.y;

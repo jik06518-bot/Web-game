@@ -1,4 +1,3 @@
-import { orient } from "../physics/parkour.ts";
 import type { Fighter } from "../characters/fighter";
 import { MathUtils as M } from "three";
 
@@ -23,7 +22,6 @@ export function pose(a: Fighter, time: number, dt: number) {
   a.pace = M.damp(a.pace, Math.min(1, speed * 0.14), 12, dt);
   a.hover = M.damp(a.hover, flight ? 1 : 0, 10, dt);
   if (!b.Hips) {
-    orient(a, dt);
     a.avatar?.update(time, dt);
     return;
   }
@@ -38,7 +36,7 @@ export function pose(a: Fighter, time: number, dt: number) {
   const run = a.pace,
     fly = a.hover,
     sprint = M.smoothstep(speed, 9, 20),
-    land = key === "land" ? strike : 0;
+    land = key === "land" ? strike : a.ground && !a.busy ? a.compression : 0;
   const gait = M.smoothstep(speed, 2.2, 6);
   a.stride += dt * M.lerp(5.2 + run * 4, 13.4 + sprint * 5, gait);
   const swing = Math.sin(a.stride) * run * (1 - fly);
@@ -246,6 +244,5 @@ export function pose(a: Fighter, time: number, dt: number) {
       -s * apart,
     );
   }
-  orient(a, dt);
   a.avatar?.update(time, dt);
 }

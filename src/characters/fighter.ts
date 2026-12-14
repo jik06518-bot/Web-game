@@ -1,3 +1,4 @@
+import { JumpWindow } from "../engine/locomotion";
 import type { Wall } from "../physics/parkour";
 import { Avatar } from "./avatar";
 import * as T from "three";
@@ -50,7 +51,17 @@ export class Fighter {
   meter = 0;
   flight = false;
   ground = true;
-  airJump = true;
+  jump = new JumpWindow();
+  impact = 0;
+  impactAge = 1;
+  get compression() {
+    const t = this.impactAge;
+    return (
+      this.impact *
+      T.MathUtils.smoothstep(t, 0, 0.052) *
+      (1 - T.MathUtils.smoothstep(t, 0.052, 0.245))
+    );
+  }
   tactic = 0;
   dodgeDelay = 0;
   action = "";
@@ -151,6 +162,7 @@ export class Fighter {
       "think",
     ] as const)
       this[k] = Math.max(0, this[k] - dt);
+    this.impactAge += dt;
     if (!this.link) this.combo = this.chain = 0;
     if (!this.timer) this.action = "";
     this.hot.value = Math.min(0.85, this.flash * 8);

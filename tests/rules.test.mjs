@@ -68,16 +68,21 @@ test("parkour attaches to each facade, traverses, vaults and leaps away", () => 
     a.wall = wallAt(p, n.clone().negate());
     assert.ok(a.wall);
     climb(a, 0.4, -1, false, 0.1);
-    assert.equal(p.y, 1);
+    assert.ok(p.y > 0 && p.y < 0.9);
     climb(a, 0, -1, true, 0.02);
     assert.equal(a.wall, null);
     assert.ok(a.v.dot(n) > 0 && a.v.y > 0);
     a.wall = wallAt(p, n.clone().negate());
     a.p.y = 9.9;
     climb(a, 0, -1, false, 0.02);
+    assert.ok(a.wall.mantle);
+    for (let i = 0; i < 24 && a.wall; i++) {
+      const prev = a.p.clone();
+      climb(a, 0, -1, false, 1 / 60);
+      assert.ok(prev.distanceTo(a.p) < 0.2 && !blocked(a.p));
+    }
     assert.equal(a.wall, null);
-    assert.ok(a.p.y > 10 && !blocked(a.p));
-    assert.equal(a.key, "vault");
+    assert.ok(a.p.y >= 10 && floor(a.p.x, a.p.z) === 10);
   }
   solids.pop();
 });

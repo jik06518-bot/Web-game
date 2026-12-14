@@ -118,7 +118,11 @@ export class Companion {
           : k === "kick" || k === "slam"
             ? "Unarmed_Melee_Attack_Kick"
             : "Unarmed_Melee_Attack_Punch_" + (k === "left" ? "A" : "B");
-    } else if (!r && k === "land") name = "Jump_Land";
+    } else if (
+      !r &&
+      (k === "land" || (a.ground && a.impact > 0.28 && a.impactAge < 0.2))
+    )
+      name = "Jump_Land";
     else if (!r && !a.wall && !a.flight && !a.ground && a.v.y > 6)
       name = "Jump_Start";
     else if (!a.wall && (a.flight || !a.ground))

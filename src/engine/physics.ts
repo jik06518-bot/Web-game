@@ -1,3 +1,4 @@
+import { gravity, contact } from "./locomotion.ts";
 import R from "@dimforge/rapier3d-compat";
 import * as T from "three";
 
@@ -9,8 +10,8 @@ type MotorActor = {
   wall: unknown;
   flight: boolean;
   ground: boolean;
-  busy: boolean;
-  act(key: string, duration: number): void;
+  impact: number;
+  impactAge: number;
 };
 export async function districtPhysics(
   scene: T.Scene,
@@ -76,7 +77,7 @@ export async function districtPhysics(
       const pos = p.p;
       capsule.setTranslation({ x: pos.x, y: pos.y + 0.92, z: pos.z });
       if (!p.wall) {
-        if (!p.flight) p.v.y -= 24 * dt;
+        gravity(p, dt);
         controller.computeColliderMovement(
           capsule,
           p.v.clone().multiplyScalar(dt),
@@ -87,11 +88,20 @@ export async function districtPhysics(
           T.MathUtils.clamp(pos.y + v.y, 0, 86),
           T.MathUtils.clamp(pos.z + v.z, -89, 49),
         );
-        p.ground = controller.computedGrounded() || pos.y < 0.018;
-        if (p.ground && p.v.y < 0) {
-          if (p.v.y < -14 && !p.busy) p.act("land", 0.21);
-          p.v.y = 0;
+        // A blocked character should not run in place or store wall-normal speed.
+        // Project out inward motion only. Feeding separation offsets back into
+        // velocity across frames would bleed off sideways momentum.
+        for (let i = 0; i < controller.numComputedCollisions(); i++) {
+          const n = controller.computedCollision(i)?.normal1;
+          if (!n || Math.abs(n.y) > 0.2) continue;
+          const inward =
+            Math.min(0, n.x * p.v.x + n.z * p.v.z) / (n.x * n.x + n.z * n.z);
+          p.v.x -= n.x * inward;
+          p.v.z -= n.z * inward;
         }
+        if (Math.abs(pos.x) >= 72) p.v.x = 0;
+        if (pos.z <= -89 || pos.z >= 49) p.v.z = 0;
+        contact(p, controller.computedGrounded() || pos.y < 0.018, pos.y >= 86);
       }
       capsule.setTranslation({ x: pos.x, y: pos.y + 0.92, z: pos.z });
       world.timestep = dt;
