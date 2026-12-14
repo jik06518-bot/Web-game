@@ -4,6 +4,9 @@ import { cfg } from "../save/profile.ts";
 import type { Fighter } from "../characters/fighter";
 export class Follow {
   cam = new T.PerspectiveCamera(49, 1, 0.05, 580);
+  driving = false;
+  orbit = 0;
+  duel = false;
   yaw = 0;
   pitch = 0.13;
   locked = true;
@@ -12,6 +15,20 @@ export class Follow {
   travelYaw = 0;
   moving = false;
   steer(x: number, y: number) {
+    if (this.duel && this.locked) {
+      this.orbit = T.MathUtils.clamp(
+        this.orbit - (x * cfg.sensitivity) / 100,
+        -2.5,
+        2.5,
+      );
+      this.pitch = T.MathUtils.clamp(
+        this.pitch + (y * cfg.sensitivity) / 100,
+        -0.5,
+        0.9,
+      );
+      this.manual = 1.6;
+      return;
+    }
     this.locked = false;
     this.manual = cfg.view === 2 ? 0.55 : 2.4;
     this.yaw -= (x * cfg.sensitivity) / 100;
@@ -36,7 +53,10 @@ export class Follow {
       portrait = cam.aspect < 1;
     const d = b ? a.p.distanceTo(b.p) : 99;
     const lock = this.locked && b && !b.dead && d < 45;
+    this.duel = !!lock;
+    if (!this.manual) this.orbit = T.MathUtils.damp(this.orbit, 0, 3.8, dt);
     if (dt >= 1) {
+      this.orbit = 0;
       this.manual = 0;
       this.moving = false;
     }
@@ -44,17 +64,19 @@ export class Follow {
     if (
       !lock &&
       !a.wall &&
-      cfg.view &&
+      (this.driving || cfg.view) &&
       !this.manual &&
       a.root &&
-      (cfg.view === 2 || this.moving)
+      (this.driving || cfg.view === 2 || this.moving)
     ) {
       const gaze =
-        a.root.rotation.y + Math.PI + (a.bones.Head?.rotation.y ?? 0) * 0.35;
+        a.root.rotation.y +
+        Math.PI +
+        (this.driving ? 0 : (a.bones.Head?.rotation.y ?? 0) * 0.35);
       const diff = gaze - this.yaw;
       this.yaw +=
         Math.atan2(Math.sin(diff), Math.cos(diff)) *
-        (1 - Math.exp(-dt * (cfg.view === 2 ? 8 : 3.3)));
+        (1 - Math.exp(-dt * (this.driving || cfg.view === 2 ? 8 : 3.3)));
     }
     const boost = T.MathUtils.smoothstep(a.v.length(), 11, 26);
     const zoom = a.action === "burst" || a.action === "form";
@@ -63,15 +85,17 @@ export class Follow {
     if (lock) {
       const angle =
         Math.atan2(a.p.x - b.p.x, a.p.z - b.p.z) +
-        Math.min(portrait ? 0.73 : 1.34, (portrait ? 0.12 : 0.34) + 2.35 / d);
+        this.orbit +
+        Math.min(portrait ? 0.62 : 1.24, (portrait ? 0.08 : 0.27) + 2.38 / d);
       this.yaw +=
         Math.atan2(Math.sin(angle - this.yaw), Math.cos(angle - this.yaw)) *
         (1 - Math.exp(-dt * 7));
       aim.lerp(
         b.p.clone().add(new T.Vector3(0, 1.27, 0)),
-        Math.min(0.46, 1.85 / d),
+        Math.min(0.5, Math.max(1.95 / d, Math.abs(this.orbit) * 0.38)),
       );
-    } else if (!portrait) {
+    } else if (this.driving) aim.y += 0.32;
+    else if (!portrait) {
       const shift = 0.78 * (1 - boost * 0.65);
       aim.x += Math.cos(this.yaw) * shift;
       aim.z -= Math.sin(this.yaw) * shift;
@@ -91,9 +115,19 @@ export class Follow {
       -0.76,
       1.14,
     );
+    const framing = lock
+      ? Math.max(
+          0.4,
+          Math.min(1.62, d * 0.25),
+          (d *
+            Math.min(0.5, Math.abs(this.orbit) * 0.38) *
+            Math.abs(Math.sin(this.orbit + 0.58))) /
+            (Math.min(1, cam.aspect) * Math.tan((cfg.fov * Math.PI) / 360)),
+        )
+      : 0;
     const distance =
       ((4.3 + (portrait ? 0.35 : 0) + boost * 0.2) * cfg.distance) / 100 +
-      (lock ? Math.min(1.62, d * 0.25) : 0) +
+      (this.driving ? 3.5 : framing) +
       Math.abs(pitch - 0.13) * 0.84;
     const ray = new T.Vector3(
       Math.sin(this.yaw) * Math.cos(pitch),

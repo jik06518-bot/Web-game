@@ -12,14 +12,20 @@ export const solids: {
   w: number;
   d: number;
 }[] = [];
+let inBay = true;
+export function loadMap(bay: boolean, boxes: typeof solids) {
+  inBay = bay;
+  solids.splice(0, solids.length, ...boxes);
+}
 export function floor(x: number, z: number, y = 999) {
   let h = 0;
   for (const o of solids)
     if (Math.abs(x - o.x) < o.w && Math.abs(z - o.z) < o.d && o.y <= y + 0.5)
       h = Math.max(h, o.y);
-  for (const p of sites)
-    if (Math.hypot(x - p.x, z - p.z) < 20 && p.y <= y + 0.5)
-      h = Math.max(h, p.y);
+  if (inBay)
+    for (const p of sites)
+      if (Math.hypot(x - p.x, z - p.z) < 20 && p.y <= y + 0.5)
+        h = Math.max(h, p.y);
   return h;
 }
 export function blocked(p: Vector3) {

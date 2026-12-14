@@ -30,7 +30,7 @@ export function pose(a: Fighter, time: number, dt: number) {
   const elapsed = a.duration - a.timer,
     strike = extension(elapsed, a.wind, a.duration);
   const casting = a.charge > 0 || key === "beam" || key === "orb",
-    dash = key === "dash",
+    dash = key === "dash" || key === "pursue",
     kick = key === "kick" || key === "slam",
     punch = key === "left" || key === "right" || key === "launch",
     rise = key === "form" || key === "burst" || key === "win";
@@ -76,15 +76,18 @@ export function pose(a: Fighter, time: number, dt: number) {
             ? 0.78
             : -0.29
           : -0.26 * ready - swing * 0.4 + 0.045 * shift;
-  b.Hips.position.y =
+  b.Hips.position.y = M.lerp(
+    b.Hips.position.y,
     1.04 +
-    0.009 * breath +
-    fly * breath * 0.056 +
-    run * (0.044 * Math.abs(swing) - 0.066) -
-    0.075 * stance -
-    (guard ? 0.08 : 0) -
-    (dead ? 0.79 : 0) -
-    0.17 * land;
+      0.009 * breath +
+      fly * breath * 0.056 +
+      run * (0.044 * Math.abs(swing) - 0.066) -
+      0.075 * stance -
+      (guard ? 0.08 : 0) -
+      (dead ? 0.79 : 0) -
+      0.17 * land,
+    blend,
+  );
   b.Hips.position.x =
     ready * (0.034 * shift - 0.026) + run * 0.031 * Math.cos(a.stride);
   turn("Hips", lean, pelvis, -swing * 0.045);
@@ -201,6 +204,16 @@ export function pose(a: Fighter, time: number, dt: number) {
         knee = 0.97;
       }
     }
+    if (a.wall) {
+      // Alternating reaches and tucked knees while gripping a facade.
+      const reach = 0.5 + 0.5 * s * Math.sin(a.stride);
+      arm = -1.75 - 0.91 * reach;
+      elbow = -0.24 - 0.75 * (1 - reach);
+      leg = -0.44 - 1.08 * (1 - reach);
+      knee = 0.64 + 1.01 * (1 - reach);
+      spread = 0.42;
+      apart = 0.33;
+    }
     if (key === "vault") {
       leg = -1.05 + s * 0.51;
       knee = 1.48;
@@ -212,6 +225,12 @@ export function pose(a: Fighter, time: number, dt: number) {
       arm = dash ? 0.94 : 0.48;
       elbow = -0.26;
       inward = 0;
+    }
+    if (key === "pursue") {
+      arm = s > 0 ? -2.69 : 0.72;
+      elbow = s > 0 ? -0.2 : -1.12;
+      leg = -0.34 + s * 0.45;
+      knee = 0.62 - s * 0.39;
     }
     leg -= land * 0.83;
     knee += land * 1.01;

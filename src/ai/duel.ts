@@ -15,6 +15,12 @@ export function duel(
     level = cfg.difficulty;
   a.face(p.p);
   dir.normalize();
+  if (passive) {
+    a.guard = false;
+    a.flight = false;
+    a.v.x = a.v.z = 0;
+    return;
+  }
   const up = blocked(a.p.clone().addScaledVector(dir, 1.1));
   a.flight = up || Math.abs(p.p.y - a.p.y) > 2 || !p.ground;
   if (a.flight)
@@ -22,10 +28,7 @@ export function duel(
       ? 9
       : Math.sign(dir.y) * Math.min(10, Math.abs(a.p.y - p.p.y) * 3);
   a.v.x = a.v.z = 0;
-  if (passive) {
-    a.guard = false;
-    return;
-  }
+
   const ranged = a.id === 2 || a.id === 3;
   const armored = a.id === 6 || a.boss;
   const threatened = (p.strike && d < 3.6) || (p.charge > 0.42 && d < 17);

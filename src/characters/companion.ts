@@ -9,6 +9,8 @@ export class Companion {
   root = new T.Group();
   mixer: T.AnimationMixer;
   current?: T.AnimationAction;
+  previousKey = "";
+  previousTimer = 0;
   clips = new Map<string, T.AnimationClip>();
   kit: Kit;
   robot: boolean;
@@ -81,7 +83,7 @@ export class Companion {
     } else if (a.stun) name = r ? "No" : "Hit_A";
     else if (k === "win") name = r ? "Dance" : "Cheer";
     else if (a.guard) name = r ? "Standing" : "Blocking";
-    else if (k === "dash" || k === "vault")
+    else if (k === "dash" || k === "vault" || k === "pursue")
       name = r ? "WalkJump" : "Dodge_Forward";
     else if (a.charge || k === "form") name = r ? "Yes" : "Spellcasting";
     else if (k === "beam" || k === "burst")
@@ -114,9 +116,15 @@ export class Companion {
     if (k && k !== "win" && !a.stun) loop = false;
     const clip = this.clips.get(name)!;
     const next = this.mixer.clipAction(clip);
+    const restart =
+      k && (this.previousKey !== k || a.timer > this.previousTimer);
+    this.previousKey = k;
+    this.previousTimer = a.timer;
+    if (next === this.current && restart) next.reset().play();
     if (next !== this.current) {
       const fade = k ? Math.min(0.09, a.duration * 0.3) : 0.19;
       next.reset().play();
+      next.setEffectiveWeight(1);
       if (this.current) next.crossFadeFrom(this.current, fade, false);
       next.setLoop(loop ? T.LoopRepeat : T.LoopOnce, loop ? Infinity : 1);
       next.clampWhenFinished = !loop;

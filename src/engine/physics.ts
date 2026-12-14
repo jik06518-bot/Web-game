@@ -1,0 +1,98 @@
+import R from "@dimforge/rapier3d-compat";
+import * as T from "three";
+import type { Fighter } from "../characters/fighter";
+import { solids } from "../physics/map.ts";
+const ready = R.init();
+export async function districtPhysics(scene: T.Scene) {
+  await ready;
+  const world = new R.World({ x: 0, y: -24, z: 0 });
+  world.createCollider(
+    R.ColliderDesc.cuboid(112, 1, 120).setTranslation(0, -1, -10),
+  );
+  for (const b of solids)
+    world.createCollider(
+      R.ColliderDesc.cuboid(b.w, b.y / 2, b.d).setTranslation(
+        b.x,
+        b.y / 2,
+        b.z,
+      ),
+    );
+  const capsule = world.createCollider(
+    R.ColliderDesc.capsule(0.63, 0.29).setTranslation(0, 0.92, 13),
+  );
+  const controller = world.createCharacterController(0.012);
+  controller.setCharacterMass(65);
+  controller.setApplyImpulsesToDynamicBodies(true);
+  controller.enableSnapToGround(0.12);
+  const shape = new T.BoxGeometry(1, 1, 1),
+    wood = new T.MeshStandardMaterial({ color: 0xb26a40 }),
+    band = new T.MeshStandardMaterial({ color: 0x493245 });
+  const boxes = [
+    [-6, 1],
+    [-6, 2.1],
+    [-5, 1],
+    [-40, -6],
+    [5, -20],
+    [4, -20],
+  ].map(([x, z]) => {
+    const body = world.createRigidBody(
+      R.RigidBodyDesc.dynamic()
+        .setTranslation(x, 0.54, z)
+        .setCcdEnabled(true)
+        .setLinearDamping(0.55),
+    );
+    world.createCollider(
+      R.ColliderDesc.cuboid(0.5, 0.5, 0.5).setDensity(12),
+      body,
+    );
+    const mesh = new T.Mesh(shape, wood);
+    mesh.castShadow = true;
+    for (const side of [-0.35, 0.35]) {
+      const stripe = new T.Mesh(shape, band);
+      stripe.scale.set(1.02, 0.09, 1.02);
+      stripe.position.y = side;
+      mesh.add(stripe);
+    }
+    scene.add(mesh);
+    return { body, mesh };
+  });
+  world.step();
+  return {
+    step(p: Fighter, dt: number) {
+      const pos = p.p;
+      capsule.setTranslation({ x: pos.x, y: pos.y + 0.92, z: pos.z });
+      if (!p.wall) {
+        if (!p.flight) p.v.y -= 24 * dt;
+        controller.computeColliderMovement(
+          capsule,
+          p.v.clone().multiplyScalar(dt),
+        );
+        const v = controller.computedMovement();
+        pos.set(
+          T.MathUtils.clamp(pos.x + v.x, -72, 72),
+          T.MathUtils.clamp(pos.y + v.y, 0, 86),
+          T.MathUtils.clamp(pos.z + v.z, -89, 49),
+        );
+        p.ground = controller.computedGrounded() || pos.y < 0.018;
+        if (p.ground && p.v.y < 0) {
+          if (p.v.y < -14 && !p.busy) p.act("land", 0.21);
+          p.v.y = 0;
+        }
+      }
+      capsule.setTranslation({ x: pos.x, y: pos.y + 0.92, z: pos.z });
+      world.timestep = dt;
+      world.step();
+      for (const { body, mesh } of boxes) {
+        mesh.position.copy(body.translation());
+        mesh.quaternion.copy(body.rotation());
+      }
+    },
+    dispose() {
+      world.free();
+      for (const { mesh } of boxes) mesh.removeFromParent();
+      shape.dispose();
+      wood.dispose();
+      band.dispose();
+    },
+  };
+}

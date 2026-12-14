@@ -14,6 +14,7 @@ import type { Effects } from "../vfx/effects";
 import type { Follow } from "../camera/follow";
 export const center = (a: Fighter) => a.p.clone().add(new Vector3(0, 1.2, 0));
 export class Battle {
+  motor?: (player: Fighter, dt: number) => void;
   enemy: Fighter | null = null;
   shots: {
     pos: Vector3;
@@ -26,6 +27,9 @@ export class Battle {
   power = 0;
   freeze = 0;
   counter = 0;
+  chaseWindow = 0;
+  pursuing = 0;
+  tutorial = 0;
   constructor(
     public player: Fighter,
     public mode: number,
@@ -146,13 +150,29 @@ export class Battle {
       b.strike = false;
       b.charge = b.timer = 0;
       b.action = "";
+      if (
+        !p &&
+        a.flight &&
+        !b.ground &&
+        ["left", "right", "kick"].includes(key)
+      ) {
+        b.v.y = 3.6;
+        b.stun = 0.48;
+      }
       if (key === "launch") {
         b.flight = false;
-        b.v.y = 12;
+        b.v.y = 13;
+        if (!p) {
+          this.chaseWindow = 0.69;
+          b.stun = 0.78;
+          if (this.mode === 4) this.tutorial = 1;
+          this.hud.say(t("J • Chase", "J • تعقیب هوایی"), 0.7);
+        }
       }
       if (key === "slam") {
         b.flight = false;
         b.v.y = -26;
+        if (!p && this.tutorial === 2) this.tutorial = 3;
       }
       const v = b.p.clone().sub(a.p);
       v.y = 0;
@@ -312,6 +332,44 @@ export class Battle {
       climb(p, i.move.x, i.move.y, i.tap("Space") || !cfg.parkour, dt);
       return;
     }
+    // Attack again during launch recovery to pursue. Keep the path in the motor.
+    if (
+      e &&
+      !e.dead &&
+      this.chaseWindow > 0 &&
+      this.chaseWindow < 0.6 &&
+      p.stamina >= 12 &&
+      e.p.distanceTo(p.p) < 14 &&
+      (tap("J") || held("J"))
+    ) {
+      this.chaseWindow = 0;
+      this.pursuing = 0.21;
+      p.stamina -= 12;
+      p.flight = true;
+      p.guard = false;
+      p.act("pursue", 0.225);
+      p.inv = 0.15;
+      cam.locked = true;
+      this.effects.burst(center(p), p.color);
+      fx("boost");
+    }
+    if (this.pursuing > 0 && e && !e.dead) {
+      this.pursuing = Math.max(0, this.pursuing - dt);
+      const target = e.p.clone().sub(p.p);
+      const flat = new Vector3(target.x, 0, target.z).normalize();
+      target.addScaledVector(flat, -1.45).addScaledVector(e.v, 0.045);
+      p.v
+        .copy(target)
+        .multiplyScalar(1 / Math.max(0.049, this.pursuing))
+        .clampLength(0, 39);
+      p.face(e.p);
+      this.effects.add("orb", center(p), p.color, 0.37, 0.15, 0.25);
+      if (!this.pursuing) {
+        this.act(p, "right");
+        if (this.tutorial === 1) this.tutorial = 2;
+      }
+      return;
+    }
     if (!p.dash && p.stamina >= 21 && tap("Z")) {
       if (dir.lengthSq() < 0.02)
         dir.copy(p.root.getWorldDirection(new Vector3()));
@@ -462,11 +520,11 @@ export class Battle {
       this.hud.say(jobs()[p.job][1], 1.3);
       this.act(p, "burst");
       if (p.job === 1 || p.job === 4) p.v.y = 7;
-    } else if ((held("L") || tap("L")) && p.energy >= 9) {
+    } else if ((tap("L") || held("L")) && p.energy >= 9) {
       p.energy -= 9;
       this.act(p, "orb");
     } else if (tap("K")) this.act(p, p.ground ? "launch" : "slam");
-    else if (held("J") || tap("J")) {
+    else if (tap("J") || held("J")) {
       if ([2, 3, 4].includes(p.gear) && p.energy >= 6) {
         p.energy -= 6;
         if (p.gear === 3) {
@@ -485,6 +543,8 @@ export class Battle {
   step(dt: number) {
     const p = this.player,
       e = this.enemy;
+    this.chaseWindow = Math.max(0, this.chaseWindow - dt);
+    if (p.stun || !e || e.dead) this.chaseWindow = this.pursuing = 0;
     this.counter = Math.max(0, this.counter - dt);
     p.tick(dt);
     e?.tick(dt);
@@ -507,7 +567,16 @@ export class Battle {
         e.v.x *= 0.88;
         e.v.z *= 0.88;
       }
+      const falling = e.v.y < -17 && !e.ground;
       move(e, dt);
+      if (falling && e.ground) {
+        this.effects.add("ring", e.p, e.color, 3.8, 0.34).rotation.x =
+          Math.PI / 2;
+        this.effects.burst(center(e), e.color, 2.4);
+        this.camera.shake = 0.34;
+        e.stun = Math.max(e.stun, 0.43);
+        fx("hit");
+      }
       if (e.p.distanceTo(p.p) < 1.17 && !e.dead) {
         const n = e.p.clone().sub(p.p);
         n.y = 0;
@@ -517,7 +586,8 @@ export class Battle {
         p.v.addScaledVector(n, -2);
       }
     }
-    if (!p.wall) move(p, dt);
+    if (this.motor) this.motor(p, dt);
+    else if (!p.wall) move(p, dt);
     this.resolve(p, e);
     if (e) this.resolve(e, p);
     this.shots = this.shots.filter((s) => {
