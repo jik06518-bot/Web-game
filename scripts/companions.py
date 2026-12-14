@@ -5,7 +5,7 @@ base='https://raw.githubusercontent.com/'
 kay='KayKit-Game-Assets/KayKit-Character-Pack-Adventures-1.0/672074b73ba276876a19e8816ecdc5241817ab47/addons/kaykit_character_pack_adventures/Characters/gltf/'
 robot='mrdoob/three.js/r187/examples/models/gltf/RobotExpressive/RobotExpressive.glb'
 hashes={'Knight':'60428e3abc09ba83e595d256e3af8c5c976b46cdae599f0802fc82b4a3445168','Mage':'cf898585da33fab50c724d31605fb931eb2912e6d2280092141e98ca81ad507d','Barbarian':'cefc311a0e10c7858b6141f5ada7e33268727564fb8ac1347aab97d000669cc6','Robot':'047f5e5fb3bb6d378bd1df16ca6137f2a596c99b3a1b5690b4020c05aaf6f319'}
-clips='Idle Unarmed_Idle 2H_Melee_Idle Jump_Start Jump_Land Running_B Running_A Walking_A Death_A Dodge_Forward Jump_Idle Hit_A Blocking Cheer Spellcast_Long Spellcast_Shoot Spellcasting Unarmed_Melee_Attack_Kick Unarmed_Melee_Attack_Punch_A Unarmed_Melee_Attack_Punch_B 1H_Melee_Attack_Slice_Diagonal 1H_Melee_Attack_Chop 1H_Ranged_Shoot'.split()
+clips='Dodge_Left Dodge_Right Dodge_Backward Jump_Full_Long 2H_Melee_Attack_Spin Block_Hit Idle Unarmed_Idle 2H_Melee_Idle Jump_Start Jump_Land Running_B Running_A Walking_A Death_A Dodge_Forward Jump_Idle Hit_A Blocking Cheer Spellcast_Long Spellcast_Shoot Spellcasting Unarmed_Melee_Attack_Kick Unarmed_Melee_Attack_Punch_A Unarmed_Melee_Attack_Punch_B 1H_Melee_Attack_Slice_Diagonal 1H_Melee_Attack_Chop 1H_Ranged_Shoot'.split()
 for key,digest in hashes.items():
     path=Path('node_modules/.cache/avatars')/(key+'.glb')
     path.parent.mkdir(exist_ok=True,parents=True)

@@ -80,9 +80,27 @@ export class Companion {
     if (a.dead) {
       name = r ? "Death" : "Death_A";
       loop = false;
-    } else if (a.stun) name = r ? "No" : "Hit_A";
+    } else if (a.stun) name = r ? "No" : !a.stamina ? "Block_Hit" : "Hit_A";
     else if (k === "win") name = r ? "Dance" : "Cheer";
     else if (a.guard) name = r ? "Standing" : "Blocking";
+    else if (!r && k === "vault") name = "Jump_Full_Long";
+    else if (!r && k === "dash") {
+      const side =
+        a.v.x * Math.cos(a.root.rotation.y) -
+        a.v.z * Math.sin(a.root.rotation.y);
+      const forward =
+        a.v.x * Math.sin(a.root.rotation.y) +
+        a.v.z * Math.cos(a.root.rotation.y);
+      name =
+        Math.abs(side) > Math.abs(forward)
+          ? side > 0
+            ? "Dodge_Left"
+            : "Dodge_Right"
+          : forward > 0
+            ? "Dodge_Forward"
+            : "Dodge_Backward";
+    } else if (!r && k === "burst" && (a.job === 5 || a.job === 6))
+      name = "2H_Melee_Attack_Spin";
     else if (k === "dash" || k === "vault" || k === "pursue")
       name = r ? "WalkJump" : "Dodge_Forward";
     else if (a.charge || k === "form") name = r ? "Yes" : "Spellcasting";

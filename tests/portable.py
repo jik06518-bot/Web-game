@@ -26,7 +26,7 @@ with ThreadingHTTPServer(('127.0.0.1',0),Single) as http, sync_playwright() as p
     def hit(a):
         p.locator('[data-a="'+a+'"]').first.tap()
     hit('characters')
-    for i in [3,4,5,6,2,1,7,0]:
+    for i in [3,4,5,6,2,1,7,8,9,0]:
         hit('model-'+str(i))
         p.locator('[data-a="model-'+str(i)+'"][aria-pressed=true]').wait_for()
         p.evaluate("()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(()=>done(true))))")
@@ -35,5 +35,5 @@ with ThreadingHTTPServer(('127.0.0.1',0),Single) as http, sync_playwright() as p
     p.wait_for_function("document.querySelector('#name')?.textContent.includes('رکس')")
     p.locator('[data-k=KeyJ]').tap()
     assert not errors,errors
-    print('PASS portable offline, eight imported models and Persian knight campaign')
+    print('PASS portable offline, ten imported models and Persian knight campaign')
     http.shutdown()

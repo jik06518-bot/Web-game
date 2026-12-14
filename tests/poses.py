@@ -11,10 +11,10 @@ with sync_playwright() as pw:
       const {Fighter,fightersReady} = await import('/src/characters/fighter.ts');
       const {pose} = await import('/src/animation/pose.ts');
       const {attacks} = await import('/src/combat/rules.ts');
-      const ids=[0,1,2,3,4,5,6,7];
+      const ids=[0,1,2,3,4,5,6,7,8,9];
       await fightersReady(...ids);
       return ids.map(id=>{
-        const f=new Fighter(id,false,false,[0,2,4,1,3,5,6,0][id]);
+        const f=new Fighter(id,false,false,[0,2,4,1,3,5,6,6,2,1][id]);
         let time=0;
         function advance(n){
           for(let frame=0;frame<n;frame++){
@@ -57,9 +57,9 @@ with sync_playwright() as pw:
     }""")
     for row in report:
         print([round(x,3) for x in row])
-    assert len(report)==8
+    assert len(report)==10
     for actor, low, high, shortest, tallest in report:
         assert -.015 <= low <= high <= .015, ("foot contact", actor)
         assert 1.94 <= shortest <= tallest <= 2.4, ("idle height", actor)
     browser.close()
-    print("PASS eight animated rigs, foot contact and standing height")
+    print("PASS ten animated rigs, foot contact and standing height")

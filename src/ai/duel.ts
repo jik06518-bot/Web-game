@@ -29,7 +29,16 @@ export function duel(
       : Math.sign(dir.y) * Math.min(10, Math.abs(a.p.y - p.p.y) * 3);
   a.v.x = a.v.z = 0;
 
-  const ranged = a.id === 2 || a.id === 3;
+  const ranged = a.id === 9 || a.id === 2 || a.id === 3;
+  const desperate = a.boss && a.hp < a.max * 0.45;
+  if (desperate && a.form !== 3) {
+    a.setForm(3);
+    a.energy = 100;
+    a.meter = 100;
+    a.act("form", 0.65);
+    a.inv = 0.48;
+    return;
+  }
   const armored = a.id === 6 || a.boss;
   const threatened = (p.strike && d < 3.6) || (p.charge > 0.42 && d < 17);
   if (
@@ -60,14 +69,16 @@ export function duel(
   if (a.guard) return;
   if (a.think <= 0) {
     a.tactic++;
-    a.think = 1.48 - level * 0.26 + Math.random() * 0.44;
+    a.think = (desperate ? 1.12 : 1.48) - level * 0.26 + Math.random() * 0.44;
     a.phase = Math.random() < 0.14 + 0.025 * level ? 1 : 0;
     if (a.phase) return;
-    if (a.boss) a.meter += 34;
+    if (a.boss) a.meter += desperate ? 46 : 34;
     if (a.boss && a.meter >= 100 && d < 9) {
       act(a, "burst");
       a.meter = 0;
-    } else if (d < 3.1)
+    } else if (d < 3.1 && a.id === 5 && a.tactic % 2 === 0)
+      act(a, a.ground ? "launch" : "slam");
+    else if (d < 3.1)
       act(
         a,
         a.id === 1

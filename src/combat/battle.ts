@@ -107,6 +107,7 @@ export class Battle {
     if (b.inv > 0) {
       if (p && b.action === "dash") {
         this.stats.dodges++;
+        if (b.id === 0) b.energy = Math.min(100, b.energy + 18);
         this.counter = 1;
         this.hud.say(t("Perfect dodge", "جاخالی بی‌نقص"), 0.75);
       }
@@ -121,6 +122,7 @@ export class Battle {
     }
     if (b.guard && b.blockTime < 0.18) {
       a.stun = 0.62;
+      if (b.id === 7) b.hp = Math.min(b.max, b.hp + 9);
       a.strike = false;
       this.effects.burst(center(b), 0xffffff);
       fx("form");
@@ -133,16 +135,27 @@ export class Battle {
     }
     const force =
       key === "launch" || key === "slam" || key === "burst" || key === "beam";
-    if (b.guard) b.stamina = Math.max(0, b.stamina - (force ? 64 : 24));
+    if (b.guard)
+      b.stamina = Math.max(
+        0,
+        b.stamina - (force ? 64 : 24) * (b.id === 6 ? 0.69 : 1),
+      );
     const guarding = b.guard && b.stamina > 0;
     const amount =
       (b.job === 3 ? 0.8 : b.job === 6 && guarding ? 0.34 : 1) *
       (a.job === 5 && !["beam", "orb"].includes(key) ? 1.38 : 1) *
       base *
+      (a.id === 5 && key === "slam" ? 1.4 : 1) *
       a.style[3] *
       roster[a.id][4] *
       b.style[5] *
-      (p ? [0.53, 0.81, 1, 1.28][cfg.difficulty] : this.counter ? 1.55 : 1) *
+      (p
+        ? [0.53, 0.81, 1, 1.28][cfg.difficulty]
+        : this.counter
+          ? a.id === 1
+            ? 1.9
+            : 1.55
+          : 1) *
       (guarding ? 0.12 : 1);
     if (this.mode !== 4 || !p) b.hp = Math.max(0, b.hp - amount);
     if (!guarding) {
@@ -163,8 +176,9 @@ export class Battle {
         b.flight = false;
         b.v.y = 13;
         if (!p) {
-          this.chaseWindow = 0.69;
-          b.stun = 0.78;
+          this.chaseWindow = a.id === 9 ? 0.84 : 0.69;
+          b.stun = a.id === 9 ? 0.94 : 0.78;
+          if (a.id === 9) b.v.y = 15;
           if (this.mode === 4) this.tutorial = 1;
           this.hud.say(t("J • Chase", "J • تعقیب هوایی"), 0.7);
         }
@@ -203,7 +217,7 @@ export class Battle {
       a.link = 1.48;
       this.stats.max = Math.max(this.stats.max, a.combo);
       this.stats.hits++;
-      a.meter = Math.min(100, a.meter + 15);
+      a.meter = Math.min(100, a.meter + (a.id === 2 ? 21 : 15));
       a.energy = Math.min(100, a.energy + 5);
     }
   }
@@ -457,9 +471,10 @@ export class Battle {
         Math.atan2(Math.sin(turn), Math.cos(turn)) * (1 - Math.exp(-dt * 22));
     }
     if (p.guard) return;
-    if (tap("T") && !p.blink && p.energy >= 18) {
+    const blinkCost = p.id === 8 ? 9 : 18;
+    if (tap("T") && !p.blink && p.energy >= blinkCost) {
       p.blink = p.job === 2 ? 0.36 : 0.86;
-      p.energy -= 18;
+      p.energy -= blinkCost;
       if (e && cam.locked && p.p.distanceTo(e.p) < 40) this.evade(p, e);
       else {
         const step =
@@ -508,7 +523,10 @@ export class Battle {
     }
     if (p.charge || (tap("E") && p.energy >= 14)) {
       this.power = p.charge;
-      p.energy = Math.max(0, p.energy - beamPower(p.charge).energy);
+      p.energy = Math.max(
+        0,
+        p.energy - beamPower(p.charge).energy * (p.id === 3 ? 0.73 : 1),
+      );
       p.charge = 0;
       i.tap("KeyE");
       this.act(p, "beam");

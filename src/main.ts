@@ -1,3 +1,4 @@
+import {trait} from "./characters/traits";
 import { jobs, startGear } from "./config/kit";
 import "@fontsource/anton/latin-400.css";
 import "@fontsource/barlow-condensed/latin-700.css";
@@ -331,7 +332,7 @@ async function action(a: string) {
               `<button data-a="job-${i}" aria-pressed="${cfg.job === i}">${n}</button>`,
           )
           .join("")}</div>
-<p>${jobs()[cfg.job][1]}</p>${row("cycle", "Users", t("Next fighter", "مبارز بعدی"))}${row("select", "Check", t("Select", "انتخاب"), true)}</div>${zoomButton(g.studio.full)}<div class="turntable">${icon("RotateCcw")}${t("Drag to rotate", "برای چرخاندن بکشید")}</div>`;
+<p>${trait(cfg.character)} · ${jobs()[cfg.job][1]}</p>${row("cycle", "Users", t("Next fighter", "مبارز بعدی"))}${row("select", "Check", t("Select", "انتخاب"), true)}</div>${zoomButton(g.studio.full)}<div class="turntable">${icon("RotateCcw")}${t("Drag to rotate", "برای چرخاندن بکشید")}</div>`;
       } else {
         if (!mode) {
           if (cfg.done) {
@@ -388,6 +389,7 @@ document.addEventListener("input", (e) => {
     Object.assign(cfg, {
       [key]: typeof cfg[key] === "boolean" ? !!+el.value : +el.value,
     });
+    if(key==="character"){cfg.job=defaultJobs[cfg.character];cfg.gear=startGear[cfg.job]}
     if (el.nextElementSibling) el.nextElementSibling.textContent = el.value;
     save();
   }

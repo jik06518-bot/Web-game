@@ -1,4 +1,4 @@
-"""Repack the four pinned CC0 models. Requires Python, NumPy and Pillow."""
+"""Repack the six pinned CC0 models. Requires Python, NumPy and Pillow."""
 import io, json, struct, hashlib, urllib.request, collections
 from pathlib import Path
 import numpy as np
@@ -9,6 +9,8 @@ CACHE = ROOT / 'node_modules/.cache/avatars'
 CACHE.mkdir(exist_ok=True, parents=True)
 SOURCE = 'https://raw.githubusercontent.com/madjin/vrm-samples/e16eb187100149a315ad92c3c9968f1d5baa6c7d/vroid/beta/'
 models = [
+ ('lyra','Vita','f2bf78f28a24e2f75f5ca0b6c3b646654c394e4b03592dfaa0d0633ef0972b4d'),
+ ('nell','Vivi','eaf902e041a7a810f1423599ae75682f61184ab6ef0206da9a8ed9caa8ec3a9d'),
  ('mira','Sendagaya_Shibu','b7bcad5e5890abc4d7c65f9afc31da2445db03197d44f1ec10447f9db5abeaff'),
  ('kael','Sakurada_Fumiriya','d8fb05f33e377df028cb6b9d58c441ce68326c41fa23f6c735d40c65ae3dc710'),
  ('ryn','Sendagaya_Shino','1e177c1a7b14f783a9c48395831db8616260d3bddd4154cb2784b779adca49b5'),
@@ -100,7 +102,7 @@ def convert(name,source,sha):
     for skin in doc['skins']:skin['inverseBindMatrices']=store(array(skin['inverseBindMatrices']))
     buf.extend(bytes(-len(buf)%4))
     gltf={k:doc[k] for k in ['nodes','scenes','meshes','skins']}
-    gltf.update(asset=dict(version='2.0',generator='Astral Atelier',copyright='pixiv Inc. CC0 • '+source),scene=0,
+    gltf.update(asset=dict(version='2.0',generator='Astral Atelier',copyright=('CC0 • ' if name in ['lyra','nell'] else 'pixiv Inc. CC0 • ')+source),scene=0,
         textures=textures,images=images,materials=mats,buffers=[dict(byteLength=len(buf))],bufferViews=views,accessors=acc)
     js=json.dumps(gltf,separators=(',',':')).encode();js+=b' '*(-len(js)%4)
     path=ROOT/'public/assets'/(name+'.glb')

@@ -1,3 +1,6 @@
+import {line} from "../characters/traits";
+import {defaultJobs,names} from "../config/catalog";
+import {startGear} from "../config/kit";
 import { gear } from "../config/kit";
 import { Studio } from "../rendering/studio";
 import { Residents } from "../world/residents";
@@ -119,8 +122,8 @@ export class Game {
       id,
       false,
       boss,
-      boss ? [6, 3, 1][id] : [0, 0, 0, 1, 3, 5, 6, 0][id],
-      boss ? [1, 3, 4][id] : [0, 0, 0, 4, 3, 5, 1, 0][id],
+      boss?[6,3,1][id]:defaultJobs[id],
+      boss?[1,3,4][id]:startGear[defaultJobs[id]],
     );
     if (m === 0 && cfg.chapter === 0) e.hp = e.max = 90;
     e.p.copy(sites[this.area]);
@@ -200,7 +203,7 @@ export class Game {
     this.camera.shake = 0;
     this.camera.update(p, this.battle.enemy, 1);
     this.hud.say(
-      mode === 0
+      mode===3?names(cfg.foe)+" • "+line(cfg.foe):mode === 0
         ? "0" + (cfg.chapter + 1) + "   /   " + stages()[cfg.chapter][0]
         : areas()[this.area],
       2.35,
@@ -461,7 +464,7 @@ export class Game {
             ? t("G • Talk + recharge", "G • گفتگو و شارژ")
             : this.mode === 1 && !this.shards.length
               ? t("Explore Astral Bay", "گردش آزاد در شهر")
-              : objective(
+              :this.mode===4?[t("K • Launch","K • پرتاب"),t("J • Chase","J • تعقیب"),t("K • Slam","K • کوبش"),t("Air combo complete","کمبوی هوایی کامل شد")][this.battle.tutorial]:objective(
                   this.mode,
                   cfg.chapter,
                   this.wave,

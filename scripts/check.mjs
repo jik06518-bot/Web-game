@@ -9,6 +9,8 @@ for (const model of [
   "ryn",
   "sora",
   "mira",
+  "lyra",
+  "nell",
 ]) {
   const report = await validator.validateBytes(
     new Uint8Array(readFileSync("public/assets/" + model + ".glb")),

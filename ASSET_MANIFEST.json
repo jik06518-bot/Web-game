@@ -138,6 +138,24 @@
       "version": "e16eb18",
       "license": "CC0 verified in VRM metadata",
       "changes": "Mira, recolored clothing, leggings, original hat and cape, humanoid retarget, facial expressions. Digest in scripts/avatars.py."
+    },
+    {
+      "files": [
+        "public/assets/lyra.glb"
+      ],
+      "source": "https://raw.githubusercontent.com/madjin/vrm-samples/e16eb187100149a315ad92c3c9968f1d5baa6c7d/vroid/beta/Vita.vrm",
+      "version": "e16eb18",
+      "license": "CC0 in VRM meta, author field empty. Commercial use explicitly allowed.",
+      "changes": "Pinned in scripts/avatars.py. Repacked rig, facial expressions, runtime costume and palette."
+    },
+    {
+      "files": [
+        "public/assets/nell.glb"
+      ],
+      "source": "https://raw.githubusercontent.com/madjin/vrm-samples/e16eb187100149a315ad92c3c9968f1d5baa6c7d/vroid/beta/Vivi.vrm",
+      "version": "e16eb18",
+      "license": "CC0 in VRM meta, author field empty. Commercial use explicitly allowed.",
+      "changes": "Pinned in scripts/avatars.py. Repacked rig, facial expressions, runtime costume and palette."
     }
   ]
 }

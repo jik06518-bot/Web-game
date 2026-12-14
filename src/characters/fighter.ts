@@ -13,6 +13,8 @@ const files = [
   "barbarian",
   "knight",
   "mira",
+  "lyra",
+  "nell",
 ];
 const models: GLTF[] = [];
 export async function fightersReady(...ids: number[]) {
@@ -107,7 +109,9 @@ export class Fighter {
     );
     this.root.scale.setScalar(
       (boss ? 1.13 : 1) *
-        (npc ? 1 : [1.16, 1.21, 1.16, 1.05, 1.09, 1.1, 1.08, 1.19][id]),
+        (npc
+          ? 1
+          : [1.16, 1.21, 1.16, 1.05, 1.09, 1.1, 1.08, 1.19, 1.14, 1.15][id]),
     );
     this.setForm(boss ? (id % 3) + 1 : 0);
   }
@@ -152,7 +156,10 @@ export class Fighter {
     this.hot.value = Math.min(0.85, this.flash * 8);
     this.stamina = Math.min(
       100,
-      this.stamina + (this.guard || this.dash || this.wall ? 0 : 19 * dt),
+      this.stamina +
+        (this.guard || this.dash || this.wall
+          ? 0
+          : (this.id === 4 ? 26 : 19) * dt),
     );
     this.energy = T.MathUtils.clamp(
       this.energy +

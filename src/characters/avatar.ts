@@ -9,8 +9,8 @@ import type { Fighter } from "./fighter";
 const zAxis = new T.Vector3(0, 0, 1);
 const q = new T.Quaternion(),
   rest = new T.Quaternion();
-const accent = [0xffbe09, 0xff442a, 0x20eeff, 0x9561ef];
-const hair = [0x192f63, 0xea3215, 0xc3acff, 0xe0e0ff];
+const accent = [0xffbe09, 0xff442a, 0x20eeff, 0x9561ef, 0x23deb2, 0xff8e64];
+const hair = [0x192f63, 0xea3215, 0xc3acff, 0xe0e0ff, 0xd7e6ff, 0x793e44];
 const ink = new T.Color(0x101b38);
 
 function paint(m: T.MeshStandardMaterial, a: Fighter) {
@@ -35,10 +35,14 @@ function paint(m: T.MeshStandardMaterial, a: Fighter) {
   });
   mat.onBeforeCompile = (s) => {
     s.uniforms.slot = { value: kind };
-    s.uniforms.dye = { value: new T.Color(hair[a.id === 7 ? 3 : a.id]) };
-    s.uniforms.accent = { value: new T.Color(accent[a.id === 7 ? 3 : a.id]) };
+    s.uniforms.dye = { value: new T.Color(hair[a.id >= 7 ? a.id - 4 : a.id]) };
+    s.uniforms.accent = {
+      value: new T.Color(accent[a.id >= 7 ? a.id - 4 : a.id]),
+    };
     s.uniforms.neck = {
-      value: [1.595, 1.343, 1.421, 1.317][a.id === 7 ? 3 : a.id],
+      value: [1.595, 1.343, 1.421, 1.317, 1.472, 1.18][
+        a.id >= 7 ? a.id - 4 : a.id
+      ],
     };
     s.uniforms.hero = { value: a.npc ? 0 : 1 };
     s.uniforms.hot = a.hot;
@@ -192,7 +196,9 @@ export class Avatar {
     const hip = this.joint.J_Bip_C_Hips;
     this.height = hip.position.y;
     model.scale.setScalar(
-      [1.13, 1.004, 1.073, 1.018][actor.id === 7 ? 3 : actor.id] / this.height,
+      [1.13, 1.004, 1.073, 1.018, 1.105, 0.99][
+        actor.id >= 7 ? actor.id - 4 : actor.id
+      ] / this.height,
     );
     actor.root.add(model);
     this.baseAnkle = this.joint.J_Bip_L_Foot.getWorldPosition(this.sole).y;
