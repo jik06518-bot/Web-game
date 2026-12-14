@@ -11,11 +11,12 @@ export class Mantle {
     private actor: Fighter,
     anchor: T.Object3D,
   ) {
-    const id = actor.id;
+    const id = actor.id === 7 ? 3 : actor.id;
     const palette = [
       [0x992d10, 0xe76b05, 0xffac05, 0xffd21c, 0xfff0a2],
       [0x680c35, 0xbd1232, 0xf43131, 0xff6441, 0xffc376],
       [0x173376, 0x126bbe, 0x00bcd9, 0x2bf7f4, 0xecfff5],
+      [0x114061, 0x147970, 0x10be9a, 0x47f8b2, 0xe2ffda],
     ][id].map((c) => new T.Color(c));
     const pos: number[] = [],
       colors: number[] = [],

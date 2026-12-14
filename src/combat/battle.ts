@@ -291,9 +291,7 @@ export class Battle {
       tap = (s: string) => i.tap("Key" + s);
     if (tap("Q")) cam.locked = !cam.locked;
     if (i.camera.lengthSq() > 0.00001) {
-      cam.locked = false;
-      cam.yaw -= i.camera.x;
-      cam.pitch = Math.min(0.99, Math.max(-0.61, cam.pitch + i.camera.y));
+      cam.steer(i.camera.x, i.camera.y);
       i.camera.set(0, 0);
     }
     if (this.unlimited) p.energy = p.meter = 100;
@@ -306,7 +304,9 @@ export class Battle {
     }
     const dir = new Vector3(i.move.x, 0, i.move.y).applyAxisAngle(
       new Vector3(0, 1, 0),
-      cam.locked && e ? Math.atan2(p.p.x - e.p.x, p.p.z - e.p.z) : cam.yaw,
+      cam.locked && e
+        ? Math.atan2(p.p.x - e.p.x, p.p.z - e.p.z)
+        : cam.movementYaw(i.move.lengthSq() > 0.01),
     );
     if (p.wall) {
       climb(p, i.move.x, i.move.y, i.tap("Space") || !cfg.parkour, dt);
@@ -340,8 +340,14 @@ export class Battle {
       p.v.y = p.flight ? 6 : 0;
       fx("boost");
     }
-    if (!p.flight && i.tap("Space") && p.ground) {
-      p.v.y = 9;
+    if (p.ground) p.airJump = true;
+    if (!p.flight && i.tap("Space") && (p.ground || p.airJump)) {
+      if (!p.ground) {
+        p.airJump = false;
+        this.effects.add("ring", p.p, p.color, 0.95, 0.29).rotation.x =
+          Math.PI / 2;
+      }
+      p.v.y = p.ground ? 9 : 8.2;
       fx("boost");
     }
     if (p.flight) {
@@ -382,10 +388,16 @@ export class Battle {
       }
     }
     if (fast && dir.length()) p.stamina = Math.max(0, p.stamina - dt * 27);
-    p.v.x = dir.x * speed;
-    p.v.z = dir.z * speed;
+    const traction =
+      1 - Math.exp(-dt * (p.flight ? 14 : dir.lengthSq() ? 25 : 36));
+    p.v.x += (dir.x * speed - p.v.x) * traction;
+    p.v.z += (dir.z * speed - p.v.z) * traction;
     if (cam.locked && e) p.face(e.p);
-    else if (dir.lengthSq() > 0.01) p.face(p.p.clone().add(dir));
+    else if (dir.lengthSq() > 0.01) {
+      const turn = Math.atan2(dir.x, dir.z) - p.root.rotation.y;
+      p.root.rotation.y +=
+        Math.atan2(Math.sin(turn), Math.cos(turn)) * (1 - Math.exp(-dt * 22));
+    }
     if (p.guard) return;
     if (tap("T") && !p.blink && p.energy >= 18) {
       p.blink = p.job === 2 ? 0.36 : 0.86;

@@ -1,4 +1,4 @@
-"""Repack the three pinned CC0 models. Requires Python, NumPy and Pillow."""
+"""Repack the four pinned CC0 models. Requires Python, NumPy and Pillow."""
 import io, json, struct, hashlib, urllib.request, collections
 from pathlib import Path
 import numpy as np
@@ -9,6 +9,7 @@ CACHE = ROOT / 'node_modules/.cache/avatars'
 CACHE.mkdir(exist_ok=True, parents=True)
 SOURCE = 'https://raw.githubusercontent.com/madjin/vrm-samples/e16eb187100149a315ad92c3c9968f1d5baa6c7d/vroid/beta/'
 models = [
+ ('mira','Sendagaya_Shibu','b7bcad5e5890abc4d7c65f9afc31da2445db03197d44f1ec10447f9db5abeaff'),
  ('kael','Sakurada_Fumiriya','d8fb05f33e377df028cb6b9d58c441ce68326c41fa23f6c735d40c65ae3dc710'),
  ('ryn','Sendagaya_Shino','1e177c1a7b14f783a9c48395831db8616260d3bddd4154cb2784b779adca49b5'),
  ('sora','Victoria_Rubin','b1372131bdbf233f46320146d565f342a7e4f6f4b8f2aefb301f1a283ec07e1e')]

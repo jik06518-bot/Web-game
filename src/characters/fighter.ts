@@ -1,10 +1,19 @@
 import type { Wall } from "../physics/parkour";
 import { Avatar } from "./avatar";
 import * as T from "three";
-import { forms, roster } from "../config/catalog";
+import { forms, roster, isHumanoid } from "../config/catalog";
 import { Companion } from "./companion";
 import type { GLTF } from "three/examples/jsm/loaders/GLTFLoader.js";
-const files = ["kael", "ryn", "sora", "mage", "robot", "barbarian", "knight"];
+const files = [
+  "kael",
+  "ryn",
+  "sora",
+  "mage",
+  "robot",
+  "barbarian",
+  "knight",
+  "mira",
+];
 const models: GLTF[] = [];
 export async function fightersReady(...ids: number[]) {
   const { GLTFLoader } =
@@ -39,6 +48,9 @@ export class Fighter {
   meter = 0;
   flight = false;
   ground = true;
+  airJump = true;
+  tactic = 0;
+  dodgeDelay = 0;
   action = "";
   timer = 0;
   duration = 0;
@@ -70,7 +82,7 @@ export class Fighter {
   ) {
     this.job = job;
     this.gear = gear;
-    if (id < 3) {
+    if (isHumanoid(id)) {
       for (const name of [
         "Hips",
         "Head",
@@ -95,9 +107,9 @@ export class Fighter {
     );
     this.root.scale.setScalar(
       (boss ? 1.13 : 1) *
-        (npc ? 1 : [1.16, 1.21, 1.16, 1.05, 1.09, 1.1, 1.08][id]),
+        (npc ? 1 : [1.16, 1.21, 1.16, 1.05, 1.09, 1.1, 1.08, 1.19][id]),
     );
-    this.setForm(boss ? id + 1 : 0);
+    this.setForm(boss ? (id % 3) + 1 : 0);
   }
   setForm(f: number) {
     this.form = f;
@@ -123,6 +135,7 @@ export class Fighter {
   tick(dt: number) {
     for (const k of [
       "timer",
+      "dodgeDelay",
       "inv",
       "blink",
       "dash",

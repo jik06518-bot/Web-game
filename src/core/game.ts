@@ -16,7 +16,7 @@ import { Quality } from "../rendering/quality";
 import { cfg, save, t } from "../save/profile";
 import { fx, track } from "../audio/sound";
 import { objective, stages, waves } from "../missions/stages";
-import { areas } from "../config/catalog";
+import { areas, isHumanoid, humanoidIds } from "../config/catalog";
 import { icon } from "../ui/icons";
 const V = T.Vector3;
 export class Game {
@@ -98,8 +98,10 @@ export class Game {
     this.quality.resize(true);
     this.p = new Fighter(cfg.character, false, false, cfg.job, cfg.gear);
     this.studio.add(this.p.root);
-    this.p.root.rotation.y = this.studio.angle = this.p.id < 3 ? 0.14 : -0.31;
-    this.studio.full = this.p.id >= 3;
+    this.p.root.rotation.y = this.studio.angle = isHumanoid(this.p.id)
+      ? 0.14
+      : -0.31;
+    this.studio.full = !isHumanoid(this.p.id);
     pose(this.p, 0, 1);
     this.studio.frame(this.p.id);
   }
@@ -117,8 +119,8 @@ export class Game {
       id,
       false,
       boss,
-      boss ? [6, 3, 1][id] : [0, 0, 0, 1, 3, 5, 6][id],
-      boss ? [1, 3, 4][id] : [0, 0, 0, 4, 3, 5, 1][id],
+      boss ? [6, 3, 1][id] : [0, 0, 0, 1, 3, 5, 6, 0][id],
+      boss ? [1, 3, 4][id] : [0, 0, 0, 4, 3, 5, 1, 0][id],
     );
     if (m === 0 && cfg.chapter === 0) e.hp = e.max = 90;
     e.p.copy(sites[this.area]);
@@ -135,7 +137,12 @@ export class Game {
     this.stop();
     // The gallery only needs its selected model. Prepare the city and
     // possible opponents together once a gameplay mode has been picked.
-    const actors = [3, 4, 8].includes(mode) ? [cfg.foe] : [0, 1, 2];
+    const actors =
+      mode === 1
+        ? humanoidIds
+        : [3, 4, 8].includes(mode)
+          ? [cfg.foe]
+          : [0, 1, 2];
     const [{ buildBay }] = await Promise.all([
       import("../world/bay"),
       fightersReady(cfg.character, ...actors),

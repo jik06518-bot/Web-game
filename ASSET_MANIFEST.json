@@ -1,5 +1,5 @@
 {
-  "version": "0.3.0",
+  "version": "0.4.0",
   "assets": [
     {
       "files": [
@@ -129,6 +129,15 @@
       "source": "Original equipment, city materials and app icons",
       "version": "0.2.0",
       "license": "Original project work"
+    },
+    {
+      "files": [
+        "public/assets/mira.glb"
+      ],
+      "source": "https://raw.githubusercontent.com/madjin/vrm-samples/e16eb187100149a315ad92c3c9968f1d5baa6c7d/vroid/beta/Sendagaya_Shibu.vrm",
+      "version": "e16eb18",
+      "license": "CC0 verified in VRM metadata",
+      "changes": "Mira, recolored clothing, leggings, original hat and cape, humanoid retarget, facial expressions. Digest in scripts/avatars.py."
     }
   ]
 }

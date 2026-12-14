@@ -1,3 +1,4 @@
+import { isHumanoid } from "../config/catalog";
 import * as T from "three";
 
 export class Studio extends T.Scene {
@@ -110,9 +111,9 @@ export class Studio extends T.Scene {
   compose(id: number) {
     const cam = this.camera,
       narrow = cam.aspect <= 1;
-    const close = id < 3,
-      height = this.full ? 1.1 : close ? 1.65 : 1.53;
-    const radius = this.full ? 3.95 : close ? 1.63 : 2.99;
+    const close = isHumanoid(id),
+      height = this.full ? 1.1 : close ? (id === 7 ? 1.74 : 1.65) : 1.53;
+    const radius = this.full ? 3.95 : close ? (id === 7 ? 1.95 : 1.63) : 2.99;
     cam.position.set(0, height + 0.11, radius * (narrow ? 2.08 : 1));
     cam.lookAt(0, height, 0);
     cam.setViewOffset(

@@ -7,7 +7,20 @@ export const roster = [
   ["NOVA", "نوا", "Robot", "ربات", 1.08, 0.92, 1.04, 0x4bddff],
   ["BRAN", "بران", "Brawler", "جنگجوی تنومند", 1.13, 0.91, 1.06, 0xff8844],
   ["REX", "رکس", "Knight", "شوالیه", 1.05, 0.95, 1.08, 0xffd341],
+  [
+    "MIRA",
+    "میرا",
+    "Royal investigator",
+    "بازرس دربار",
+    0.96,
+    1.12,
+    1,
+    0xbe91ff,
+  ],
 ] as const;
+export const humanoidIds = [0, 1, 2, 7];
+export const isHumanoid = (id: number) => humanoidIds.includes(id);
+export const defaultJobs = [0, 2, 4, 1, 3, 5, 6, 6];
 export const names = (i: number) => t(roster[i][0], roster[i][1]);
 export const forms = [
   ["Base", "پایه", 0x1cecff, 1, 1, 1, 0],

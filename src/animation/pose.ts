@@ -22,7 +22,7 @@ export function pose(a: Fighter, time: number, dt: number) {
   const speed = a.wall ? a.v.length() : Math.hypot(a.v.x, a.v.z);
   a.pace = M.damp(a.pace, Math.min(1, speed * 0.14), 12, dt);
   a.hover = M.damp(a.hover, flight ? 1 : 0, 10, dt);
-  if (a.id >= 3) {
+  if (!b.Hips) {
     orient(a, dt);
     a.avatar?.update(time, dt);
     return;
@@ -39,7 +39,8 @@ export function pose(a: Fighter, time: number, dt: number) {
     fly = a.hover,
     sprint = M.smoothstep(speed, 9, 20),
     land = key === "land" ? strike : 0;
-  a.stride += dt * (5 + run * 9 + sprint * 4);
+  const gait = M.smoothstep(speed, 2.2, 6);
+  a.stride += dt * M.lerp(5.2 + run * 4, 13.4 + sprint * 5, gait);
   const swing = Math.sin(a.stride) * run * (1 - fly);
   const breath = Math.sin(time * 2.7 + a.id),
     shift = Math.sin(time * 1.72 + a.id * 0.6);
@@ -122,11 +123,21 @@ export function pose(a: Fighter, time: number, dt: number) {
       knee = 0.11 + run * (0.21 + Math.max(0, -s * Math.cos(a.stride)) * 1.26),
       apart = 0.085 - run * 0.047;
     if (airborne) {
-      arm = 0.44 + run * 0.46;
+      const lift = M.clamp(a.v.y / 10, -1, 1);
+      const drift = Math.sin(time * 2.7 + s) * 0.105;
+      arm = 0.42 + run * 0.48 + drift - lift * 0.22;
       elbow = -0.26;
-      spread = 0.66 - run * 0.32;
-      leg = s === 1 ? -0.78 + run * 0.81 : 0.08;
+      spread = 0.58 - run * 0.35 + drift + 0.18 * Math.abs(lift);
+      leg = s === 1 ? -0.78 + run * 0.81 - lift * 0.26 : 0.08 + drift;
       knee = s === 1 ? 1.14 - run * 0.65 : 0.55;
+    }
+    if (a.npc && !airborne) {
+      // Civilian steps have a shorter reach and less elbow flexion.
+      const walk = 1 - gait;
+      arm -= s * swing * 0.46 * walk;
+      elbow += 0.32 * run * walk;
+      leg += s * swing * 0.32 * walk;
+      knee *= 1 - 0.44 * walk;
     }
     if (stance > 0) {
       const bend = (guard ? 0.89 : magic ? 0.37 : 0.65) + 0.047 * breath;

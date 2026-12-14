@@ -8,6 +8,27 @@ export class Follow {
   pitch = 0.13;
   locked = true;
   shake = 0;
+  manual = 0;
+  travelYaw = 0;
+  moving = false;
+  steer(x: number, y: number) {
+    this.locked = false;
+    this.manual = cfg.view === 2 ? 0.55 : 2.4;
+    this.yaw -= (x * cfg.sensitivity) / 100;
+    this.travelYaw = this.yaw;
+    this.pitch = T.MathUtils.clamp(
+      this.pitch + (y * cfg.sensitivity) / 100,
+      -0.61,
+      0.99,
+    );
+  }
+  // Keep the stick's reference stable during auto-follow to avoid circular steering.
+  movementYaw(moving: boolean) {
+    if (!this.moving || this.manual > 0 || cfg.view === 0)
+      this.travelYaw = this.yaw;
+    this.moving = moving;
+    return this.travelYaw;
+  }
   previous = new T.Vector3();
   focus = new T.Vector3();
   update(a: Fighter, b: Fighter | null, dt: number) {
@@ -15,6 +36,26 @@ export class Follow {
       portrait = cam.aspect < 1;
     const d = b ? a.p.distanceTo(b.p) : 99;
     const lock = this.locked && b && !b.dead && d < 45;
+    if (dt >= 1) {
+      this.manual = 0;
+      this.moving = false;
+    }
+    this.manual = Math.max(0, this.manual - dt);
+    if (
+      !lock &&
+      !a.wall &&
+      cfg.view &&
+      !this.manual &&
+      a.root &&
+      (cfg.view === 2 || this.moving)
+    ) {
+      const gaze =
+        a.root.rotation.y + Math.PI + (a.bones.Head?.rotation.y ?? 0) * 0.35;
+      const diff = gaze - this.yaw;
+      this.yaw +=
+        Math.atan2(Math.sin(diff), Math.cos(diff)) *
+        (1 - Math.exp(-dt * (cfg.view === 2 ? 8 : 3.3)));
+    }
     const boost = T.MathUtils.smoothstep(a.v.length(), 11, 26);
     const zoom = a.action === "burst" || a.action === "form";
     const aim = a.p.clone();
@@ -73,7 +114,8 @@ export class Follow {
     cam.position.y += this.shake * (Math.random() - 0.5) * cfg.shake * 0.02;
     cam.lookAt(focus);
     cam.fov +=
-      ((zoom ? 44 : 49 + boost * 11) - cam.fov) * (1 - Math.exp(-dt * 8));
+      ((zoom ? cfg.fov - 5 : cfg.fov + boost * 11) - cam.fov) *
+      (1 - Math.exp(-dt * 8));
     cam.updateProjectionMatrix();
   }
 }

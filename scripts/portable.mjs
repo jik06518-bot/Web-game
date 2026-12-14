@@ -7,7 +7,7 @@ const url = (name, mime) =>
   ";base64," +
   readFileSync("public/" + name).toString("base64");
 const models = Object.fromEntries(
-  ["knight", "mage", "barbarian", "robot", "kael", "ryn", "sora"].map((k) => [
+  ["knight", "mage", "barbarian", "robot", "kael", "ryn", "sora", "mira"].map((k) => [
     k,
     url("assets/" + k + ".glb", "model/gltf-binary"),
   ]),

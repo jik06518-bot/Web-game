@@ -12,6 +12,8 @@ import {
   modes,
   names,
   roster,
+  defaultJobs,
+  isHumanoid,
 } from "./config/catalog";
 import { audio, fx, track } from "./audio/sound";
 import { icon, modeIcons, type Icon } from "./ui/icons";
@@ -116,6 +118,13 @@ function render(next: string) {
         range("ambient", t("Ambience", "صدای محیط")) +
         range("flash", t("Flash", "نور ضربه")) +
         range("shake", t("Camera shake", "لرزش دوربین")) +
+        pick("view", t("Camera", "دوربین"), [
+          t("Manual", "دستی"),
+          t("Hybrid", "ترکیبی"),
+          t("Follow gaze", "دنبال کردن نگاه"),
+        ]) +
+        range("sensitivity", t("Turn speed", "سرعت چرخش"), 35, 180) +
+        range("fov", t("Field of view", "زاویهٔ دید"), 42, 72) +
         range("distance", t("Camera distance", "فاصلهٔ دوربین"), 85, 150) +
         range("size", t("Touch size", "اندازه دکمه‌ها"), 65, 120) +
         range("opacity", t("Touch opacity", "شفافیت"), 30) +
@@ -284,7 +293,7 @@ async function action(a: string) {
   }
   if (a.startsWith("model-")) {
     cfg.character = Number(a.slice(6));
-    cfg.job = [0, 2, 4, 1, 3, 5, 6][cfg.character];
+    cfg.job = defaultJobs[cfg.character];
     cfg.gear = startGear[cfg.job];
     a = "characters";
   }
@@ -307,7 +316,7 @@ async function action(a: string) {
         page = "characters";
         if (a === "cycle") {
           cfg.character = (cfg.character + 1) % roster.length;
-          cfg.job = [0, 2, 4, 1, 3, 5, 6][cfg.character];
+          cfg.job = defaultJobs[cfg.character];
           cfg.gear = startGear[cfg.job];
         }
         const r = roster[cfg.character];
@@ -315,8 +324,8 @@ async function action(a: string) {
         ui.innerHTML = "";
         modal.innerHTML = "";
         await g.preview();
-        ui.innerHTML = `<div class="select">${btn("home", "ArrowLeft", t("Back", "بازگشت"), "tool")}<h2>${names(cfg.character)}</h2><h3>${t(r[2], r[3])}${cfg.character < 3 ? " · " + (cfg.character ? t("Female", "زن") : t("Male", "مرد")) : ""}</h3>
-<div class="jobs models">${roster.map((r, i) => `<button data-a="model-${i}" aria-pressed="${cfg.character === i}">${i < 3 ? names(i) : t(r[2], r[3])}</button>`).join("")}</div><strong class="subtitle">${t("Class", "کلاس مبارزه")}</strong><div class="jobs">${jobs()
+        ui.innerHTML = `<div class="select">${btn("home", "ArrowLeft", t("Back", "بازگشت"), "tool")}<h2>${names(cfg.character)}</h2><h3>${t(r[2], r[3])}${isHumanoid(cfg.character) ? " · " + (cfg.character ? t("Female", "زن") : t("Male", "مرد")) : ""}</h3>
+<div class="jobs models">${roster.map((r, i) => `<button data-a="model-${i}" aria-pressed="${cfg.character === i}">${isHumanoid(i) ? names(i) : t(r[2], r[3])}</button>`).join("")}</div><strong class="subtitle">${t("Class", "کلاس مبارزه")}</strong><div class="jobs">${jobs()
           .map(
             ([n], i) =>
               `<button data-a="job-${i}" aria-pressed="${cfg.job === i}">${n}</button>`,
