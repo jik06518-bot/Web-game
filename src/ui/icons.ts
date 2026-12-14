@@ -111,6 +111,7 @@ export const modeIcons: Icon[] = [
   "Boxes",
   "Clock",
   "Compass",
+  "Compass",
 ];
 export function icon(name: Icon) {
   return (

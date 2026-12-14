@@ -36,12 +36,14 @@
     "src/engine/garage.ts",
     "src/engine/photo.ts",
     "src/engine/physics.ts",
+    "src/engine/region.ts",
     "src/engine/traffic.ts"
   ],
   "input": [
     "src/input/controls.ts"
   ],
   "missions": [
+    "src/missions/rooftop.ts",
     "src/missions/silver.ts",
     "src/missions/stages.ts"
   ],
@@ -66,7 +68,9 @@
   ],
   "world": [
     "src/world/bay.ts",
+    "src/world/foundry.ts",
     "src/world/garden.ts",
+    "src/world/gates.ts",
     "src/world/residents.ts",
     "src/world/surfaces.ts",
     "src/world/ward.ts"

@@ -69,6 +69,21 @@ with sync_playwright() as pw:
      victory.push(g.result.title)
     }
     await start(1);check(!g.ward&&!g.physics,'release');
+    const {gates}=await import('/src/world/gates.ts');
+    const cross=async (to)=>{
+      const gate=gates[g.mode].find(x=>x.to===to);
+      g.p.p.copy(gate.position);
+      g.p.v.setScalar(0);
+      step('G');
+      for(let i=0;i<200 && g.mode!==to;i++) await new Promise(resolve=>setTimeout(resolve,10));
+      check(g.mode===to,'gate arrival '+to+' from '+g.mode);
+      check(g.p.p.distanceTo(gates[to].find(x=>x.to!==to).position)>3.2,'outside exit trigger');
+    };
+    await cross(10);await cross(11);await cross(10);await cross(1);
+    const origin=g.region, player=g.p, startDistrict=g.start.bind(g);
+    g.start=async()=>{throw new Error('test destination failure')};
+    check(!await g.travel(10)&&g.region===origin&&g.p===player&&g.active,'failed gate retains origin');
+    g.start=startDistrict;
     g.stop();return victory;
     }""")
     assert len(set(report))==2

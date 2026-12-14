@@ -450,7 +450,9 @@
   display: none;
 }
 @media (pointer: coarse), (max-width: 950px) {
-  #hud[data-mode="10"]:not(.expanded) #keys [data-k="KeyG"],
+  #hud:is([data-mode="10"], [data-mode="11"]):not(.expanded)
+    #keys
+    [data-k="KeyG"],
   #hud[data-mode="9"]:not(.expanded) #keys [data-k="KeyG"],
   #hud.challenge:not(.expanded) #keys [data-k="KeyQ"] {
     display: grid;

@@ -1,15 +1,28 @@
 import R from "@dimforge/rapier3d-compat";
 import * as T from "three";
-import type { Fighter } from "../characters/fighter";
+
 import { solids } from "../physics/map.ts";
 const ready = R.init();
-export async function districtPhysics(scene: T.Scene) {
+type MotorActor = {
+  p: T.Vector3;
+  v: T.Vector3;
+  wall: unknown;
+  flight: boolean;
+  ground: boolean;
+  busy: boolean;
+  act(key: string, duration: number): void;
+};
+export async function districtPhysics(
+  scene: T.Scene,
+  footprints = solids,
+  props = true,
+) {
   await ready;
   const world = new R.World({ x: 0, y: -24, z: 0 });
   world.createCollider(
     R.ColliderDesc.cuboid(112, 1, 120).setTranslation(0, -1, -10),
   );
-  for (const b of solids)
+  for (const b of footprints)
     world.createCollider(
       R.ColliderDesc.cuboid(b.w, b.y / 2, b.d).setTranslation(
         b.x,
@@ -27,14 +40,15 @@ export async function districtPhysics(scene: T.Scene) {
   const shape = new T.BoxGeometry(1, 1, 1),
     wood = new T.MeshStandardMaterial({ color: 0xb26a40 }),
     band = new T.MeshStandardMaterial({ color: 0x493245 });
-  const boxes = [
+  const spots = [
     [-6, 1],
     [-6, 2.1],
     [-5, 1],
     [-40, -6],
     [5, -20],
     [4, -20],
-  ].map(([x, z]) => {
+  ];
+  const boxes = (props ? spots : []).map(([x, z]) => {
     const body = world.createRigidBody(
       R.RigidBodyDesc.dynamic()
         .setTranslation(x, 0.54, z)
@@ -58,7 +72,7 @@ export async function districtPhysics(scene: T.Scene) {
   });
   world.step();
   return {
-    step(p: Fighter, dt: number) {
+    step(p: MotorActor, dt: number) {
       const pos = p.p;
       capsule.setTranslation({ x: pos.x, y: pos.y + 0.92, z: pos.z });
       if (!p.wall) {

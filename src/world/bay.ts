@@ -1,4 +1,4 @@
-import { coach } from "../engine/traffic";
+import { laneTraffic } from "../engine/traffic";
 import { garden, pennant } from "./garden";
 import { surfaces } from "./surfaces";
 import { cfg } from "../save/profile";
@@ -549,13 +549,31 @@ export function buildBay(scene: T.Scene) {
   }
   flowers.finish();
   flush();
-  const traffic = Array.from({ length: 6 }, (_, i) => {
-    const car = coach(i);
-    car.position.z = (i % 2 ? 34 : -32) + (i % 3 ? 2 : -2);
-    car.rotation.y = ((i % 3 ? 1 : -1) * pi) / 2;
-    scene.add(car);
-    return car;
-  });
+  scene.userData.chunkResources = [
+    ...new Set([...chunks.values()].flatMap((chunk) => [chunk.g, chunk.mat])),
+  ];
+  const traffic = laneTraffic(
+    scene,
+    [
+      [
+        [-105, -34],
+        [105, -34],
+      ],
+      [
+        [105, -30],
+        [-105, -30],
+      ],
+      [
+        [-105, 32],
+        [105, 32],
+      ],
+      [
+        [105, 36],
+        [-105, 36],
+      ],
+    ],
+    2,
+  );
   return (time: number, cam: T.Camera, dusk: boolean) => {
     const range = [42, 55, 72, 95, 115, 74][cfg.quality];
     for (const chunk of chunks.values()) {
@@ -591,10 +609,6 @@ export function buildBay(scene: T.Scene) {
     hemi.color.set(dusk ? 0xff8aa6 : 0xe1ecff);
     sun.color.set(dusk ? 0xffac72 : 0xffedcd);
     scene.fog!.color.set(dusk ? 0xff997f : 0x9bcdff);
-    traffic.forEach(
-      (car, i) =>
-        (car.position.x =
-          (((time * 10 + i * 43) % 210) - 105) * (i % 3 ? 1 : -1)),
-    );
+    traffic(time);
   };
 }

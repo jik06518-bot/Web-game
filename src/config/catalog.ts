@@ -89,6 +89,13 @@ export const modes = () => [
       "قصر را بگرد، دوئل کن و رانندگی کن.",
     ),
   ],
+  [
+    t("Foundry Quarter", "محلهٔ ریخته‌گری"),
+    t(
+      "Explore the workshops and return through the Clock City gate.",
+      "کارگاه‌ها را بگرد و از دروازه به شهر ساعت برگرد.",
+    ),
+  ],
 ];
 export const areas = () => [
   t("Sunspire Plaza", "میدان خورشید"),

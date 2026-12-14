@@ -17,6 +17,9 @@ export function loadMap(bay: boolean, boxes: typeof solids) {
   inBay = bay;
   solids.splice(0, solids.length, ...boxes);
 }
+export function mapIsBay() {
+  return inBay;
+}
 export function floor(x: number, z: number, y = 999) {
   let h = 0;
   for (const o of solids)

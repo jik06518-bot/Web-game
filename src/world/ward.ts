@@ -2,7 +2,7 @@ import * as T from "three";
 import { garden } from "./garden";
 import { solids } from "../physics/map";
 import { cfg } from "../save/profile";
-import { coach } from "../engine/traffic";
+import { laneTraffic } from "../engine/traffic";
 
 function paint(draw: (c: CanvasRenderingContext2D) => void) {
   const bitmap = document.createElement("canvas");
@@ -371,12 +371,20 @@ export function buildWard(scene: T.Scene) {
     m.castShadow = mat === front || geo === mansard || geo === cone;
     scene.add(m);
   }
-  const traffic = Array.from({ length: 4 }, (_, i) => {
-    const car = coach(i);
-    car.rotation.y = ((i % 2 ? 1 : -1) * Math.PI) / 2;
-    scene.add(car);
-    return car;
-  });
+  const traffic = laneTraffic(
+    scene,
+    [
+      [
+        [-35, -10.65],
+        [35, -10.65],
+      ],
+      [
+        [35, -7.35],
+        [-35, -7.35],
+      ],
+    ],
+    2,
+  );
   const drops = new T.BufferGeometry(),
     rain = new T.Points(
       drops,
@@ -412,13 +420,7 @@ export function buildWard(scene: T.Scene) {
     );
     trees.tick(time, cfg.quality);
     river.position.y = 0.155 + 0.038 * Math.cos(time * 2);
-    traffic.forEach((car, i) =>
-      car.position.set(
-        (((i * 33 + time * 7) % 73) - 36) * (i % 2 ? 1 : -1),
-        0,
-        -9 + (i % 2 ? 1.3 : -1.3),
-      ),
-    );
+    traffic(time);
     rain.visible = Math.sin(time * 0.057) < -0.59;
     if (rain.visible) {
       rain.position.copy(cam.position);

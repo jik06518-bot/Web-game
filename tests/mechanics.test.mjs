@@ -42,3 +42,26 @@ test("Rapier capsule lands, stops at a wall, jumps and releases props", async ()
   solids.length = 0;
   assert.equal(scene.children.length, 0);
 });
+
+import { loopTraffic } from "../src/engine/traffic.ts";
+test("vehicles turn along the loop and maintain spacing", () => {
+  const scene = new Scene();
+  const tick = loopTraffic(scene, [
+    [-7, -13],
+    [7, -13],
+    [7, -26],
+    [-7, -26],
+  ]);
+  tick(0);
+  const initialAngle = scene.children[0].rotation.y;
+  let turned = false;
+  for (let frame = 0; frame < 360; frame++) {
+    tick(frame / 30);
+    const [a, b, c] = scene.children;
+    turned ||= Math.abs(a.rotation.y - initialAngle) > 0.6;
+    assert.ok(a.position.distanceTo(b.position) > 5);
+    assert.ok(a.position.distanceTo(c.position) > 5);
+    assert.ok(b.position.distanceTo(c.position) > 5);
+  }
+  assert.ok(turned);
+});

@@ -176,6 +176,15 @@
       "version": "0.21.0",
       "source": "https://github.com/dimforge/rapier.js",
       "changes": "Uses unmodified @dimforge/rapier3d-compat JS/WASM via public API."
+    },
+    {
+      "files": [
+        "src/world/foundry.ts",
+        "src/world/gates.ts"
+      ],
+      "source": "Original procedural artwork for Astral Break",
+      "version": "1",
+      "license": "First-party project code and graphics"
     }
   ]
 }

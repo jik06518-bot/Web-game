@@ -11,3 +11,5 @@
 - Tuned camera defaults by pointer class while retaining the saved distance multiplier. Roof transfers require a supported clear landing.
 - Source use this phase. Applied Skybreak's launch, chase and slam sequence as a design reference and BREAK as a framing reference. Reused the Three.js camera and existing Rapier motor. No external game code or assets were imported.
 - Rival tactics now respect the selected class and check sight lines before firing. Source use this phase. Reviewed Astral Wake for enemy and boss behavior and kept the existing licensed character rigs while documenting replacement candidates.
+- Clock City now connects to Astral Bay and the Foundry Quarter through in-world gates. Transfers prepare the destination before releasing the origin and carry the player's equipment and resources. Traffic uses spaced lanes and the foundry has a turning loop.
+- Sources for this phase. City Tour informed lane and district structure. Sunflower Drive was the driving reference. Three.js CatmullRomCurve3 samples the foundry loop. The Rapier compatibility package builds destination foot colliders. Gate, foundry art and traffic behavior are original.

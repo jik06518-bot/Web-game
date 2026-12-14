@@ -1,3 +1,6 @@
+import { disposeRegion } from "../engine/region";
+import { districtName, gateArrival, gateAt, gateMarkers } from "../world/gates";
+import type { District } from "../world/gates";
 import { RooftopTrial, instructor, plaza } from "../missions/rooftop";
 import { line } from "../characters/traits";
 import { defaultJobs, names } from "../config/catalog";
@@ -6,7 +9,7 @@ import { FixedClock } from "../engine/clock";
 import { Garage } from "../engine/garage";
 import type { districtPhysics } from "../engine/physics";
 import type { Silver } from "../missions/silver";
-import { solids, loadMap, blocked } from "../physics/map";
+import { solids, loadMap, blocked, mapIsBay } from "../physics/map";
 import { gear } from "../config/kit";
 import { Studio } from "../rendering/studio";
 import { Residents } from "../world/residents";
@@ -53,9 +56,12 @@ export class Game {
   physics?: Awaited<ReturnType<typeof districtPhysics>>;
   story?: Silver;
   get free() {
-    return this.mode === 1 || this.mode === 10;
+    return [1, 10, 11].includes(this.mode);
   }
   ward = false;
+  private regionKey = "";
+  private worldGate?: ReturnType<typeof gateMarkers>;
+  private pendingTravel = false;
   between = 0;
   ended = false;
   spar = false;
@@ -97,6 +103,8 @@ export class Game {
   trial?: RooftopTrial;
   trainer?: Fighter;
   stop() {
+    this.worldGate?.dispose();
+    this.worldGate = undefined;
     this.remove(this.trainer);
     this.trainer = undefined;
     this.trial = undefined;
@@ -162,55 +170,73 @@ export class Game {
     this.camera.locked = true;
     track(boss ? 3 : 2);
   }
-  async start(mode: number) {
-    this.stop();
-    // The gallery only needs its selected model. Prepare the city and
-    // possible opponents together once a gameplay mode has been picked.
+  async start(mode: number, arrival?: T.Vector3) {
+    const ward = mode >= 9;
+    const regionKey = mode === 11 ? "foundry" : ward ? "ward" : "bay";
     const actors =
       mode === 9
         ? [0, 1, 2, 3, 4, 5, 6, 7]
-        : mode === 1 || mode === 10
+        : [1, 10, 11].includes(mode)
           ? humanoidIds.slice(mode === 1 ? 0 : 3, mode === 1 ? 3 : 6)
           : [3, 4, 8].includes(mode)
             ? [cfg.foe]
             : [0, 1, 2];
-    const ward = mode >= 9;
-    const [create] = await Promise.all([
-      ward
-        ? import("../world/ward").then((m) => m.buildWard)
-        : import("../world/bay").then((m) => m.buildBay),
-      fightersReady(ward && mode === 9 ? 7 : cfg.character, ...actors),
+    const [create, , physics, story] = await Promise.all([
+      regionKey === "foundry"
+        ? import("../world/foundry").then((m) => m.buildFoundry)
+        : ward
+          ? import("../world/ward").then((m) => m.buildWard)
+          : import("../world/bay").then((m) => m.buildBay),
+      fightersReady(mode === 9 ? 7 : cfg.character, ...actors),
+      ward ? import("../engine/physics") : undefined,
+      mode === 9 ? import("../missions/silver") : undefined,
     ]);
-    if (!this.region || ward !== this.ward) {
-      const old = this.region;
-      if (old) {
-        this.scene.remove(old);
-        const mats = new Set<T.Material>();
-        old.traverse((obj) => {
-          if (obj instanceof T.Mesh || obj instanceof T.Points) {
-            obj.geometry.dispose();
-            if (obj instanceof T.InstancedMesh) obj.dispose();
-            for (const mat of [obj.material].flat()) mats.add(mat);
-          }
-          if (obj instanceof T.DirectionalLight) obj.shadow.dispose();
-        });
-        for (const mat of mats) {
-          for (const key of Object.values(mat))
-            if (key instanceof T.Texture) key.dispose();
-          mat.dispose();
-        }
-      }
-      this.ward = ward;
+    const replace = !this.region || regionKey !== this.regionKey;
+    const region = replace ? new T.Scene() : this.region!;
+    const oldBoxes = [...solids];
+    const previousBay = mapIsBay();
+    let nextBoxes = oldBoxes;
+    let world = this.world;
+    if (replace) {
       loadMap(!ward, []);
-      const region = (this.region = new T.Scene());
-      this.scene.add(region);
-      this.world = create(region);
-      this.scene.fog = region.fog;
+      try {
+        world = create(region);
+        nextBoxes = [...solids];
+      } catch (error) {
+        disposeRegion(region);
+        throw error;
+      } finally {
+        loadMap(previousBay, oldBoxes);
+      }
     }
-    if (ward)
-      this.physics = await (
-        await import("../engine/physics")
-      ).districtPhysics(this.scene);
+    let nextPhysics: Game["physics"];
+    // Build the destination before releasing the live region and actor.
+    const props = new T.Scene();
+    try {
+      nextPhysics = await physics?.districtPhysics(
+        props,
+        nextBoxes,
+        mode !== 11,
+      );
+    } catch (error) {
+      if (replace) disposeRegion(region);
+      disposeRegion(props);
+      throw error;
+    }
+    this.stop();
+    if (replace) {
+      if (this.region) disposeRegion(this.region);
+      this.region = region;
+      this.regionKey = regionKey;
+      this.world = world;
+      this.scene.add(region);
+      this.scene.fog = region.fog;
+      this.scene.background = region.background;
+    }
+    this.ward = ward;
+    loadMap(!ward, nextBoxes);
+    this.physics = nextPhysics;
+    for (const object of [...props.children]) this.scene.add(object);
     this.mode = mode;
     this.wave = this.time = this.between = 0;
     this.clock.reset();
@@ -232,6 +258,7 @@ export class Game {
     ));
     p.p.copy(sites[this.area]);
     p.p.z += ward ? 13 : 8;
+    if (arrival) p.p.copy(arrival);
     p.root.rotation.y = Math.PI;
     this.scene.add(p.root);
     this.battle = new Battle(
@@ -262,7 +289,7 @@ export class Game {
         .get("hud")
         .insertAdjacentHTML("beforeend", '<div id="waypoint" hidden></div>');
     if (mode === 9) {
-      this.story = new (await import("../missions/silver")).Silver(this.scene);
+      this.story = new story!.Silver(this.scene);
     } else if (!this.free) this.spawn();
     else if (mode === 1) {
       track(1);
@@ -280,6 +307,10 @@ export class Game {
         this.scene.add(m);
       }
     }
+    if (this.free) {
+      this.worldGate = gateMarkers(mode);
+      this.scene.add(this.worldGate.group);
+    }
     this.camera.yaw = 0;
     this.camera.pitch = ward ? 0.054 : 0.13;
     this.camera.shake = 0;
@@ -289,13 +320,48 @@ export class Game {
         ? names(cfg.foe) + " • " + line(cfg.foe)
         : mode === 0
           ? "0" + (cfg.chapter + 1) + "   /   " + stages()[cfg.chapter][0]
-          : ward
-            ? t("Clock City • Silver Ward", "شهر ساعت • محلهٔ نقره‌ای")
-            : areas()[this.area],
+          : mode === 11
+            ? districtName(11)
+            : ward
+              ? t("Clock City • Silver Ward", "شهر ساعت • محلهٔ نقره‌ای")
+              : areas()[this.area],
       2.35,
     );
     this.resume();
   }
+  async travel(to: District) {
+    if (!this.free || this.pendingTravel || this.mode === to) return false;
+    this.pendingTravel = true;
+    this.active = this.input.active = false;
+    this.input.reset();
+    try {
+      const { hp, energy, stamina, meter, gear, form } = this.p;
+      await this.start(to, gateArrival(this.mode, to));
+      Object.assign(this.p, {
+        hp: Math.min(hp, this.p.max),
+        energy,
+        stamina,
+        meter,
+        gear,
+      });
+      this.p.setForm(form);
+      return true;
+    } catch (error) {
+      console.error("District unavailable", error);
+      this.hud.say(
+        t(
+          "Gate unavailable. Try again.",
+          "دروازه در دسترس نیست. دوباره امتحان کن.",
+        ),
+        4,
+      );
+      this.resume();
+      return false;
+    } finally {
+      this.pendingTravel = false;
+    }
+  }
+
   pause = () => {
     if (!this.active || this.show || this.ended) return;
     if (this.hud.wheel) {
@@ -372,6 +438,13 @@ export class Game {
     }
     this.time += dt;
     const interact = this.input.tap("KeyG");
+    const gate =
+      this.free && !e && !this.garage?.active && gateAt(this.mode, p.p);
+    if (interact && gate) {
+      this.hud.say(t("Opening gate…", "دروازه در حال باز شدن است…"), 3);
+      void this.travel(gate.to);
+      return;
+    }
     if (interact && e && [4, 8].includes(this.mode)) {
       this.spar = !this.spar;
       e.think = this.spar ? 0.3 : 9999;
@@ -501,7 +574,7 @@ export class Game {
         }
         return;
       }
-      if (this.mode === 10) {
+      if (this.mode === 10 || this.mode === 11) {
         p.energy = p.meter = 100;
       }
       if (this.mode !== 1) return;
@@ -695,6 +768,8 @@ export class Game {
         }
       }
       if (e) this.drawActor(e, dt);
+      const gate =
+        this.free && !e && !this.garage?.active && gateAt(this.mode, this.p.p);
       this.hud.update(
         this.p,
         e,
@@ -703,40 +778,50 @@ export class Game {
         this.camera.yaw,
         this.camera.locked,
         this.mode === 7 ? Math.max(0, 90 - this.time) : this.time,
-        trial && (trial.stage === "combo" || !e) && !this.garage?.active
-          ? trial.prompt(this.battle.tutorial)
-          : e && (quest || this.free)
-            ? t("Duel • Q Lock", "دوئل • قفل Q")
-            : this.garage?.prompt ||
-              quest?.hint ||
-              (quest
-                ? (quest.close ? "G • " : "") + quest.goal
-                : this.free && this.residents.rival
-                  ? t("G Talk · Q Duel", "G گفتگو · Q دوئل")
-                  : this.mode === 10
-                    ? t("Clock City • Explore", "گشت در شهر ساعت")
-                    : this.p.wall
-                      ? t("Wall run", "دیوارنوردی") +
-                        " · " +
-                        Math.round(this.p.p.y) +
-                        t(" m", " متر")
-                      : this.mode === 1 && this.residents.near
-                        ? t("G • Talk + recharge", "G • گفتگو و شارژ")
-                        : this.mode === 1 && !this.shards.length
-                          ? t("Explore Astral Bay", "گردش آزاد در شهر")
-                          : this.mode === 4
-                            ? [
-                                t("K • Launch", "K • پرتاب"),
-                                t("J • Chase", "J • تعقیب"),
-                                t("K • Slam", "K • کوبش"),
-                                t("Air combo complete", "کمبوی هوایی کامل شد"),
-                              ][this.battle.tutorial]
-                            : objective(
-                                this.mode,
-                                cfg.chapter,
-                                this.wave,
-                                5 - this.shards.length,
-                              )),
+        gate
+          ? t("G • Gate to ", "G • دروازهٔ ") + districtName(gate.to)
+          : trial && (trial.stage === "combo" || !e) && !this.garage?.active
+            ? this.garage?.prompt ||
+              (trial.stage === "invite" && trial.close(this.p.p)
+                ? t("G • ", "G • ")
+                : "") + trial.prompt(this.battle.tutorial)
+            : e && (quest || this.free)
+              ? t("Duel • Q Lock", "دوئل • قفل Q")
+              : this.garage?.prompt ||
+                quest?.hint ||
+                (quest
+                  ? (quest.close ? "G • " : "") + quest.goal
+                  : this.free && this.residents.rival
+                    ? t("G Talk · Q Duel", "G گفتگو · Q دوئل")
+                    : this.mode === 11
+                      ? districtName(11)
+                      : this.mode === 10
+                        ? t("Clock City • Explore", "گشت در شهر ساعت")
+                        : this.p.wall
+                          ? t("Wall run", "دیوارنوردی") +
+                            " · " +
+                            Math.round(this.p.p.y) +
+                            t(" m", " متر")
+                          : this.mode === 1 && this.residents.near
+                            ? t("G • Talk + recharge", "G • گفتگو و شارژ")
+                            : this.mode === 1 && !this.shards.length
+                              ? t("Explore Astral Bay", "گردش آزاد در شهر")
+                              : this.mode === 4
+                                ? [
+                                    t("K • Launch", "K • پرتاب"),
+                                    t("J • Chase", "J • تعقیب"),
+                                    t("K • Slam", "K • کوبش"),
+                                    t(
+                                      "Air combo complete",
+                                      "کمبوی هوایی کامل شد",
+                                    ),
+                                  ][this.battle.tutorial]
+                                : objective(
+                                    this.mode,
+                                    cfg.chapter,
+                                    this.wave,
+                                    5 - this.shards.length,
+                                  )),
         quest?.points ??
           (trial?.target ? [trial.target] : this.shards.map((s) => s.position)),
       );

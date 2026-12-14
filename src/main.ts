@@ -204,7 +204,8 @@ function render(next: string) {
           true,
         ),
     );
-  if (page === "pause")
+  if (page === "pause" && game) {
+    mode = game.mode;
     dialog(
       t("Paused", "توقف"),
       row("resume", "Play", t("Resume", "ادامه"), true) +
@@ -232,6 +233,7 @@ function render(next: string) {
         row("settings", "Settings", t("Settings", "تنظیمات")) +
         row("home", "House", t("Main Menu", "منوی اصلی")),
     );
+  }
 }
 async function action(a: string) {
   if (busy) return;
@@ -306,8 +308,14 @@ async function action(a: string) {
     return;
   }
   if (a === "travel") {
-    mode = mode === 1 ? 10 : 1;
-    a = "start";
+    if (!game) return;
+    busy = true;
+    await game.travel(mode === 1 ? 10 : 1);
+    mode = game.mode;
+    busy = false;
+    modal.innerHTML = "";
+    page = "play";
+    return;
   }
   if (a === "roam") {
     mode = 1;
