@@ -6,3 +6,7 @@
 4. Run tests/poses.py, inspect the portrait and full figure on touch, then test combos and rebuild portable. Bind transforms, foot placement and garment boundaries need visual checks beyond structural validation.
 
 Automatic character LOD, generic retargeting from arbitrary skeletons, KTX2, Draco and Meshopt bitstreams have not been shipped. Footprint collisions are authored with the region geometry.
+
+## 0.4.1 optimized assets
+
+The release integrates glTF Transform deduplication, pruning and animation resampling for the ten pinned GLBs. Run npm run optimize for an isolated comparison. npm run optimize:apply validates the full batch before writing smaller candidates to public/assets. npm run avatars reproduces the source import and applies the same optimization. The source models and hashes remain recorded in the manifest and import scripts. For this release the GLBs went from 19,950,220 to 18,905,668 bytes. Validation found zero errors. Existing warnings and the standing height and foot-contact checks are tracked separately.

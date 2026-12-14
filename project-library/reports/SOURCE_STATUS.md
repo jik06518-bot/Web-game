@@ -84,3 +84,5 @@
 | 143 | Astra | 200 | https://github.com/flowith-ai/awesome-gpt-6.3-astra | Repository |
 | 144 | Games | 200 | https://github.com/flowith-ai/awesome-gpt-6.3-astra/blob/main/cases/games.md | Repository |
 | 145 | DataElement | 200 | https://github.com/dataelement/awesome-gpt-6.3-astra | Repository |
+
+The modular branch recorded current UTC dates and final URL responses for all 82 entries in both catalog formats. Use http_recheck for the latest landing-page status and the separate license and access evidence for decisions about redistributing files.

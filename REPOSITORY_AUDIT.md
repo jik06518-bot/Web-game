@@ -59,3 +59,20 @@ Since this static audit, #25 supplied three more individually checked CC0 avatar
 `python3 scripts/audit_sources.py` rechecked all 82 approved public landing pages and recorded the UTC check date and resolved URL in both catalogs. The network returned 77 successful responses, 403 for #29 and #30, and 404 for #110b, #120 and #121. This pass measured access to landing pages. License, package, screenshot and runtime evidence remain independent of the HTTP result.
 
 Skybreak is a mechanics reference. BREAK, Vespers, Halcyon Reach and SKYRIFT have web references in the supplied list. Use the existing checked-in assets and Rapier and Three.js APIs for the first playable changes. Check a specific source file and its redistribution terms before importing it. Next, reproduce the plaza baseline and validate traversal and combat on the development branch.
+
+## Implementation evidence for 0.4.1
+
+| Source | Use this cycle | Decision |
+| --- | --- | --- |
+| #115 Skybreak | Launch, chase and slam sequence in the rooftop lesson | Design reference. No licensed model or animation package established. |
+| BREAK | Target-lock framing and manual orbit requirements | Visual design reference. No public source supplied. |
+| #114 Astral Wake | Read the README sections on controls, boss and world systems | Keep the local AI and original rival behavior. |
+| #97 City Tour and #123 Sketchbook Rapier | Road network and physics-controller patterns | Independent route implementation and pinned Rapier API. |
+| #117 Sunflower Drive | Driving and road-flow reference | README path returned 404 during the recheck. No code or asset copied. |
+| #102 Three.js examples and Three.js core | Existing loaders and cameras, disposal and foundry curve sampling | Existing runtime dependency. |
+| #110 Rapier JS | Staged destination collision footprints and character controller | Existing pinned package. |
+| #113 glTF Transform | Deduplication, pruning and clip resampling for ten licensed models | Build-time use. Validated GLB outputs used in release. |
+| #25 VRoid and existing pinned KayKit | Existing licensed avatar geometry and animation | Keep current rigs pending a licensed suitable replacement shortlist. |
+| #103–109 and #111–112 | Architecture and tool alternatives reviewed | No runtime dependency added. Record a focused comparison if an art or performance need arises. |
+
+The runtime-dependency audit returned zero advisories at the time of this check. Public README checks are distinct from running an external game. Full execution and file-by-file licensing of all external projects remain open.
