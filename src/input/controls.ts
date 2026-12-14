@@ -25,6 +25,7 @@ export class Controls {
     this.queue.clear();
     this.pad.clear();
     this.stick.set(0, 0);
+    this.move.set(0, 0);
     this.camera.set(0, 0);
   }
   constructor(

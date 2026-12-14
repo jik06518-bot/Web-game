@@ -1,3 +1,4 @@
+import { RooftopTrial, instructor, plaza } from "../missions/rooftop";
 import { line } from "../characters/traits";
 import { defaultJobs, names } from "../config/catalog";
 import { startGear } from "../config/kit";
@@ -93,7 +94,12 @@ export class Game {
       a.avatar?.dispose();
     }
   }
+  trial?: RooftopTrial;
+  trainer?: Fighter;
   stop() {
+    this.remove(this.trainer);
+    this.trainer = undefined;
+    this.trial = undefined;
     this.active = this.show = this.input.active = false;
     this.input.reset();
     this.remove(this.p);
@@ -238,11 +244,25 @@ export class Game {
     );
     this.battle.motor = this.physics?.step;
     if (this.free || mode === 9) this.garage = new Garage(this.scene, ward);
-    if (mode === 9) {
-      this.story = new (await import("../missions/silver")).Silver(this.scene);
+    if (mode === 10) {
+      this.trial = new RooftopTrial();
+      this.trainer = new Fighter(
+        7,
+        false,
+        false,
+        defaultJobs[7],
+        startGear[defaultJobs[7]],
+      );
+      this.trainer.p.copy(instructor);
+      this.trainer.root.rotation.y = Math.PI / 3;
+      this.scene.add(this.trainer.root);
+    }
+    if (mode === 9 || mode === 10)
       this.hud
         .get("hud")
         .insertAdjacentHTML("beforeend", '<div id="waypoint" hidden></div>');
+    if (mode === 9) {
+      this.story = new (await import("../missions/silver")).Silver(this.scene);
     } else if (!this.free) this.spawn();
     else if (mode === 1) {
       track(1);
@@ -362,6 +382,22 @@ export class Game {
           : t("Rival passive", "حریف غیرفعال"),
       );
     }
+    const trial = this.trial;
+    if (trial && !e && !this.garage?.active) {
+      const transition = trial.update(p.p, p.ground && !p.wall, interact);
+      if (transition === "spawn") {
+        const partner = new Fighter(7, false, false, defaultJobs[7], 0);
+        partner.p.copy(plaza).add(new V(0, 0, -3));
+        partner.hp = partner.max = 9999;
+        this.scene.add(partner.root);
+        this.challenge(partner);
+        partner.think = 9999;
+        b.comboGuide = true;
+        return;
+      }
+      if (transition) this.hud.say(trial.prompt(0), 2);
+      if (transition === "climb") return;
+    }
     if (!e && this.garage?.use(p, interact, this.camera)) {
       if (this.garage.active) {
         this.garage.drive(p, this.input, this.camera, dt);
@@ -408,6 +444,15 @@ export class Game {
       }
     }
     b.step(dt);
+    if (trial?.stage === "combo" && b.tutorial === 3 && b.enemy?.ground) {
+      trial.stage = "complete";
+      b.comboGuide = false;
+      this.remove(b.enemy);
+      b.enemy = null;
+      b.shots = [];
+      track(1);
+      this.hud.say(trial.prompt(3), 3);
+    }
     if (p.dead || (this.mode === 7 && this.time >= 90)) {
       this.finish(false);
       return;
@@ -629,11 +674,13 @@ export class Game {
         .classList.toggle("challenge", !!this.residents.rival && !e);
       this.hud.get("hud").classList.toggle("fighting", !!e);
       const quest = this.story;
-      if (quest) {
+      const trial = this.trial;
+      if (this.trainer) pose(this.trainer, this.time, dt);
+      if (quest || trial) {
         const mark = this.hud.get("waypoint");
-        const target = quest.points[0];
-        mark.hidden = !!e || !target || quest.points.length > 1;
-        if (!mark.hidden) {
+        const target = quest?.points[0] ?? trial?.target;
+        mark.hidden = !!e || !target || (quest?.points.length ?? 0) > 1;
+        if (!mark.hidden && target) {
           const dir = target
             .clone()
             .add(new V(0, 2.4, 0))
@@ -656,9 +703,11 @@ export class Game {
         this.camera.yaw,
         this.camera.locked,
         this.mode === 7 ? Math.max(0, 90 - this.time) : this.time,
-        e && (quest || this.free)
-          ? t("Duel • Q Lock", "دوئل • قفل Q")
-          : this.garage?.prompt ||
+        trial && (trial.stage === "combo" || !e) && !this.garage?.active
+          ? trial.prompt(this.battle.tutorial)
+          : e && (quest || this.free)
+            ? t("Duel • Q Lock", "دوئل • قفل Q")
+            : this.garage?.prompt ||
               quest?.hint ||
               (quest
                 ? (quest.close ? "G • " : "") + quest.goal
@@ -688,7 +737,8 @@ export class Game {
                                 this.wave,
                                 5 - this.shards.length,
                               )),
-        quest?.points ?? this.shards.map((s) => s.position),
+        quest?.points ??
+          (trial?.target ? [trial.target] : this.shards.map((s) => s.position)),
       );
     }
     this.world!(this.time, cam, this.mode === 8 && cfg.dusk && !this.show);

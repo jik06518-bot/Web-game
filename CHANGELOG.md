@@ -5,3 +5,8 @@
 - Clock City, two free roam maps, drivable parked cars, local challenges and a branching investigation.
 - Photo mode, desktop and touch regression tests, CI and a new offline build.
 - The previous playable version is preserved on stable/0.3.0. See DEVELOPMENT_ROADMAP.md for open work.
+
+## Modular engine development
+- Added a bilingual Clock City rooftop trial and a chase-and-slam practice partner.
+- Tuned camera defaults by pointer class while retaining the saved distance multiplier. Roof transfers require a supported clear landing.
+- Source use this phase. Applied Skybreak's launch, chase and slam sequence as a design reference and BREAK as a framing reference. Reused the Three.js camera and existing Rapier motor. No external game code or assets were imported.

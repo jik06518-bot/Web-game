@@ -4,6 +4,7 @@ import { cfg } from "../save/profile.ts";
 import type { Fighter } from "../characters/fighter";
 export class Follow {
   cam = new T.PerspectiveCamera(49, 1, 0.05, 580);
+  touch = globalThis.matchMedia?.("(pointer: coarse)").matches ?? false;
   driving = false;
   orbit = 0;
   duel = false;
@@ -52,7 +53,7 @@ export class Follow {
     const cam = this.cam,
       portrait = cam.aspect < 1;
     const d = b ? a.p.distanceTo(b.p) : 99;
-    const lock = this.locked && b && !b.dead && d < 45;
+    const lock = this.locked && b && !b.dead && d > 0.001 && d < 45;
     this.duel = !!lock;
     if (!this.manual) this.orbit = T.MathUtils.damp(this.orbit, 0, 3.8, dt);
     if (dt >= 1) {
@@ -125,8 +126,12 @@ export class Follow {
             (Math.min(1, cam.aspect) * Math.tan((cfg.fov * Math.PI) / 360)),
         )
       : 0;
+    const deviceScale = this.touch ? 1.1 : 1.05;
     const distance =
-      ((4.3 + (portrait ? 0.35 : 0) + boost * 0.2) * cfg.distance) / 100 +
+      ((4.3 + (portrait ? 0.35 : 0) + boost * 0.2) *
+        cfg.distance *
+        deviceScale) /
+        100 +
       (this.driving ? 3.5 : framing) +
       Math.abs(pitch - 0.13) * 0.84;
     const ray = new T.Vector3(
@@ -136,13 +141,23 @@ export class Follow {
     );
     const dest = focus.clone(),
       test = new T.Vector3();
+    let obstructed = false;
     for (let n = 0; n < distance; n += 0.16) {
       test.copy(focus).addScaledVector(ray, Math.min(n + 0.16, distance));
-      if (blocked(test)) break;
+      if (blocked(test)) {
+        obstructed = true;
+        break;
+      }
       dest.copy(test);
     }
     dest.y = Math.max(dest.y, floor(dest.x, dest.z, a.p.y) + 0.4);
-    cam.position.lerp(dest, blocked(cam.position) ? 1 : 1 - Math.exp(-dt * 17));
+    const pullIn =
+      obstructed &&
+      cam.position.distanceToSquared(focus) > dest.distanceToSquared(focus);
+    cam.position.lerp(
+      dest,
+      pullIn || blocked(cam.position) ? 1 : 1 - Math.exp(-dt * 17),
+    );
     this.shake = Math.max(0, this.shake - dt * 1.6);
     cam.position.x += this.shake * (Math.random() - 0.5) * cfg.shake * 0.02;
     cam.position.y += this.shake * (Math.random() - 0.5) * cfg.shake * 0.02;

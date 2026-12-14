@@ -30,6 +30,26 @@ with sync_playwright() as pw:
       g.battle.enemy.dead=true;step('',70);
       check(!g.battle.enemy&&g.p.hp===g.p.max,'duel return');
     }
+    await start(10);
+    g.p.p.copy(g.trial.target);step("G");
+    check(g.trial.stage==='climb','accepted rooftop trial');
+    g.p.p.set(10,0,2);g.input.move.set(0,-1);g.input.down.add('ShiftLeft');
+    g.camera.yaw=-Math.PI/2;g.camera.travelYaw=-Math.PI/2;
+    for(let i=0;i<200 && g.trial.stage==='climb';i++){
+      g.input.down.add('ShiftLeft');step('');
+    }
+    g.input.move.set(0,0);
+    check(g.trial.stage==='return','climbed and landed on roof '+g.p.p.toArray());
+    g.p.p.copy(g.trial.target);g.p.v.setScalar(0);step('');
+    check(g.trial.stage==='combo'&&g.battle.enemy,'training partner spawned');
+    g.p.p.z-=1;
+    let hits=0, clock=0;
+    for(let i=0;i<180&&g.trial.stage==='combo';i++){
+      if(hits!==g.battle.stats.hits){hits=g.battle.stats.hits;clock=0}
+      const key=i===0?'K':hits===1&&clock===12?'J':hits===2&&clock===11?'K':'';
+      step(key);clock++;
+    }
+    check(g.trial.stage==='complete'&&!g.battle.enemy,'roof trial combo hits '+g.battle.stats.hits);
     const victory=[];
     for(const ending of [0,1]){
      await start(9);

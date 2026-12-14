@@ -24,7 +24,7 @@ test("framing keeps the full hero and rival visible at typical ranges", () => {
           Math.abs(head.y),
         ) < 1,
       );
-      assert.ok((head.y - foot.y) / 2 > (range ? 0.38 : 0.47));
+      assert.ok((head.y - foot.y) / 2 > (range ? 0.36 : 0.44));
     }
   }
 });
@@ -62,4 +62,20 @@ test("small touch screens use their pixel density within the auto budget", () =>
     pixelBudget(960, 540, 1, false, 5, true) >
       pixelBudget(960, 540, 1, false, 5),
   );
+});
+
+test("touch and desktop have distinct camera defaults with the same saved multiplier", () => {
+  const follow = new Follow();
+  const player = { p: new Vector3(), v: new Vector3() };
+  follow.cam.aspect = 16 / 9;
+  follow.touch = false;
+  follow.update(player, null, 1);
+  const desktop = follow.cam.position.distanceTo(follow.focus);
+  follow.touch = true;
+  follow.update(player, null, 1);
+  const landscape = follow.cam.position.distanceTo(follow.focus);
+  assert.ok(landscape > desktop + 0.17);
+  follow.cam.aspect = 9 / 16;
+  follow.update(player, null, 1);
+  assert.ok(follow.cam.position.distanceTo(follow.focus) > landscape + 0.25);
 });

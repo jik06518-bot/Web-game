@@ -30,6 +30,7 @@ export class Battle {
   chaseWindow = 0;
   pursuing = 0;
   tutorial = 0;
+  comboGuide = false;
   constructor(
     public player: Fighter,
     public mode: number,
@@ -179,7 +180,7 @@ export class Battle {
           this.chaseWindow = a.id === 9 ? 0.84 : 0.69;
           b.stun = a.id === 9 ? 0.94 : 0.78;
           if (a.id === 9) b.v.y = 15;
-          if (this.mode === 4) this.tutorial = 1;
+          if (this.mode === 4 || this.comboGuide) this.tutorial = 1;
           this.hud.say(t("J • Chase", "J • تعقیب هوایی"), 0.7);
         }
       }
@@ -578,7 +579,7 @@ export class Battle {
         e,
         p,
         dt,
-        (this.mode === 4 || this.mode === 8) && e.think > 50,
+        (this.mode === 4 || this.mode === 8 || this.comboGuide) && e.think > 50,
         this.act,
       );
       if (e.busy && !e.stun && e.action !== "dash") {

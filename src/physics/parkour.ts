@@ -1,5 +1,5 @@
 import { Vector3, Matrix4, Quaternion } from "three";
-import { solids } from "./map.ts";
+import { blocked, floor, solids } from "./map.ts";
 import type { Fighter } from "../characters/fighter";
 const up = new Vector3(0, 1, 0);
 export type Wall = {
@@ -64,8 +64,16 @@ export function climb(
     Math.min(wall.side + wall.width - 0.12, a.p[other]),
   );
   if (a.p.y >= wall.height - 0.06) {
-    a.p.y = wall.height + 0.2;
-    a.p.addScaledVector(n, -1.15);
+    const landing = a.p.clone().addScaledVector(n, -1.15);
+    landing.y = wall.height + 0.2;
+    const supported =
+      floor(landing.x, landing.z, landing.y) >= wall.height - 0.15;
+    if (!supported || blocked(landing)) {
+      a.p.y = wall.height - 0.06;
+      a.v.y = 0;
+      return;
+    }
+    a.p.copy(landing);
     a.v.copy(n).multiplyScalar(-6);
     a.v.y = 3;
     a.wall = null;
