@@ -722,3 +722,45 @@ nav .row {
     font-size: clamp(13px, 3.7dvh, 18px);
   }
 }
+#photo {
+  position: absolute;
+  bottom: 3%;
+  left: 50%;
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: 95vw;
+  padding: 9px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 7px;
+  background: #0d1435ec;
+  border: 1px solid #e8c59177;
+  border-radius: 13px;
+  font-size: clamp(12px, 1.8vw, 16px);
+}
+#photo button,
+#photo select,
+#photo label {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  background: #302d50;
+  border: 0;
+  border-radius: 8px;
+  padding: 6px 10px;
+  min-height: 36px;
+  color: white;
+}
+#photo #capture {
+  background: #ffde20;
+  color: #121034;
+}
+#photo input {
+  width: auto;
+  accent-color: #ffde20;
+}
+#photo #lens {
+  width: 80px;
+}

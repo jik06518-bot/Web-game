@@ -208,6 +208,7 @@ function render(next: string) {
     dialog(
       t("Paused", "توقف"),
       row("resume", "Play", t("Resume", "ادامه"), true) +
+        row("photo", "ScanLine", t("Photo mode", "حالت عکاسی")) +
         (mode === 1 && cfg.parkour
           ? row("park", "Wind", t("Parkour tower", "تمرین پارکور برج"))
           : "") +
@@ -236,6 +237,17 @@ async function action(a: string) {
   if (busy) return;
   audio();
   fx("ui");
+  if (a === "photo" && game) {
+    busy = true;
+    try {
+      const { studioPhoto } = await import("./engine/photo");
+      page = "photo";
+      studioPhoto(game, modal, () => render("pause"));
+    } finally {
+      busy = false;
+    }
+    return;
+  }
   if (a === "sound") {
     cfg.sound = !cfg.sound;
     save();
@@ -421,6 +433,10 @@ document.addEventListener("input", (e) => {
   }
 });
 document.addEventListener("keydown", (e) => {
+  if (page === "photo") {
+    if (e.key === "Escape") document.getElementById("leave")?.click();
+    return;
+  }
   if (page === "play" || busy) return;
   if (e.key === "Escape" && page !== "home") void action("back");
   if (

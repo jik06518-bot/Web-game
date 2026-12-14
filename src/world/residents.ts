@@ -4,7 +4,7 @@ import { Scene, Vector3 } from "three";
 import { Fighter } from "../characters/fighter";
 import { pose } from "../animation/pose";
 import { sites } from "../physics/map";
-import { t } from "../save/profile";
+import { cfg, t } from "../save/profile";
 import type { Hud } from "../ui/hud";
 
 /** Only residents in the current district get a rig. */
@@ -50,6 +50,10 @@ export class Residents {
           this.release(i);
           continue;
         }
+        if (j === 2 && cfg.quality === 0) {
+          this.release(i);
+          continue;
+        }
         let a = this.people.get(i);
         const target = site
           .clone()
@@ -64,7 +68,7 @@ export class Residents {
           );
         if (!a) {
           a = new Fighter(
-            humanoidIds[(i + p.id + 1) % humanoidIds.length],
+            humanoidIds[(ward ? 3 : 0) + ((i + p.id + 1) % 3)],
             true,
           );
           a.p.copy(target);
@@ -130,7 +134,8 @@ export class Residents {
           }
         } else if (a.v.length() > 0.12) a.face(a.p.clone().add(a.v));
         a.p.addScaledVector(a.v, dt);
-        pose(a, time, dt);
+        a.root.visible = dist < (cfg.quality === 0 ? 22 : 36);
+        if (a.root.visible) pose(a, time, dt);
       }
     });
   }

@@ -164,7 +164,7 @@ export class Game {
       mode === 9
         ? [0, 1, 2, 3, 4, 5, 6, 7]
         : mode === 1 || mode === 10
-          ? humanoidIds
+          ? humanoidIds.slice(mode === 1 ? 0 : 3, mode === 1 ? 3 : 6)
           : [3, 4, 8].includes(mode)
             ? [cfg.foe]
             : [0, 1, 2];
@@ -173,7 +173,7 @@ export class Game {
       ward
         ? import("../world/ward").then((m) => m.buildWard)
         : import("../world/bay").then((m) => m.buildBay),
-      fightersReady(cfg.character, ...actors),
+      fightersReady(ward && mode === 9 ? 7 : cfg.character, ...actors),
     ]);
     if (!this.region || ward !== this.ward) {
       const old = this.region;
