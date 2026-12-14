@@ -119,7 +119,7 @@ function paint(m: T.MeshStandardMaterial, a: Fighter) {
     }
  }else if(skin){
     base*=vec3(1.05,.935,.91);
-    if(y>.52 && x<.235){base=midnight*(.66+val*1.6);skin=false;}
+    if((y>.36 && x<.235)||(y>.055 && x>.145 && x<.56)){base=midnight*(.66+val*1.6);skin=false;}
     if(hero>.5 && x>.433 && x<.732 && y<.27){
       skin=false;
       base=midnight*(.8+val);

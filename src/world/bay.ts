@@ -1,3 +1,4 @@
+import { coach } from "../engine/traffic";
 import { garden, pennant } from "./garden";
 import { surfaces } from "./surfaces";
 import { cfg } from "../save/profile";
@@ -549,18 +550,9 @@ export function buildBay(scene: T.Scene) {
   flowers.finish();
   flush();
   const traffic = Array.from({ length: 6 }, (_, i) => {
-    const car = new T.Group();
-    for (const [w, h, d, y, c] of [
-      [1.8, 0.73, 3.9, 0.55, i % 2 ? brass : white],
-      [1.61, 0.62, 2.3, 1.14, navy],
-    ]) {
-      const part = new T.Mesh(box, new T.MeshLambertMaterial({ color: c }));
-      part.scale.set(w, h, d);
-      part.position.y = y;
-      car.add(part);
-    }
+    const car = coach(i);
     car.position.z = (i % 2 ? 34 : -32) + (i % 3 ? 2 : -2);
-    car.rotation.y = pi / 2;
+    car.rotation.y = ((i % 3 ? 1 : -1) * pi) / 2;
     scene.add(car);
     return car;
   });

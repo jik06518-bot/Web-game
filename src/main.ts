@@ -1,4 +1,4 @@
-import {trait} from "./characters/traits";
+import { trait } from "./characters/traits";
 import { jobs, startGear } from "./config/kit";
 import "@fontsource/anton/latin-400.css";
 import "@fontsource/barlow-condensed/latin-700.css";
@@ -66,11 +66,12 @@ function home() {
   track(0);
   modal.innerHTML = "";
   ui.innerHTML = `${toolbar()}<div class="title">${logo}<nav>
- ${row("campaign", "Swords", cfg.started && !cfg.done ? t("Continue", "ادامه") : t("Campaign", "داستان"), true)}
+ ${row("duel", "Swords", t("Duel", "دوئل"), true)}
+ ${row("campaign", "Swords", cfg.started && !cfg.done ? t("Continue", "ادامه") : t("Campaign", "داستان"))}
  ${row("roam", "Compass", t("Free Roam", "گشت آزاد شهر"))}
  ${row("modes", "LayoutGrid", t("Game Modes", "حالت‌های بازی"))}
  ${row("characters", "UserRound", t("Characters", "شخصیت‌ها"))}
- </nav></div><footer>${btn("controls", "Gamepad2", t("Controls", "راهنمای بازی"))}<b></b>${btn("credits", "Info", t("Credits", "سازندگان"))}<small dir="ltr">V 0.3.0 &nbsp; <em></em></small></footer>`;
+ </nav></div><footer>${btn("controls", "Gamepad2", t("Controls", "راهنمای بازی"))}<b></b>${btn("credits", "Info", t("Credits", "سازندگان"))}<small dir="ltr">V 0.4.0 &nbsp; <em></em></small></footer>`;
 }
 async function engine() {
   if (!game) {
@@ -145,7 +146,7 @@ function render(next: string) {
   if (page === "controls")
     dialog(
       t("Controls", "راهنمای بازی"),
-      `<p>${t("Drag the left pad to move, extend to sprint. Swipe the view to look around. Tap the chevron for more actions. Open the backpack to switch gear. Sprint into a tower to run up it, jump to leap off.", "با دایرهٔ چپ حرکت کنید و برای دویدن آن را تا لبه بکشید. با کشیدن روی تصویر دوربین را بچرخانید. فلش کنار دکمه‌ها کنترل‌های بیشتر را باز می‌کند. با کوله‌پشتی تجهیزات را عوض کنید. به‌سمت برج بدوید تا روی دیوار حرکت کنید و با پرش جدا شوید.")}</p><p>${t("J uses your equipped item. Fill the purple bar to use your class skill with X. Free Roam has unlimited energy.", "با دکمهٔ حمله یا J از وسیلهٔ انتخابی استفاده کنید. با پر شدن نوار بنفش، مهارت کلاس را با X اجرا کنید. در گشت آزاد انرژی نامحدود دارید.")}</p><div class="bindings">${bindings()
+      `<p>${t("In Free Roam use the pause menu to change cities. Use G beside a parked car or Q near a citizen. In training, chain K, J and K to chase and slam. Drag during lock to orbit.", "در گشت آزاد از منوی توقف بین دو شهر سفر کن. با تعامل کنار ماشین پارک‌شده سوار یا پیاده شو. کنار شهروند قفل هدف را بزن تا دوئل شروع شود. در تمرین به ترتیب سنگین، حمله و سنگین بزن. برای چرخیدن دور حریف قفل‌شده، روی تصویر بکش.")}</p><p>${t("Drag the left pad to move, extend to sprint. Swipe the view to look around. Tap the chevron for more actions. Open the backpack to switch gear. Sprint into a tower to run up it, jump to leap off.", "با دایرهٔ چپ حرکت کنید و برای دویدن آن را تا لبه بکشید. با کشیدن روی تصویر دوربین را بچرخانید. فلش کنار دکمه‌ها کنترل‌های بیشتر را باز می‌کند. با کوله‌پشتی تجهیزات را عوض کنید. به‌سمت برج بدوید تا روی دیوار حرکت کنید و با پرش جدا شوید.")}</p><p>${t("J uses your equipped item. Fill the purple bar to use your class skill with X. Free Roam has unlimited energy.", "با دکمهٔ حمله یا J از وسیلهٔ انتخابی استفاده کنید. با پر شدن نوار بنفش، مهارت کلاس را با X اجرا کنید. در گشت آزاد انرژی نامحدود دارید.")}</p><div class="bindings">${bindings()
         .map(([k, v]) => `<div><kbd dir="ltr">${k}</kbd>${v}</div>`)
         .join(
           "",
@@ -169,13 +170,15 @@ function render(next: string) {
     dialog(
       modes()[mode][0],
       `<p>${modes()[mode][1]}</p>` +
-        pick(
-          "character",
-          t("Fighter", "مبارز"),
-          roster.map((_, i) => names(i)),
-        ) +
+        (mode === 9
+          ? ""
+          : pick(
+              "character",
+              t("Fighter", "مبارز"),
+              roster.map((_, i) => names(i)),
+            )) +
         (mode !== 1 ? difficulty() : "") +
-        (mode === 0
+        (mode === 0 || mode >= 9
           ? ""
           : pick("arena", t("Starting area", "منطقه شروع"), areas())) +
         ([3, 4, 8].includes(mode)
@@ -208,7 +211,22 @@ function render(next: string) {
         (mode === 1 && cfg.parkour
           ? row("park", "Wind", t("Parkour tower", "تمرین پارکور برج"))
           : "") +
-        row("restart", "RotateCcw", t("Restart", "شروع دوباره")) +
+        ([1, 10].includes(mode)
+          ? row(
+              "travel",
+              "Compass",
+              mode === 1
+                ? t("Visit Clock City", "سفر به شهر ساعت")
+                : t("Visit Astral Bay", "سفر به خلیج اختری"),
+            )
+          : "") +
+        row(
+          "restart",
+          "RotateCcw",
+          mode === 9
+            ? t("Retry checkpoint", "تکرار از آخرین نشان")
+            : t("Restart", "شروع دوباره"),
+        ) +
         row("controls", "Gamepad2", t("Controls", "راهنمای بازی")) +
         row("settings", "Settings", t("Settings", "تنظیمات")) +
         row("home", "House", t("Main Menu", "منوی اصلی")),
@@ -275,6 +293,10 @@ async function action(a: string) {
     home();
     return;
   }
+  if (a === "travel") {
+    mode = mode === 1 ? 10 : 1;
+    a = "start";
+  }
   if (a === "roam") {
     mode = 1;
     a = "start";
@@ -283,6 +305,7 @@ async function action(a: string) {
     mode = 0;
     a = "start";
   }
+  if (a === "duel") a = "mode3";
   if (/^mode\d/.test(a)) {
     mode = Number(a.slice(4));
     a = "setup";
@@ -309,7 +332,7 @@ async function action(a: string) {
       if (!showing)
         modal.innerHTML =
           '<div class="veil"><h2 class="loading">' +
-          t("Entering Astral Bay…", "ورود به خلیج اختری…") +
+          t("Loading…", "در حال بارگذاری…") +
           "</h2></div>";
       const g = await engine();
       if (a === "characters" || a === "cycle") {
@@ -389,7 +412,10 @@ document.addEventListener("input", (e) => {
     Object.assign(cfg, {
       [key]: typeof cfg[key] === "boolean" ? !!+el.value : +el.value,
     });
-    if(key==="character"){cfg.job=defaultJobs[cfg.character];cfg.gear=startGear[cfg.job]}
+    if (key === "character") {
+      cfg.job = defaultJobs[cfg.character];
+      cfg.gear = startGear[cfg.job];
+    }
     if (el.nextElementSibling) el.nextElementSibling.textContent = el.value;
     save();
   }
@@ -424,7 +450,7 @@ document.addEventListener("keydown", (e) => {
     page === "home" &&
     !(e.target instanceof HTMLButtonElement)
   )
-    void action("campaign");
+    void action("duel");
 });
 dir();
 home();

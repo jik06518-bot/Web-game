@@ -17,12 +17,12 @@ export const roster = [
     1,
     0xbe91ff,
   ],
- ["LYRA","لیرا","Sky courier","پیک آسمان",.95,1.18,.97,0x4af5ae],
- ["NELL","نل","Time weaver","زمان‌باف",1.01,1.03,1.07,0xff806b],
+  ["LYRA", "لیرا", "Sky courier", "پیک آسمان", 0.95, 1.18, 0.97, 0x4af5ae],
+  ["NELL", "نل", "Time weaver", "زمان‌باف", 1.01, 1.03, 1.07, 0xff806b],
 ] as const;
-export const humanoidIds = [0, 1, 2, 7,8,9];
+export const humanoidIds = [0, 1, 2, 7, 8, 9];
 export const isHumanoid = (id: number) => humanoidIds.includes(id);
-export const defaultJobs = [0, 2, 4, 1, 3, 5, 6, 6,2,1];
+export const defaultJobs = [0, 2, 4, 1, 3, 5, 6, 6, 2, 1];
 export const names = (i: number) => t(roster[i][0], roster[i][1]);
 export const forms = [
   ["Base", "پایه", 0x1cecff, 1, 1, 1, 0],
@@ -75,6 +75,20 @@ export const modes = () => [
     t("Sandbox", "آزمایشگاه"),
     t("Set your own rules. Spar at will.", "قوانین را خودت انتخاب کن و بجنگ."),
   ],
+  [
+    t("The Silver Hour", "راز ساعت نقره‌ای"),
+    t(
+      "Mira investigates the missing passengers.",
+      "میرا ناپدیدشدن مسافران را پیگیری می‌کند.",
+    ),
+  ],
+  [
+    t("Clock City", "شهر ساعت"),
+    t(
+      "Explore the palace, duel locals and drive.",
+      "قصر را بگرد، دوئل کن و رانندگی کن.",
+    ),
+  ],
 ];
 export const areas = () => [
   t("Sunspire Plaza", "میدان خورشید"),
@@ -107,6 +121,17 @@ export const bindings = () => [
   ["V", t("Guard / Parry", "دفاع / دفع")],
   ["Z", t("Dash / Evade", "جهش / جاخالی")],
   ["T", t("Blink", "انتقال سریع یا پشت حریف")],
-  ["G", t("Interact", "تعامل")],
+  ["G", t("Talk / enter or exit car", "گفتگو / سوار و پیاده شدن")],
+  [
+    "Q",
+    t(
+      "Free roam • challenge nearby resident",
+      "گشت آزاد • دوئل با شهروند نزدیک",
+    ),
+  ],
+  [
+    "K → J → K",
+    t("Launch • aerial chase • slam", "پرتاب • تعقیب هوایی • کوبش"),
+  ],
   ["Esc", t("Pause", "توقف")],
 ];

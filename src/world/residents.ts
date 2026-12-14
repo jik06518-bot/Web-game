@@ -60,7 +60,7 @@ export class Residents {
                   0,
                   Math.sin(time * 0.45 + i) * 9,
                 )
-              : new Vector3(2.4, 0, 5),
+              : new Vector3(2.4, 0, 6),
           );
         if (!a) {
           a = new Fighter(
@@ -86,14 +86,14 @@ export class Residents {
           a.v.copy(a.p).sub(p.p);
           a.v.y = 0;
           a.v.normalize().multiplyScalar(6);
-        } else if (dist < 3.01) {
+        } else if (dist < 3.6) {
           this.near = true;
           a.face(p.p);
           a.v.setScalar(0);
           if (!fighting && interact && !this.talking) {
             this.talking = 3;
             hud.say(
-              a.id >= 3
+              a.id >= 3 && (ward || j !== 0)
                 ? names(a.id) + " • " + line(a.id)
                 : ward
                   ? [
@@ -123,7 +123,7 @@ export class Residents {
                         "Look above the sanctuary crest.",
                         "بالای نشان معبد را ببین.",
                       ),
-                    ][a.id],
+                    ][id],
               3,
             );
             p.energy = 100;

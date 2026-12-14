@@ -7,10 +7,18 @@ const url = (name, mime) =>
   ";base64," +
   readFileSync("public/" + name).toString("base64");
 const models = Object.fromEntries(
-  ["knight", "mage", "barbarian", "robot", "kael", "ryn", "sora", "mira","lyra","nell"].map((k) => [
-    k,
-    url("assets/" + k + ".glb", "model/gltf-binary"),
-  ]),
+  [
+    "knight",
+    "mage",
+    "barbarian",
+    "robot",
+    "kael",
+    "ryn",
+    "sora",
+    "mira",
+    "lyra",
+    "nell",
+  ].map((k) => [k, url("assets/" + k + ".glb", "model/gltf-binary")]),
 );
 const result = await build({
   mode: "portable",
@@ -30,7 +38,7 @@ const result = await build({
             /"\.\/assets\/"\s*\+\s*name\s*\+\s*"\.glb"/,
             "(" + JSON.stringify(models) + ")[name]",
           );
-        if (id.endsWith("/world/bay.ts"))
+        if (id.endsWith("/world/bay.ts") || id.endsWith("/world/ward.ts"))
           return code.replace(
             "./assets/sky.webp",
             url("assets/sky.webp", "image/webp"),

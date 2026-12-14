@@ -449,3 +449,55 @@
 #hud:not(.expanded)[data-mode="1"] .bar:has(#energy, #meter) {
   display: none;
 }
+@media (pointer: coarse), (max-width: 950px) {
+  #hud[data-mode="10"]:not(.expanded) #keys [data-k="KeyG"],
+  #hud[data-mode="9"]:not(.expanded) #keys [data-k="KeyG"],
+  #hud.challenge:not(.expanded) #keys [data-k="KeyQ"] {
+    display: grid;
+  }
+  #hud[data-mode="10"]:not(.expanded) #keys [data-k="KeyL"],
+  #hud[data-mode="9"]:not(.expanded) #keys [data-k="KeyL"] {
+    display: none;
+  }
+  #hud.driving #keys button:not([data-k="KeyG"], [data-k="Space"]) {
+    display: none !important;
+  }
+}
+#hud.driving :is(#bag, #vitals) {
+  display: none;
+}
+#hud.driving #goal {
+  display: block;
+}
+#waypoint {
+  position: absolute;
+  color: #fff4af;
+  font-size: 13px;
+  font-weight: bold;
+  background: #171531bb;
+  padding: 3px 8px;
+  transform: translate(-50%, -50%);
+  border-radius: 8px;
+  white-space: nowrap;
+}
+@media (pointer: coarse), (max-width: 950px) {
+  #hud.fighting:not(.expanded):not([data-layout="2"]) #keys [data-k="KeyK"] {
+    display: grid;
+  }
+  #hud.fighting:not(.expanded) #keys :is([data-k="KeyT"], [data-k="KeyG"]) {
+    display: none;
+  }
+  #hud[data-mode="9"]:not(.expanded) #keys [data-k="KeyT"],
+  #hud[data-mode="10"]:not(.expanded) #keys [data-k="KeyT"] {
+    display: none;
+  }
+  #hud.challenge:not(.expanded) #keys [data-k="KeyT"] {
+    display: none;
+  }
+  #hud.driving:not(.expanded) #keys :is([data-k="KeyG"], [data-k="Space"]) {
+    display: grid;
+  }
+  #hud.driving:not(.expanded) #keys {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}

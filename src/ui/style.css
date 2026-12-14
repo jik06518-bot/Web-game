@@ -711,3 +711,14 @@ nav .row {
     margin-top: 0.38em;
   }
 }
+@media (max-height: 520px) and (orientation: landscape) {
+  .title nav {
+    gap: 4px;
+  }
+  .title nav .row {
+    min-height: 0;
+    height: 9.6dvh;
+    padding-block: 0;
+    font-size: clamp(13px, 3.7dvh, 18px);
+  }
+}

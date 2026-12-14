@@ -156,15 +156,21 @@ export class Hud {
     ctx.rotate(yaw);
     ctx.strokeStyle = "#c2dfef47";
     ctx.lineWidth = 7;
-    for (const x of [-80, -38, 38, 80])
+    for (const x of this.mode >= 9 ? [-39, 0, 39] : [-80, -38, 38, 80])
       ctx.strokeRect(x - p.p.x, -115 - p.p.z, 1, 210);
-    for (const z of [-102, -32, 34, 72])
+    for (const z of this.mode >= 9 ? [-52, -32, -9, 20] : [-102, -32, 34, 72])
       ctx.strokeRect(-105 - p.p.x, z - p.p.z, 210, 1);
-    for (const [x, z] of [
-      [0, 0],
-      [0, -69],
-      [64, -18],
-    ]) {
+    for (const [x, z] of this.mode >= 9
+      ? [
+          [0, -62],
+          [36, 0],
+          [-42, -9],
+        ]
+      : [
+          [0, 0],
+          [0, -69],
+          [64, -18],
+        ]) {
       ctx.beginPath();
       ctx.arc(x - p.p.x, z - p.p.z, 20, 0, 7);
       ctx.lineWidth = 2;
@@ -201,13 +207,19 @@ export class Hud {
               : 0;
       b.classList.toggle("empty", cd > 0 || (k === "KeyX" && p.meter < 100));
       b.querySelector("small")!.textContent =
-        cd > 0
-          ? cd.toFixed(1)
-          : k === "Space" && !p.flight
-            ? t("Jump", "پرش")
-            : k === "KeyJ" && p.gear
-              ? t("Use", "حمله")
-              : t(en, fa);
+        this.get("hud").classList.contains("driving") && k === "Space"
+          ? t("Brake", "ترمز")
+          : this.get("hud").classList.contains("driving") && k === "KeyG"
+            ? t("Exit", "خروج")
+            : this.get("hud").classList.contains("challenge") && k === "KeyQ"
+              ? t("Duel", "دوئل")
+              : cd > 0
+                ? cd.toFixed(1)
+                : k === "Space" && !p.flight
+                  ? t("Jump", "پرش")
+                  : k === "KeyJ" && p.gear
+                    ? t("Use", "حمله")
+                    : t(en, fa);
     }
   }
 }

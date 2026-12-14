@@ -1,0 +1,142 @@
+import * as T from "three";
+import { coach } from "./traffic";
+import { blocked } from "../physics/map";
+import type { Fighter } from "../characters/fighter";
+import type { Controls } from "../input/controls";
+import type { Follow } from "../camera/follow";
+import { t } from "../save/profile";
+
+export class Garage {
+  cars: T.Mesh[] = [];
+  active?: T.Mesh;
+  speed = 0;
+  near = false;
+  constructor(
+    scene: T.Scene,
+    private ward: boolean,
+  ) {
+    const spots = ward
+      ? [
+          [4, 12],
+          [-5, -21],
+          [32, -7],
+        ]
+      : [
+          [4, 9],
+          [-8, -7],
+          [12, 30],
+        ];
+    for (const [x, z] of spots) {
+      const m = coach(this.cars.length);
+      m.rotation.y = Math.PI;
+      m.position.set(x, 0, z);
+      this.cars.push(m);
+      scene.add(m);
+    }
+  }
+  dispose() {
+    for (const car of this.cars) {
+      car.removeFromParent();
+      car.geometry.dispose();
+      (car.material as T.Material).dispose();
+    }
+  }
+  use(p: Fighter, interact: boolean, cam: Follow) {
+    this.near = false;
+    if (this.active) {
+      if (interact) {
+        const car = this.active;
+        for (const x of [-2, 2, 3, -3]) {
+          const out = car.localToWorld(new T.Vector3(x, 0, 0));
+          if (blocked(out)) continue;
+          p.p.copy(out);
+          p.root.visible = true;
+          cam.driving = false;
+          this.active = undefined;
+          this.speed = 0;
+          p.v.setScalar(0);
+          break;
+        }
+      }
+      return true;
+    }
+    const car = this.cars.find((c) => c.position.distanceTo(p.p) < 3.15);
+    if (!car || p.wall) return false;
+    this.near = true;
+    if (!interact) return false;
+    this.active = car;
+    p.root.visible = false;
+    p.flight = p.guard = false;
+    p.charge = p.timer = 0;
+    p.strike = false;
+    cam.driving = true;
+    cam.locked = false;
+    cam.manual = 0;
+    cam.pitch = 0.24;
+    return true;
+  }
+  drive(p: Fighter, i: Controls, cam: Follow, dt: number) {
+    const car = this.active!;
+    if (i.camera.lengthSq()) {
+      cam.steer(i.camera.x, i.camera.y);
+      i.camera.set(0, 0);
+    }
+    const throttle = -i.move.y;
+    const brake = i.hold("Space");
+    const target = brake ? 0 : throttle * (throttle > 0 ? 24 : 9);
+    this.speed = T.MathUtils.damp(
+      this.speed,
+      target,
+      brake ? 10 : throttle ? 2 : 3.1,
+      dt,
+    );
+    const angle =
+      car.rotation.y -
+      i.move.x *
+        Math.sign(this.speed) *
+        Math.min(2.4, Math.abs(this.speed) * 0.49) *
+        dt;
+    const v = new T.Vector3(Math.sin(angle), 0, Math.cos(angle)).multiplyScalar(
+      this.speed,
+    );
+    const pos = car.position.clone().addScaledVector(v, dt);
+    const valid = [-1.72, 0, 1.72].every((z) =>
+      [-0.82, 0.82].every((x) => {
+        const test = new T.Vector3(x, 0, z)
+          .applyAxisAngle(new T.Vector3(0, 1, 0), angle)
+          .add(pos);
+        return (
+          !blocked(test) &&
+          Math.abs(test.x) < (this.ward ? 70 : 103) &&
+          test.z > (this.ward ? -86 : -111) &&
+          test.z < (this.ward ? 46 : 81) &&
+          (!this.ward ||
+            Math.abs(test.z + 32) > 4.8 ||
+            [0, 39, -39].some((cx) => Math.abs(test.x - cx) < 6.1))
+        );
+      }),
+    );
+    if (valid) {
+      car.position.copy(pos);
+      car.rotation.y = angle;
+    } else {
+      this.speed *= -0.14;
+      v.setScalar(0);
+      cam.shake = 0.1;
+    }
+    p.p.copy(car.position);
+    p.root.rotation.y = car.rotation.y;
+    p.v.copy(v);
+  }
+  get prompt() {
+    return this.active
+      ? Math.round(Math.abs(this.speed) * 3.6) +
+          t(
+            " km/h · G Exit · Space Brake",
+            " کیلومتر/ساعت · G خروج · فاصله ترمز",
+          )
+      : this.near
+        ? t("G • Drive", "G • سوار شو")
+        : "";
+  }
+}
