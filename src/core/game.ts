@@ -635,7 +635,7 @@ export class Game {
     );
   }
   drawActor(a: Fighter, dt: number) {
-    pose(a, this.time, dt);
+    if (dt > 0) pose(a, this.time, dt);
     const pos = a.p.clone();
     pos.y = floor(pos.x, pos.z, pos.y) + 0.043;
     this.effects.contact(pos, a.p.y - pos.y, this.renderer.shadowMap.enabled);
@@ -734,13 +734,15 @@ export class Game {
         this.pause();
         return;
       }
+      const before = this.time;
       this.clock.advance(dt, (step) => {
         if (this.active) this.step(step);
       });
+      const poseDt = this.ended ? dt : Math.max(0, this.time - before);
       const e = this.battle.enemy;
       this.camera.update(this.p, e, dt);
       cam.updateMatrixWorld();
-      if (!this.garage?.active) this.drawActor(this.p, dt);
+      if (!this.garage?.active) this.drawActor(this.p, poseDt);
       this.hud.get("hud").classList.toggle("driving", !!this.garage?.active);
       this.hud
         .get("hud")
@@ -767,7 +769,7 @@ export class Game {
             "◆ " + Math.round(target.distanceTo(this.p.p)) + t(" m", " متر");
         }
       }
-      if (e) this.drawActor(e, dt);
+      if (e) this.drawActor(e, poseDt);
       const gate =
         this.free && !e && !this.garage?.active && gateAt(this.mode, this.p.p);
       this.hud.update(

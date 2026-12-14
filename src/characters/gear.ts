@@ -162,7 +162,8 @@ export class Kit {
     const a = this.a,
       g = this.prop;
     if (this.last !== a.gear) this.equip(a.gear);
-    if (!a.gear) return;
+    g.visible = !a.wall;
+    if (!a.gear || !g.visible) return;
     const hand = this.joint.J_Bip_R_Hand;
     hand.getWorldPosition(g.position);
     a.root.worldToLocal(g.position);

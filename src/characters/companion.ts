@@ -129,13 +129,20 @@ export class Companion {
       name = r ? "Jump" : "Jump_Idle";
     else if (a.pace > 0.16)
       name = r
-        ? "Running"
+        ? a.pace < 0.52
+          ? "Walking"
+          : "Running"
         : a.pace < 0.52
           ? "Walking_A"
           : a.v.length() > 14
             ? "Running_B"
             : "Running_A";
-    if (k && k !== "win" && !a.stun) loop = false;
+    if (
+      (k && k !== "win" && !a.stun) ||
+      name === "Jump_Land" ||
+      name === "Jump_Start"
+    )
+      loop = false;
     const clip = this.clips.get(name)!;
     const next = this.mixer.clipAction(clip);
     const restart =
@@ -144,8 +151,20 @@ export class Companion {
     this.previousTimer = a.timer;
     if (next === this.current && restart) next.reset().play();
     if (next !== this.current) {
-      const fade = k ? Math.min(0.09, a.duration * 0.3) : 0.19;
+      const fade = k
+        ? Math.min(0.09, a.duration * 0.3)
+        : name.startsWith("Jump")
+          ? 0.068
+          : 0.16;
       next.reset().play();
+      const previous = this.current?.getClip();
+      if (
+        previous &&
+        /^(Walking|Running)/.test(previous.name) &&
+        /^(Walking|Running)/.test(name)
+      )
+        next.time =
+          ((this.current!.time / previous.duration) % 1) * clip.duration;
       next.setEffectiveWeight(1);
       if (this.current) next.crossFadeFrom(this.current, fade, false);
       next.setLoop(loop ? T.LoopRepeat : T.LoopOnce, loop ? Infinity : 1);
@@ -155,9 +174,15 @@ export class Companion {
     next.timeScale =
       k && a.duration
         ? Math.min(4, clip.duration / a.duration)
-        : name.startsWith("Running")
-          ? 1.08 + Math.min(0.5, a.v.length() / 64)
-          : 1;
+        : name === "Jump_Land"
+          ? clip.duration / 0.2
+          : name === "Jump_Start"
+            ? clip.duration / 0.12
+            : name.startsWith("Walking")
+              ? T.MathUtils.clamp(a.v.length() / 2, 0.45, 1.52)
+              : name.startsWith("Running")
+                ? T.MathUtils.clamp(0.56 + a.v.length() * 0.085, 0.62, 1.72)
+                : 1;
     this.mixer.update(dt);
     for (const m of this.meshes)
       if (m.material.emissive)

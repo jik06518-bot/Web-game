@@ -256,6 +256,8 @@ export class Avatar {
       rotate(prefix + "UpperLeg", "Leg" + side);
       rotate(prefix + "LowerLeg", "Knee" + side);
       rotate(prefix + "Foot", "Foot" + side);
+      a.gait.leg(this, s, side);
+      a.gait.arm(this, s, side);
       const closed =
         a.guard ||
         a.gear ||
@@ -265,7 +267,7 @@ export class Avatar {
       for (let i = 1; i <= 3; i++) {
         const thumb = j["J_Bip_" + prefix + "Thumb" + i];
         if (!thumb) continue;
-        const bend = closed ? 1 : 0.24;
+        const bend = a.wall ? 0.14 : closed ? 1 : 0.24;
         thumb.rotation.x += (-0.39 * bend - thumb.rotation.x) * alpha;
         thumb.rotation.y +=
           ((i === 1 ? 0.4 : 0.52) * s * bend - thumb.rotation.y) * alpha;
@@ -276,7 +278,7 @@ export class Avatar {
           const phalanx = j["J_Bip_" + prefix + digit + i];
           if (phalanx)
             phalanx.rotation.z +=
-              ((closed ? (i === 1 ? 1.14 : 1.48) : 0.28) * s -
+              ((a.wall ? 0.1 : closed ? (i === 1 ? 1.14 : 1.48) : 0.28) * s -
                 phalanx.rotation.z) *
               alpha;
         }
@@ -292,7 +294,7 @@ export class Avatar {
     // Sample just the leg chains. Avoid a full skeleton traversal each frame.
     const planted = !a.dead && !a.wall && a.ground && !a.flight && !a.dash;
     let target = 0;
-    if (planted) {
+    if (planted && a.gait.weight < 0.999) {
       const ankle = Math.min(
         j.J_Bip_L_Foot.getWorldPosition(this.sole).y,
         j.J_Bip_R_Foot.getWorldPosition(this.sole).y,
@@ -303,6 +305,7 @@ export class Avatar {
         0.19,
       );
     }
+    target *= 1 - a.gait.weight;
     this.lift = T.MathUtils.damp(this.lift, target, planted ? 32 : 16, dt);
     this.root.position.y = this.lift;
     this.regalia?.update(time, dt, a.v.length());

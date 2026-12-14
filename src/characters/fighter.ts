@@ -1,3 +1,4 @@
+import { Gait } from "../animation/gait";
 import { JumpWindow } from "../engine/locomotion";
 import type { Wall } from "../physics/parkour";
 import { Avatar } from "./avatar";
@@ -86,6 +87,7 @@ export class Fighter {
   phase = 0;
   dead = false;
   stride = 0;
+  gait = new Gait();
   constructor(
     public id: number,
     public npc = false,

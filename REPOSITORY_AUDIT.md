@@ -76,3 +76,11 @@ Skybreak is a mechanics reference. BREAK, Vespers, Halcyon Reach and SKYRIFT hav
 | #103–109 and #111–112 | Architecture and tool alternatives reviewed | No runtime dependency added. Record a focused comparison if an art or performance need arises. |
 
 The runtime-dependency audit returned zero advisories at the time of this check. Public README checks are distinct from running an external game. Full execution and file-by-file licensing of all external projects remain open.
+
+## 0.4.2 motion sources
+| Reference | Use | Verification |
+|---|---|---|
+| #130 Three.js (MIT), #25 VRM samples (per-model CC0 entries in ASSET_MANIFEST.json) | Existing rig data, Vector3 and Quaternion for a new local two-bone solver in src/animation/gait.ts | tests/stride.py runs on the six humanoids |
+| Existing KayKit Adventurers and Three.js RobotExpressive (CC0) | Three.js AnimationMixer clip phase, playback rate and transitions in src/characters/companion.ts | tests/poses.py loads all ten rigs |
+| #110 Rapier JS (Apache-2.0) | Character controller contact normals for wall sliding, src/engine/physics.ts | tests/locomotion.test.mjs also checks the lightweight motor |
+| #115 Skybreak | Timing reference from docs/SKYBREAK.md for hit stop and transitions to airborne combat. No game files copied | tests/combo.py |

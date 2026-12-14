@@ -1,6 +1,8 @@
 import { Vector3, MathUtils as M } from "three";
 import { blocked, floor, solids } from "./map.ts";
 import type { Fighter } from "../characters/fighter";
+export const gripDistance = 0.44;
+export const mantleDuration = 0.34;
 const up = new Vector3(0, 1, 0);
 export type Wall = {
   normal: Vector3;
@@ -59,7 +61,7 @@ export function climb(
   if (!wall.mantle) {
     // Settle into the grip, then follow the facade in its tangent plane.
     const gap = (a.p[axis] - wall.plane) * n[axis];
-    a.p[axis] = wall.plane + n[axis] * M.damp(gap, 0.44, 20, dt);
+    a.p[axis] = wall.plane + n[axis] * M.damp(gap, gripDistance, 20, dt);
     const grip = 1 - Math.exp(-dt * 17);
     const lateral = M.lerp(a.v[other], tangent[other] * x * 6, grip);
     const vertical = M.lerp(a.v.y, -y * 9, grip);
@@ -84,7 +86,7 @@ export function climb(
   } else {
     // Lift clear first. Only move over the lip once the capsule is above it.
     const m = wall.mantle;
-    const t = Math.min(1, (m.elapsed += dt) / 0.34);
+    const t = Math.min(1, (m.elapsed += dt) / mantleDuration);
     a.p.lerpVectors(m.start, m.end, M.smoothstep(t, 0.4, 1));
     a.p.y =
       M.lerp(m.start.y, m.end.y, M.smoothstep(t, 0, 0.4)) +

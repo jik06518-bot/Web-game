@@ -21,6 +21,7 @@ export function pose(a: Fighter, time: number, dt: number) {
   const speed = a.wall ? a.v.length() : Math.hypot(a.v.x, a.v.z);
   a.pace = M.damp(a.pace, Math.min(1, speed * 0.14), 12, dt);
   a.hover = M.damp(a.hover, flight ? 1 : 0, 10, dt);
+  a.gait.advance(a, speed, dt);
   if (!b.Hips) {
     a.avatar?.update(time, dt);
     return;
@@ -38,12 +39,12 @@ export function pose(a: Fighter, time: number, dt: number) {
     sprint = M.smoothstep(speed, 9, 20),
     land = key === "land" ? strike : a.ground && !a.busy ? a.compression : 0;
   const gait = M.smoothstep(speed, 2.2, 6);
-  a.stride += dt * M.lerp(5.2 + run * 4, 13.4 + sprint * 5, gait);
-  const swing = Math.sin(a.stride) * run * (1 - fly);
+
+  const swing = Math.cos(a.stride + 0.31) * run * (1 - fly) * a.gait.forward;
   const breath = Math.sin(time * 2.7 + a.id),
     shift = Math.sin(time * 1.72 + a.id * 0.6);
   const ready =
-    a.npc || airborne || dead || a.wall ? 0 : 1 - M.smoothstep(run, 0, 0.8);
+    a.npc || airborne || dead || a.wall ? 0 : 1 - M.smoothstep(run, 0, 0.31);
   const magic = a.job === 1 || a.job === 4;
   const braced = guard || punch || kick || casting;
   const stance = braced && !airborne ? 1 : ready;
@@ -61,7 +62,11 @@ export function pose(a: Fighter, time: number, dt: number) {
       ? -0.31
       : dash
         ? 1.05
-        : run * (0.18 + 0.86 * fly + 0.13 * sprint) + land * 0.37;
+        : a.wall
+          ? 0.065 + (a.wall.mantle ? 0.49 : 0)
+          : run * (0.18 + 0.86 * fly + 0.13 * sprint) * a.gait.forward +
+            a.gait.pitch +
+            land * 0.37;
   const pelvis = kick ? twist * 0.73 : -0.16 * stance + swing * 0.15;
   const torso = punch
     ? twist * 0.85
@@ -79,7 +84,11 @@ export function pose(a: Fighter, time: number, dt: number) {
     1.04 +
       0.009 * breath +
       fly * breath * 0.056 +
-      run * (0.044 * Math.abs(swing) - 0.066) -
+      M.lerp(
+        run * (0.044 * Math.abs(swing) - 0.066),
+        -0.118 - gait * 0.032 + (0.016 + 0.029 * gait) * Math.cos(2 * a.stride),
+        a.gait.weight,
+      ) -
       0.075 * stance -
       (guard ? 0.08 : 0) -
       (dead ? 0.79 : 0) -
@@ -88,7 +97,12 @@ export function pose(a: Fighter, time: number, dt: number) {
   );
   b.Hips.position.x =
     ready * (0.034 * shift - 0.026) + run * 0.031 * Math.cos(a.stride);
-  turn("Hips", lean, pelvis, -swing * 0.045);
+  turn(
+    "Hips",
+    lean,
+    pelvis,
+    -swing * 0.045 - a.gait.bank - 0.08 * a.gait.side * run,
+  );
   turn(
     "Spine",
     stun
@@ -116,7 +130,7 @@ export function pose(a: Fighter, time: number, dt: number) {
       (key === "left" && s > 0) ||
       ((key === "right" || key === "launch") && s < 0);
     // Opposite arm swing and a delayed heel lift keep the recovery foot clear.
-    let arm = s * swing * 1.04 + 0.18,
+    let arm = s * swing * (1.46 - 0.42 * gait) + 0.18,
       elbow = -0.34 - run * 0.86,
       spread = 0.13 + 0.028 * breath,
       inward = 0;
@@ -131,6 +145,16 @@ export function pose(a: Fighter, time: number, dt: number) {
       spread = 0.58 - run * 0.35 + drift + 0.18 * Math.abs(lift);
       leg = s === 1 ? -0.78 + run * 0.81 - lift * 0.26 : 0.08 + drift;
       knee = s === 1 ? 1.14 - run * 0.65 : 0.55;
+    }
+    if (airborne && !flight && !dash && !stun && !dead) {
+      // Lead with one knee at takeoff, open out in free fall and prepare to land.
+      const rise = M.smoothstep(a.v.y, -6, 8),
+        lead = s === 1;
+      leg = lead ? -0.42 - 0.82 * rise : 0.12 - 0.23 * (1 - rise);
+      knee = lead ? 0.65 + 0.71 * rise : 0.42 + 0.5 * rise;
+      arm = lead ? 0.18 + 0.64 * rise : 0.12 - 1.42 * rise;
+      spread = 0.33 + 0.52 * (1 - rise);
+      elbow = -0.3 - 0.72 * rise;
     }
     if (a.npc && !airborne) {
       // Civilian steps have a shorter reach and less elbow flexion.
@@ -203,13 +227,17 @@ export function pose(a: Fighter, time: number, dt: number) {
       }
     }
     if (a.wall) {
+      inward = 0;
       // Alternating reaches and tucked knees while gripping a facade.
       const reach = 0.5 + 0.5 * s * Math.sin(a.stride);
-      arm = -1.75 - 0.91 * reach;
-      elbow = -0.24 - 0.75 * (1 - reach);
-      leg = -0.44 - 1.08 * (1 - reach);
-      knee = 0.64 + 1.01 * (1 - reach);
-      spread = 0.42;
+      const over = a.wall.mantle
+        ? M.smoothstep(a.wall.mantle.elapsed, 0, 0.24)
+        : 0;
+      arm = -0.68 - 1.61 * reach + over * 1.57;
+      elbow = -1.8 + 1.4 * reach + 0.3 * over;
+      leg = -0.58 - 1.06 * (1 - reach) - over * (s > 0 ? 0.8 : 0.3);
+      knee = 0.61 + 1.35 * (1 - reach);
+      spread = 0.26;
       apart = 0.33;
     }
     if (key === "vault") {
@@ -239,7 +267,11 @@ export function pose(a: Fighter, time: number, dt: number) {
     turn("Knee" + side, knee);
     turn(
       "Foot" + side,
-      airborne ? 0.54 : -(leg + knee + lean) * (0.96 - run * 0.44),
+      a.wall
+        ? -0.37
+        : airborne
+          ? 0.54
+          : -(leg + knee + lean) * (0.96 - run * 0.44),
       s * 0.08 * stance,
       -s * apart,
     );
