@@ -1,0 +1,82 @@
+13 character Anime Female Adventurer|https://dawn-to-dusk-games.itch.io/3d-anime-female-adventurer
+14 character Anime Cyber Girl|https://sketchfab.com/3d-models/lowpoly-anime-character-cyberstyle-9c284506f1e247348acd0de4151974d6
+16 character Rigged Anime Girl|https://sketchfab.com/3d-models/rigged-anime-girl-outfits-facial-expressions-7deb2ee3b4da42769c2578e5d761a73c
+18 character Polly|https://sketchfab.com/3d-models/polly-low-poly-anime-character-66872127cde644d687fd25bd9e7a70f9
+19 character Low Poly Anime Girl|https://sketchfab.com/3d-models/lowpoly-anime-girl-rigged-2dcc08114c274ad69d746ceeb692ad4b
+21 character Elven Couple|https://sketchfab.com/3d-models/elven-couple-psxps1-style-c127f3028dcb4ed4b4a39f2564744884
+25 character VRoid|madjin/vrm-samples
+27 character Volnutt|https://sketchfab.com/3d-models/playstation-mega-man-legends-megaman-volnutt-3d00a90fbcfa47babfe93921d4b18a83
+29 character Tail Concerto|https://models.spriters-resource.com/playstation/tailconcerto/
+30 character Mega Man Legends 2|https://models.spriters-resource.com/playstation/megamanlegends2/
+31 city Jet Set Radio|https://gamebanana.com/models/5589
+32 city Neon Japanese City|https://sketchfab.com/3d-models/stylized-neon-japanese-city-917ae55bb755447891d37a609f5006f5
+34 city Japan Street|https://sketchfab.com/3d-models/japan-street-e5cdc0a52c074d82af6b7d087043acba
+42 city Noclip|https://noclip.website/
+43 city Pardall|https://library.pardallgames.com/
+45 building Urban Stacked|https://valsekamerplant.itch.io/psx-style-urban-stacked-pack
+46 building Retro Urban|https://kenney.nl/assets/retro-urban-kit
+47 building Retro Skyscraper|https://elegantcrow.itch.io/retro-skyscraper-pack
+48 building Modular House|https://elegantcrow.itch.io/retro-modular-house-pack
+49 building Industrial|https://nartier.itch.io/ps1-style-industrial-buildings
+51 building Suburban|https://kenney.nl/assets/city-kit-suburban
+52 prop Street Props|https://burakdd.itch.io/psx-retro-street-props-asset-pack-free
+53 building Ultimate City Sample|https://zenthrall.itch.io/ultimate-psx-city-pack-free-sample
+54 vehicle PSX Cars|https://ggbot.itch.io/psx-style-cars
+56 vehicle PSX Vehicles Sampler|https://the-atr0city.itch.io/psx-vehicles-free-sampler
+57 vehicle Vehicles 90s|https://semayt.itch.io/psx-vehicles
+59 vehicle Car Kit|https://kenney.nl/assets/car-kit
+70 interior Opulent Office|https://valsekamerplant.itch.io/psx-style-opulent-office
+79 controller Sketchbook Upgraded|manuelhintermayr/sketchbook-upgraded
+81 controller Ecctrl|pmndrs/ecctrl
+84 gameplay Power Trip|czinabu/power-trip
+90 gameplay Grand Theft Chisinau|cozminrebeja/grand-theft-chisinau
+91 animation Universal 1|https://quaternius.com/packs/universalanimationlibrary.html
+92 animation Universal 2|https://quaternius.com/packs/universalanimationlibrary2.html
+96 procedural City Atlas|CatsJuice/random-city
+97 procedural City Tour|jstrait/city-tour
+98 procedural OSM 3D|YusufEminoglu/osm_3d_model
+102 rendering Examples|https://threejs.org/examples/
+103 terrain Watershed|Leonxlnx/watershed
+104 tooling Shader Skills|gokayfem/shader-skills
+105 shaders GLSL Studies|gokayfem/glsl-studies
+106 tooling Codex|openai/codex
+107 tooling Blender|blender/blender
+108 tooling Blender MCP|ahujasid/mcp-for-blender
+109 rendering R3F|pmndrs/react-three-fiber
+110 physics Rapier JS|dimforge/rapier.js
+110b physics Rapier TS|dimforge/rapier/tree/master/typescript
+111 rendering Postprocessing|pmndrs/postprocessing
+112 physics BVH|gkjohnson/three-mesh-bvh
+113 tooling glTF Transform|donmccurdy/glTF-Transform
+114 gameplay Astral Wake|rafaelrabl/astral-wake
+115 gameplay Skybreak|millZach/skybreak
+116 gameplay 2.5D|earthtojake/2.5d
+117 gameplay Sunflower Drive|sepehr071/sunflower-drive
+118 gameplay Riposte|BenDBSS/Riposte-Frontline-Source
+119 gameplay Small Magic|alan313313/small-magic
+120 gameplay Small Magic Blendi|https://git.patch.gg/blendi/small-magic
+121 gameplay Small Magic Oddava|https://git.patch.gg/oddava/small-magic
+122 controller Sketchbook|swift502/Sketchbook
+123 controller Sketchbook Rapier|manuelhintermayr/sketchbook-rapier
+124 world Summer Haven|Token-Gremlin/summer-haven
+125 world Natural Disasters|Token-Gremlin/natural-disasters
+126 world Forest|Token-Gremlin/realistic-forest
+127 world Church|Token-Gremlin/gremlin-church
+128 world Web Engine|BrandeisPatrick/web-engine
+129 world Urbe|hec-ovi/urbe-engine
+130 rendering Three|mrdoob/three.js
+131 rendering Drei|pmndrs/drei
+132 physics Rapier|dimforge/rapier
+133 navigation Recast|isaac-mason/recast-navigation-js
+134 ecs Miniplex|hmans/miniplex
+135 tooling Blender MCP alternate|ahujasid/blender-mcp
+136 assets Game Assets|holokat/game-assets
+137 tooling Vite|vitejs/vite
+138 platform Capacitor|ionic-team/capacitor
+139 gameplay BREAK|https://action-3d.cheekygleam4096.chatgpt.site/
+140 gameplay Vespers|https://vespers-requiem.tokengremlin.chatgpt.site/
+141 gameplay Halcyon|https://www.astrocade.com/games/halcyon-reach/01M9MV9Y39CZA95YBFTSRQH3P0
+142 gameplay Skyrift|https://www.astrocade.com/s/KcKHjOFiUR
+143 index Astra|flowith-ai/awesome-gpt-6.3-astra
+144 index Games|flowith-ai/awesome-gpt-6.3-astra/blob/main/cases/games.md
+145 index DataElement|dataelement/awesome-gpt-6.3-astra
