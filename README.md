@@ -4,6 +4,8 @@
 
 [تصویرهای مقایسهٔ نسخهٔ ۰٫۲ و ۰٫۳ در استودیو، گشت آزاد و مبارزه](docs/COMPARISON.md)
 
+[اجرای آنلاین](https://jik06518-bot.github.io/Web-game/) · [دانلود HTML مستقل](https://github.com/jik06518-bot/Web-game/raw/refs/heads/main/release/Astral-Break.html) · [بستهٔ وب](https://github.com/jik06518-bot/Web-game/raw/refs/heads/main/release/Astral-Break-Web.zip)
+
 ## شروع سریع
 ۱. «دوئل» را بزنید و دو مبارز و سختی را انتخاب کنید. در تمرین، نزدیک حریف به ترتیب سنگین، حمله و سنگین بزنید. کشیدن روی صفحه هنگام قفل، دوربین را دور دو مبارز می‌چرخاند. در منوی تنظیمات زاویه، فاصله، حساسیت و رفتار تعقیب را تغییر بدهید.
 
