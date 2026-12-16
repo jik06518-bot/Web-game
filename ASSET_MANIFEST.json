@@ -313,6 +313,14 @@
       "source": "Original Astral Break distance-driven locomotion, bind-space leg IK, foot pitch and directional strafe",
       "version": "0.5.0",
       "license": "First-party project code and graphics"
+    },
+    {
+      "files": [
+        "src/vfx/ink.ts"
+      ],
+      "source": "Original Astral Break tapered ribbons, ink and animated seal shaders",
+      "version": "0.5.0",
+      "license": "First-party project code and graphics"
     }
   ]
 }

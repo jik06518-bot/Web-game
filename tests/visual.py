@@ -54,6 +54,46 @@ with sync_playwright() as pw:
         assert not errors, errors
         print(label, *counts, flush=True)
 
+    if os.getenv("ACTIONS"):
+        # Captures use actual combat inputs/animations and a scene camera at a fixed
+        # three-quarter angle. The enemy stays close for contact and retreats for beams.
+        for label,idx,key,distance,frames in [
+                ("launch",6,"K",2.5,14),("slash",6,"J",2.7,7),
+                ("smash",5,"K",2.75,16),("guard",6,"V",3.1,18),
+                ("charge",3,"E",7,83),("casting",3,"E",7,100),("heal",3,"X",4,23),
+                ("royal",6,"X",6,22),("shock",5,"X",3.5,27),
+                ("punch",0,"J",2.1,7),("dodge",4,"Z",6,3),("threat",1,"foe",3,6)]:
+            if os.getenv("ONLY") and label not in os.getenv("ONLY").split(","):
+                continue
+            stats=page.evaluate("""async ([name,id,key,distance,frames])=>{
+                const g=game;
+                actor(id, id===6?3:6);
+                await g.start(4);
+                const p=g.p,b=g.battle,e=b.enemy;
+                p.p.z=distance*.5;e.p.z=-distance*.5;
+                p.face(e.p);e.face(p.p);
+                advance(75);
+                if(key==='foe')b.act(e,'launch');
+                else {g.input.press('Key'+key)}
+                advance(frames+1);
+                if(name==='casting'){g.input.down.clear();advance(9)}
+                const cam=g.camera.cam;
+                cam.position.set(p.p.x+4+distance*.44,p.p.y*.24+2.25,1.3+distance*.29);
+                cam.lookAt(p.p.x,1.19+p.p.y*.22,0);
+                g.hud.get('hud').style.display='none';
+                g.renderer.render(g.scene,cam);
+                g.input.reset();
+                return [p.action,e.action,b.stats.hits,g.effects.pool.filter(m=>m.visible).length,g.renderer.info.render.calls]
+            }""",[label,idx,key,distance,frames])
+            page.screenshot(path=out / (label+".jpg"),quality=96,animations="disabled")
+            assert not errors,errors
+            assert stats[3] <= 40, (label, stats)
+            if label in ("guard","charge","threat"):
+                assert stats[3] <= 5, (label, stats)
+            if label in ("launch","slash","smash","casting","heal","royal","shock","punch"):
+                assert stats[2] == 1, (label, stats)
+            print(label,*stats,flush=True)
+
     if os.getenv("STEPS"):
         for i,vx,vz,yaw in [(0,0,7,1.21),(3,7,0,-.32),(5,0,-2,.94),(6,0,22,-1.2),(4,0,-7,.89)]:
             page.evaluate("""async id=>{

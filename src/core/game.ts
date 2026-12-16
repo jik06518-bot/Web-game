@@ -689,24 +689,44 @@ export class Game {
     const pos = a.p.clone();
     pos.y = floor(pos.x, pos.z, pos.y) + 0.043;
     this.effects.contact(pos, a.p.y - pos.y, this.renderer.shadowMap.enabled);
-    if (a.form || a.guard) {
-      const aura = this.effects.add(
+    if (a.guard)
+      this.effects.guard(
+        center(a),
+        a.root.getWorldDirection(new V()),
+        a.blockTime,
+        a.job === 6,
+      );
+    else if (
+      a !== this.p &&
+      a.strike &&
+      a.wind > 0 &&
+      !a.stun &&
+      a.action !== "orb"
+    ) {
+      this.effects.warning(
+        center(a),
+        a.root.getWorldDirection(new V()),
+        (a.duration - a.timer) / a.wind,
+        a.action === "beam",
+      );
+    } else if (a.form) {
+      this.effects.add(
         "orb",
         center(a),
-        a.guard ? 0x4abfff : a.color,
-        a.guard ? 1.46 : 0.73,
-        0.13,
-        0.14,
-      );
-      if (!a.guard) {
-        aura.scale.y = 1.37;
+        a.color,
+        0.86,
+        1 / 60,
+        0.66,
+        8,
+      ).scale.y = 1.36;
+      if (Math.floor(this.time * 60) % (cfg.quality === 0 ? 8 : 4) === 0) {
         const s = center(a);
         s.x += Math.random() - 0.5;
         s.z += Math.random() - 0.5;
         s.y -= 0.91;
-        const m = this.effects.add("spark", s, a.color, 0.045, 0.58, 0.72);
-        m.userData.v = new V(0, 5 + Math.random() * 4, 0);
-        m.scale.y = 0.41;
+        const m = this.effects.add("spark", s, a.color, 0.032, 0.42, 0.65);
+        m.userData.v = new V(0, 6 + Math.random() * 4, 0);
+        m.scale.y = 0.25;
       }
     }
   }

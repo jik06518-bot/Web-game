@@ -1,33 +1,27 @@
 {
-  "goal": "ارتقای گرافیک مبارزان، خودروها و محله‌ها، سپس انیمیشن و گیم‌پلی",
+  "goal": "بازی اکشن سه‌بعدی با نقش و ظاهر انتخابی، دفاع زمان‌دار، تعامل شهری، زمین و آب و وسایل سواری، پنج محیط و تحویل آفلاین",
   "profile": "DEEP",
   "baseline": "57774eafc0b7f7a6e96fe30787281b9ed5dea437",
-  "phase": "F4.1 — Distance-driven footwork and simulation-timed recoil",
-  "acceptance": "Four new silhouettes on licensed rigs, varied moving and drivable vehicles, readable districts, responsive combat and lessons on touch and keyboard. Validate ten GLBs, save compatibility, browser and packages.",
+  "phase": "F4.2 — Time action marks and guard tells to combat events",
+  "acceptance": "Keep existing saves and modes. Check animation, feedback, distinct character kits, street interaction, routes, vehicles, new areas, desktop and touch. Full list in docs/UPGRADE-05.md §13.",
   "changed": [
-    "src/animation/footwork.ts",
-    "src/animation/pose.ts",
-    "src/characters/avatar.ts",
-    "src/characters/companion.ts",
-    "src/characters/fighter.ts",
+    "src/vfx/ink.ts",
+    "src/vfx/effects.ts",
     "src/combat/battle.ts",
     "src/core/game.ts",
-    "src/vfx/effects.ts",
-    "tests/motion.py",
     "tests/visual.py",
-    "docs/screens/v05/footwork.jpg"
+    "docs/screens/v05/actions.jpg"
   ],
   "tests": [
     "npm test 23/23",
     "npm run build",
     "production npm run smoke",
-    "tests/poses.py 10/10",
-    "tests/motion.py 144 ankle cases + 30/60/120 Hz",
+    "tests/motion.py 144",
     "tests/combo.py 3/3",
-    "tests/visual.py STEPS=1"
+    "tests/visual.py ACTIONS=1 12/12"
   ],
   "blockers": [
     "No physical phone or laptop benchmark"
   ],
-  "next": "جلوه‌های ضربه و دفاع را از روی لحظهٔ واقعی برخورد بساز. سپس نمایش حرکت‌ها، تمرین، رویداد ریخته‌گری، عملکرد و بسته‌های آفلاین را تکمیل کن."
+  "next": "Quaternius UAL1 Standard از منبع ۹۱ را با تطبیق فضای اتصال به اسکلت‌ها اضافه کن. سپس طبق برنامهٔ تکمیلی بخش ۱۳ ادامه بده."
 }

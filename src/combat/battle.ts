@@ -214,10 +214,11 @@ export class Battle {
     b.flash = 0.116;
     this.freeze = force ? 0.079 : 0.043;
     this.camera.shake = force ? 0.39 : 0.18;
-    this.effects.burst(
+    this.effects.impact(
       center(b),
+      b.p.clone().sub(a.p).normalize(),
       guarding ? 0x67fff5 : a.color,
-      force ? 3 : 1.5,
+      force,
     );
     fx("hit");
     if (p) {
@@ -300,7 +301,7 @@ export class Battle {
     } else if (k === "burst") {
       range = [13, 17, 14, 9, 24, 10, 16][a.job];
       damage = [62, 47, 70, 44, 74, 95, 78][a.job];
-      this.effects.burst(start, a.color, range);
+      this.effects.signature(start, a.root.rotation.y, a.job, a.color);
       if (a.job === 1) a.hp = Math.min(a.max, a.hp + 37);
       if (a.job === 3) a.inv = 3;
       if (a.job === 6 || a.job === 0)
@@ -310,16 +311,15 @@ export class Battle {
       if (a.gear === 1 || a.gear === 5) {
         range += a.gear === 1 ? 1.7 : 0.8;
         damage *= a.gear === 5 ? 1.7 : 1.22;
-        this.effects.arc(start, a.root.rotation.y, a.color, a.gear === 5);
       }
-      const m = this.effects.add(
-        "ring",
-        start.clone().addScaledVector(dir, 0.72),
-        a.color,
-        1.34,
-        0.16,
-      );
-      m.rotation.set(0.5, a.root.rotation.y, 0);
+      if (
+        a.gear === 1 ||
+        a.gear === 5 ||
+        k === "launch" ||
+        k === "slam" ||
+        k === "kick"
+      )
+        this.effects.arc(start, a.root.rotation.y, a.color, k, a.gear);
     }
     if (!b || d > range || b.dead) return;
     if (k !== "beam" && k !== "burst") {
@@ -522,13 +522,12 @@ export class Battle {
       if (!p.charge) fx("charge");
       p.charge = Math.min(p.charge + dt, 1.6, (p.energy - 14) / 20 + 0.0001);
       if (e) p.face(e.p);
-      this.effects.add(
-        "orb",
-        center(p).addScaledVector(p.root.getWorldDirection(new Vector3()), 0.6),
+      this.effects.charge(
+        center(p),
+        p.root.getWorldDirection(new Vector3()),
         p.color,
-        0.15 + 0.33 * p.charge,
-        0.042,
-        0.65,
+        p.charge / 1.6,
+        p.charge,
       );
       return;
     }
@@ -599,8 +598,11 @@ export class Battle {
       const falling = e.v.y < -17 && !e.ground;
       move(e, dt);
       if (falling && e.ground) {
-        this.effects.add("ring", e.p, e.color, 3.8, 0.34).rotation.x =
-          Math.PI / 2;
+        this.effects.wave(
+          e.p.clone().add(new Vector3(0, 0.086, 0)),
+          e.color,
+          4.2,
+        );
         this.effects.burst(center(e), e.color, 2.4);
         this.camera.shake = 0.34;
         e.stun = Math.max(e.stun, 0.43);
