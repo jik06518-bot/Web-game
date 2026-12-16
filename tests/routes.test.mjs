@@ -53,7 +53,7 @@ test("menu shortcuts survive slow frames once while combat inputs expire", () =>
     ["KeyM", performance.now() - 100],
     ["KeyJ", performance.now() - 100],
   ]);
-  assert.equal(keys.menuKey("KeyM"), true);
-  assert.equal(keys.menuKey("KeyM"), false);
+  assert.equal(keys.edge("KeyM"), true);
+  assert.equal(keys.edge("KeyM"), false);
   assert.equal(keys.tap("KeyJ"), false);
 });

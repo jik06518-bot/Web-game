@@ -15,8 +15,8 @@ export class Controls {
     if (!this.down.has(k)) this.queue.set(k, performance.now() + 280);
     this.down.add(k);
   }
-  // Menus consume edges once per frame, even when shader compilation stalls it.
-  menuKey(k: string) {
+  // Consume once on the next tick, even after a slow render or a short tap.
+  edge(k: string) {
     return this.queue.delete(k);
   }
   tap(k: string) {

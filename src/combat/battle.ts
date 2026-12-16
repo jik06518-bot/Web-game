@@ -1,3 +1,4 @@
+import { Catch } from "./catch";
 import { climb, wallAt } from "../physics/parkour";
 import { jobs } from "../config/kit";
 import { Vector3 } from "three";
@@ -27,6 +28,10 @@ export class Battle {
   power = 0;
   freeze = 0;
   counter = 0;
+  catchPair?: Catch;
+  guardTap = 0;
+  caught = 0;
+  counters = 0;
   chaseWindow = 0;
   pursuing = 0;
   tutorial = 0;
@@ -64,7 +69,21 @@ export class Battle {
       a.face(b.p);
       const dir = b.p.clone().sub(a.p);
       if (!["beam", "orb", "burst"].includes(k) && dir.length() < 6) {
-        const step = Math.min(17, Math.max(0, (dir.length() - 1.36) / wind));
+        // Account for per-step deceleration during a committed approach.
+        const punch = k === "left" || k === "right";
+        const decay = p ? 0.83 : 0.88;
+        const steps = Math.ceil(wind * 60) + (p ? 1 : 0);
+        const travel =
+          ((1 - Math.pow(decay, steps)) / (60 * (1 - decay))) * (p ? 1 : decay);
+        const gap = punch
+          ? a.gear === 1 || a.gear === 5
+            ? 1.32
+            : 1.065
+          : 1.36;
+        const step = Math.min(
+          18,
+          Math.max(0, (dir.length() - gap) / (punch ? travel : wind)),
+        );
         dir.normalize();
         a.v.x = dir.x * step;
         a.v.z = dir.z * step;
@@ -116,12 +135,40 @@ export class Battle {
       a.stun = 0.62;
       if (b.id === 7) b.hp = Math.min(b.max, b.hp + 9);
       a.strike = false;
-      this.effects.burst(center(b), 0xffffff);
+      const near =
+        a.p.distanceTo(b.p) < 1.9 &&
+        a.ground &&
+        b.ground &&
+        !a.flight &&
+        !b.flight;
+      const arm = key === "left" || key === "right" || key === "launch";
+      if (arm && near) {
+        this.catchPair = new Catch(
+          b,
+          a,
+          key === "left" && a.gear !== 1 && a.gear !== 5,
+        );
+        this.guardTap = 0;
+        this.freeze = 0.052;
+        this.camera.shake = 0.09;
+        this.effects.impact(
+          center(b).lerp(center(a), 0.5),
+          b.root.getWorldDirection(new Vector3()),
+          0x57ffef,
+          false,
+        );
+        if (p) this.caught++;
+      } else this.effects.burst(center(b), 0x6ae8ff, 1.64);
       fx("form");
       if (p) {
         this.counter = 1;
         this.stats.dodges++;
-        this.hud.say(t("Perfect guard", "دفاع بی‌نقص"), 0.78);
+        this.hud.say(
+          this.catchPair
+            ? t("Catch · J Counter", "مهار دست · ضدحمله J")
+            : t("Perfect guard", "دفاع بی‌نقص"),
+          0.84,
+        );
       }
       return;
     }
@@ -216,6 +263,7 @@ export class Battle {
       this.stats.damage += amount;
       b.link = b.combo = 0;
     } else {
+      if (this.counter > 0) this.counters++;
       this.counter = 0;
       a.combo++;
       a.link = 1.48;
@@ -326,6 +374,7 @@ export class Battle {
       cam = this.camera;
     const held = (s: string) => i.hold("Key" + s),
       tap = (s: string) => i.tap("Key" + s);
+    const guardPress = i.edge("KeyV");
     if (tap("Q")) cam.locked = !cam.locked;
     if (i.camera.lengthSq() > 0.00001) {
       cam.steer(i.camera.x, i.camera.y);
@@ -333,6 +382,7 @@ export class Battle {
     }
     if (this.unlimited) p.energy = p.meter = 100;
     if (p.stun || p.dead) {
+      this.guardTap = 0;
       p.wall = null;
       p.guard = false;
       p.v.x *= 0.95;
@@ -430,7 +480,14 @@ export class Battle {
       p.v.y += (y * 15 - p.v.y) * Math.min(1, dt * 10);
       if (y < 0 && p.ground) p.flight = false;
     }
-    p.guard = held("V") && p.stamina > 0 && !p.charge;
+    // A quick touch may be released between consecutive simulation ticks.
+    if (guardPress) this.guardTap = 0.129;
+    const riposte = this.counter > 0 && i.queue.has("KeyJ");
+    p.guard =
+      !riposte &&
+      (held("V") || this.guardTap > 0) &&
+      p.stamina > 0 &&
+      !p.charge;
     p.blockTime = p.guard ? p.blockTime + dt : 0;
     const fast =
       (i.hold("ShiftLeft") ||
@@ -565,6 +622,9 @@ export class Battle {
     this.chaseWindow = Math.max(0, this.chaseWindow - dt);
     if (p.stun || !e || e.dead) this.chaseWindow = this.pursuing = 0;
     this.counter = Math.max(0, this.counter - dt);
+    this.guardTap = Math.max(0, this.guardTap - dt);
+    if (this.catchPair && (!e || this.catchPair.advance(dt)))
+      this.catchPair = undefined;
     p.tick(dt);
     e?.tick(dt);
     this.control(dt);
@@ -599,7 +659,7 @@ export class Battle {
         e.stun = Math.max(e.stun, 0.43);
         fx("hit");
       }
-      if (e.p.distanceTo(p.p) < 1.17 && !e.dead) {
+      if (e.p.distanceTo(p.p) < 1.17 && !e.dead && !this.catchPair) {
         const n = e.p.clone().sub(p.p);
         n.y = 0;
         if (n.lengthSq() < 0.0001) n.z = -1;

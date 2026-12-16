@@ -172,21 +172,21 @@ export class CityGuide {
     fx("ui");
   }
   controls() {
-    if (this.input.menuKey("KeyM")) {
+    if (this.input.edge("KeyM")) {
       this.toggle();
       return true;
     }
     if (!this.open) return false;
-    if (this.input.menuKey("Escape")) this.toggle(false);
-    else if (this.input.menuKey("Enter") || this.input.menuKey("Space"))
+    if (this.input.edge("Escape")) this.toggle(false);
+    else if (this.input.edge("Enter") || this.input.edge("Space"))
       this.choose(this.preview);
-    else if (this.input.menuKey("Backspace")) this.choose(-1);
+    else if (this.input.edge("Backspace")) this.choose(-1);
     else {
       for (let j = 0; j < places.length; j++)
-        if (this.input.menuKey("Digit" + (j + 1))) this.focus(j);
-      if (this.input.menuKey("ArrowDown") || this.input.menuKey("ArrowRight"))
+        if (this.input.edge("Digit" + (j + 1))) this.focus(j);
+      if (this.input.edge("ArrowDown") || this.input.edge("ArrowRight"))
         this.focus((this.preview + 1) % places.length);
-      if (this.input.menuKey("ArrowUp") || this.input.menuKey("ArrowLeft"))
+      if (this.input.edge("ArrowUp") || this.input.edge("ArrowLeft"))
         this.focus((this.preview + places.length - 1) % places.length);
     }
     return true;

@@ -815,6 +815,7 @@ export class Game {
         if (!this.garage?.active) this.drawActor(this.p, step);
         if (this.trainer) pose(this.trainer, this.time, step);
         if (this.battle.enemy) this.drawActor(this.battle.enemy, step);
+        this.battle.catchPair?.align();
       });
       const e = this.battle.enemy;
       this.camera.update(this.p, e, dt);

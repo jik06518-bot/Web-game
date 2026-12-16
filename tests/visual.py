@@ -54,6 +54,32 @@ with sync_playwright() as pw:
         assert not errors, errors
         print(label, *counts, flush=True)
 
+    if os.getenv("CATCH"):
+        page.evaluate("""async()=>{
+          const g=game;
+          actor(0,1);await g.start(4);
+          const p=g.p,b=g.battle,e=b.enemy;
+          p.gear=e.gear=0;p.p.z=.925;e.p.z=-.925;p.face(e.p);e.face(p.p);
+          advance(75);
+          b.act(e,"left");advance(11);g.input.press("KeyV");g.input.down.clear();
+          g.hud.get("hud").style.display="none";
+        }""")
+        for label,n in [("brace",0),("catch",4),("redirect",9),("release",12),("reply",9)]:
+            data=page.evaluate("""([label,n])=>{
+              const g=game,b=g.battle;
+              if(label==="reply")g.input.press("KeyJ");
+              advance(n);g.input.down.clear();
+              const cam=g.camera.cam;
+              cam.position.set(-4.3,1.9,1.6);cam.lookAt(.1,1.23,.15);
+              g.renderer.render(g.scene,cam);
+              return [!!b.catchPair,b.stats.hits,b.enemy.p.x,b.caught]
+            }""",[label,n])
+            page.screenshot(path=out/(label+".jpg"),quality=96,animations="disabled")
+            assert data[0]==(label in ("catch","redirect")), (label,data)
+            if label=="reply":
+                assert data[1]==1 and abs(data[2])>.6 and data[3]==1, data
+            print(label,data,flush=True)
+            assert not errors,errors
     if os.getenv("ACTIONS"):
         # Captures use actual combat inputs/animations and a scene camera at a fixed
         # three-quarter angle. The enemy stays close for contact and retreats for beams.

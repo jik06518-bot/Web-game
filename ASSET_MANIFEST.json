@@ -338,6 +338,15 @@
       ],
       "license": "CC0-1.0, confirmed on Quaternius publisher page and pinned README and LICENSE",
       "changes": "Selected body tracks transformed into VRM bind space, in-place, 16-bit. No mannequin, materials or third-party scripts."
+    },
+    {
+      "files": [
+        "src/animation/hands.ts",
+        "src/combat/catch.ts"
+      ],
+      "source": "Original Astral Break paired contact IK, side release and counter animation",
+      "version": "0.5.0",
+      "license": "First-party project code and graphics"
     }
   ]
 }

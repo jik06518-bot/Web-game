@@ -63,33 +63,40 @@ export function pose(a: Fighter, time: number, dt: number) {
     r.y += (y - r.y) * blend;
     r.z += (z - r.z) * blend;
   }
+  const linked = key === "deflect" || key === "caught";
   const impact = dead
     ? 0
     : Math.pow(a.recoil / 0.32, 1.44) * (guard ? 0.42 : 1);
   const twistAway = a.impactSide * impact;
   const jolt = a.impactRise * impact;
-  const lean = dead
-    ? -1.42
-    : stun
-      ? -0.31
-      : dash
-        ? 0.94 * feet.forward
-        : run * (0.18 * forward + 0.86 * fly + 0.13 * sprint * forward) +
-          land * 0.37;
-  const pelvis = kick
-    ? twist * 0.73
-    : -0.16 * stance + swing * 0.15 + strafe * 0.29;
-  const torso = punch
-    ? twist * 0.85
+  const lean = linked
+    ? 0.28
+    : dead
+      ? -1.42
+      : stun
+        ? -0.31
+        : dash
+          ? 0.94 * feet.forward
+          : run * (0.18 * forward + 0.86 * fly + 0.13 * sprint * forward) +
+            land * 0.37;
+  const pelvis = linked
+    ? 0
     : kick
-      ? -0.52 * twist
-      : guard
-        ? -0.23
-        : casting
-          ? a.charge
-            ? 0.78
-            : -0.29
-          : -0.26 * ready - swing * 0.4 + 0.045 * shift - strafe * 0.47;
+      ? twist * 0.73
+      : -0.16 * stance + swing * 0.15 + strafe * 0.29;
+  const torso = linked
+    ? 0
+    : punch
+      ? twist * 0.85
+      : kick
+        ? -0.52 * twist
+        : guard
+          ? -0.23
+          : casting
+            ? a.charge
+              ? 0.78
+              : -0.29
+            : -0.26 * ready - swing * 0.4 + 0.045 * shift - strafe * 0.47;
   b.Hips.position.y = M.lerp(
     b.Hips.position.y,
     1.04 +
@@ -116,15 +123,17 @@ export function pose(a: Fighter, time: number, dt: number) {
   );
   turn(
     "Spine",
-    stun
-      ? -0.32
-      : kick
-        ? -0.32 * strike
-        : guard
-          ? 0.21
-          : punch
-            ? 0.16
-            : 0.06 * ready + breath * 0.027,
+    linked
+      ? 0.126
+      : stun
+        ? -0.32
+        : kick
+          ? -0.32 * strike
+          : guard
+            ? 0.21
+            : punch
+              ? 0.16
+              : 0.06 * ready + breath * 0.027,
     torso + twistAway * 0.36,
     (stun ? 0.13 : ready * (0.045 + 0.02 * shift) - swing * 0.034) +
       twistAway * 0.25,
@@ -289,6 +298,15 @@ export function pose(a: Fighter, time: number, dt: number) {
       apart = 0.31 + 0.44 * cross;
       arm = 0.77 + 0.34 * cross;
       elbow = -0.66 + 0.39 * cross;
+    }
+    if (linked) {
+      const catching = key === "deflect";
+      arm = catching ? -0.86 : -0.58;
+      elbow = catching ? -1.38 : -0.58;
+      spread = catching ? 0.23 : 0.49;
+      leg = -0.44 + s * 0.27;
+      knee = 0.74;
+      inward = 0.2;
     }
     if (key === "pursue") {
       arm = s > 0 ? -2.69 : 0.72;
