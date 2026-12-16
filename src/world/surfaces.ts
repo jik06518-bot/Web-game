@@ -14,33 +14,6 @@ export function surfaces() {
     texture.anisotropy = 4;
     return texture;
   }
-  const facade = map((c) => {
-    const grad = c.createLinearGradient(0, 0, 0, 512);
-    grad.addColorStop(0, "#ecfbff");
-    grad.addColorStop(0.57, "#7abdf0");
-    grad.addColorStop(1, "#203661");
-    c.fillStyle = grad;
-    c.fillRect(0, 0, 512, 512);
-    for (let row = 0; row < 10; row++) {
-      for (let i = 0; i < 8; i++) {
-        c.fillStyle =
-          random() > 0.9
-            ? "#ffeac9"
-            : "rgba(35,66,103," + random() * 0.46 + ")";
-        c.fillRect(i * 64, row * 51, 64, 48);
-        c.fillStyle = "#132f51aa";
-        c.fillRect(i * 64, row * 51, 4, 50);
-        c.fillRect(i * 64, row * 51, 62, 7);
-        c.fillStyle = "#edfcff9c";
-        c.fillRect(i * 64 + 5, row * 51, 1.5, 50);
-      }
-    }
-    c.transform(1, 0, -0.45, 1, 0, 0);
-    c.fillStyle = "#bcfaff4a";
-    c.fillRect(170, 0, 54, 512);
-    c.fillRect(237, 0, 14, 512);
-    c.fillRect(512, 0, 85, 512);
-  });
   const stone = map((c) => {
     c.fillStyle = "#f3f5ff";
     c.fillRect(0, 0, 512, 512);
@@ -92,7 +65,6 @@ export function surfaces() {
   });
   asphalt.repeat.set(1, 20);
   return {
-    glass: new T.MeshLambertMaterial({ map: facade }),
     road: new T.MeshLambertMaterial({ map: asphalt }),
     plaza: new T.MeshLambertMaterial({ map: stone, vertexColors: true }),
   };

@@ -1,3 +1,7 @@
+import { sequence } from "./scenery";
+import { headlands } from "./headlands";
+import { marina } from "./marina";
+import { bayground } from "./bayground";
 import { summerSky } from "./sky";
 import { laneTraffic } from "../engine/traffic";
 import { garden, pennant } from "./garden";
@@ -7,12 +11,9 @@ import * as T from "three";
 import { sites, solids } from "../physics/map";
 const pi = Math.PI,
   tau = 2 * pi;
-let seed = 418;
-function rand() {
-  seed = (seed * 16807) % 2147483647;
-  return seed / 2147483647;
-}
 export function buildBay(scene: T.Scene, image: HTMLImageElement) {
+  // Start at the original seed for the city plots so parkour routes survive return trips.
+  const rand = sequence(427524520);
   const tex = summerSky(image, 4);
   const sky = new T.Mesh(
     new T.SphereGeometry(480, 64, 32, 0, tau, 0, pi * 0.55),
@@ -24,7 +25,7 @@ export function buildBay(scene: T.Scene, image: HTMLImageElement) {
     }),
   );
   scene.add(sky);
-  scene.fog = new T.FogExp2(0xa6dbff, 0.012);
+  scene.fog = new T.FogExp2(0xa6dbff, 0.0087);
   const sun = new T.DirectionalLight(0xffedcd, 2.7);
   sun.position.set(45, 69, 32);
   const hemi = new T.HemisphereLight(0xfffbff, 0x7f95ed, 1.65);
@@ -112,42 +113,13 @@ export function buildBay(scene: T.Scene, image: HTMLImageElement) {
       });
       mesh.receiveShadow = mat === basic || mat === tiles.road;
       mesh.castShadow =
-        (mat === basic &&
-          (g === tube || g === box || g === cone || g === bush)) ||
-        mat === tiles.glass;
+        mat === basic && (g === tube || g === box || g === cone || g === bush);
       scene.add(mesh);
     }
     batches.clear();
   }
-  const sea = new T.Mesh(
-    new T.PlaneGeometry(900, 900),
-    new T.ShaderMaterial({
-      uniforms: { time: { value: 0 } },
-      vertexShader: `varying vec3 p;void main(){p=(modelMatrix*vec4(position,1.)).xyz;gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);}`,
-      fragmentShader: `varying vec3 p;uniform float time;void main(){float v=sin(.59*p.x+time+sin(p.z*6.))+sin(p.z*4.-time);vec3 c=mix(vec3(.045,.65,.82),vec3(.76,1.,1.),smoothstep(1.7,1.92,v));gl_FragColor=vec4(mix(c,vec3(.65,.86,1.),smoothstep(120.,370.,distance(cameraPosition,p))),1.);}`,
-    }),
-  );
-  sea.rotation.x = -pi / 2;
-  sea.position.y = -2;
-  scene.add(sea);
-  add(box, 0x68bb68, 0, -2, -15, 222, 3.8, 218);
-  // Horizon mountains
-  for (let i = 0; i < 50; i++) {
-    const a = (i / 50) * tau,
-      r = 158 + rand() * 74,
-      h = 14 + rand() ** 2 * 52;
-    add(
-      rock,
-      0x417cb0,
-      Math.sin(a) * r,
-      -6,
-      Math.cos(a) * r,
-      24 + rand() * 38,
-      h,
-      39,
-      a,
-    );
-  }
+  const ocean = bayground(scene, flowers);
+  const coast = headlands(scene);
   const navy = 0x284470,
     white = 0xe6ecff,
     brass = 0xffbc47,
@@ -392,64 +364,9 @@ export function buildBay(scene: T.Scene, image: HTMLImageElement) {
           add(box, white, x + s * 7, 0.012, z + i, 2, 0.034, 0.52);
         }
     }
-  // faceted glass towers
+  const city = marina(scene, flowers);
   function tower(x: number, z: number, w: number, d: number, h: number) {
-    solids.push({ x, z, w: w * 0.5, d: d * 0.5, y: h });
-    const hue = [0x2669a4, 0x272865, 0x0e4572, 0x2280ab][
-      Math.floor(rand() * 4)
-    ];
-    const trim = [brass, 0x36efff, 0xff6694][Math.floor(rand() * 3)];
-    add(
-      box,
-      new T.Color(hue).lerp(new T.Color(0xffffff), 0.25).getHex(),
-      x,
-      h / 2,
-      z,
-      w,
-      h,
-      d,
-      0,
-      0,
-      tiles.glass,
-    );
-    for (const s of [-1, 1]) {
-      add(
-        box,
-        white,
-        x + s * w * 0.462,
-        h * 0.51,
-        z,
-        w * 0.092,
-        h * 1.03,
-        d * 1.014,
-      );
-      add(box, trim, x + s * w * 0.34, h / 2, z, 0.17, h, d + 0.16, 0, 0, glow);
-    }
-    detail = true;
-    for (let j = 1; j < h; j += 2.6) {
-      add(box, 0x82c9f1, x, j, z, w + 0.14, 0.77, d + 0.12);
-      add(box, navy, x, j + 0.45, z, w + 0.24, 0.17, d + 0.21);
-    }
-    detail = false;
-    add(box, white, x, h - 0.14, z, w + 0.74, 0.46, d + 0.74);
-    add(box, trim, x, h - 0.72, z, w + 0.36, 0.26, d + 0.31, 0, 0, glow);
-    if (h > 22) {
-      add(tube, white, x, h + 1, z, w * 0.31, 2, d * 0.31);
-      add(spire, brass, x, h + 5, z, 0.46, 10, 0.46);
-      add(
-        torus,
-        light,
-        x,
-        h + 3,
-        z,
-        w * 0.59,
-        w * 0.59,
-        w * 0.59,
-        0,
-        1.38,
-        glow,
-      );
-    }
+    city.tower(x, z, w, d, h, Math.floor(rand() * 4), Math.floor(rand() * 3));
   }
   for (const x of [-96, -66, -51, -25, 25, 51, 66, 96])
     for (const z of [-89, -70, -50, 51])
@@ -464,6 +381,7 @@ export function buildBay(scene: T.Scene, image: HTMLImageElement) {
     for (const z of [-14, 3, 20]) tower(x, z, 11, 12, 7 + rand() * 17);
   for (let j = 0; j < 15; j++)
     tower((j - 7) * 13, -114, 10, 9, 16 + rand() * 48);
+  city.finish();
   for (let i = 0; i < 14; i++) {
     const a = i * 2.39,
       r = 71 + rand() * 84,
@@ -602,7 +520,8 @@ export function buildBay(scene: T.Scene, image: HTMLImageElement) {
     sun.target.position.y -= 1;
     sun.position.copy(sun.target.position).add(sunOffset);
     sky.position.copy(cam.position);
-    sea.material.uniforms.time.value = time;
+    ocean.value = time;
+    coast(time, cam);
     sky.material.color.set(dusk ? 0xff906e : 0xffffff);
     hemi.color.set(dusk ? 0xff8aa6 : 0xe1ecff);
     sun.color.set(dusk ? 0xffac72 : 0xffedcd);

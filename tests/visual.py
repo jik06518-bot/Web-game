@@ -73,6 +73,23 @@ with sync_playwright() as pw:
           g.camera.yaw=g.mode===1?.32:0;g.camera.pitch=.07;
           g.camera.update(g.p,null,1);advance(30)
         """)
+        if mode==1 and os.getenv("BAY"):
+            for name,x,y,z,yaw,pitch,air in [
+                ("boardwalk",-37,0,9,.39,-.06,False),("canopy",-27,0,-34,-.03,-.20,False),
+                ("crossing",38,0,31,-1.7,-.01,False),("harbourside",-19,0,71,-1.85,.025,False),
+                ("spire",2,10,-62,.27,-.03,False),("garden-sky",64,22,-9,.19,.053,False),
+                ("skyline",-35,29,71,-.47,.38,True),("glide",31,18,4,.86,.27,True),
+                ("cove",2,5,-18,.32,.11,True),("ferry",18,0,84,-2.68,-.103,False),("islands",4,9,83,-2.54,.12,True),
+            ]:
+                if os.getenv("ONLY") and name not in os.getenv("ONLY").split(","):
+                    continue
+                shot(name, f"""
+                  const g=game;g.p.flight={str(air).lower()};g.p.ground=!g.p.flight;
+                  g.p.p.set({x},{y},{z});g.p.v.setScalar(0);g.p.root.rotation.y={yaw}+Math.PI;
+                  g.camera.yaw={yaw};g.camera.pitch={pitch};g.camera.update(g.p,null,1);
+                  g.camera.manual=3;advance(15)
+                """)
+            page.evaluate("game.p.flight=false")
         if mode==10 and os.getenv("TOUR"):
             for name,x,z,yaw,pitch in [
                 ("canal",2.2,-30,1.91,.16),("bookshop",2.2,14,-1.18,.13),

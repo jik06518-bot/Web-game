@@ -2,33 +2,26 @@
   "goal": "ارتقای گرافیک مبارزان، خودروها و محله‌ها، سپس انیمیشن و گیم‌پلی",
   "profile": "DEEP",
   "baseline": "57774eafc0b7f7a6e96fe30787281b9ed5dea437",
-  "phase": "F3.9 — Map, turn guidance, stamps and fast travel",
+  "phase": "F3.10 — Glass terraces and coastal promenade",
   "acceptance": "Four new silhouettes on licensed rigs, varied moving and drivable vehicles, readable districts, responsive combat and lessons on touch and keyboard. Validate ten GLBs, save compatibility, browser and packages.",
   "changed": [
-    "src/ui/streets.ts",
-    "src/ui/guide.ts",
-    "src/ui/guide.css",
-    "src/world/routes.ts",
-    "src/config/catalog.ts",
-    "src/core/game.ts",
-    "src/input/controls.ts",
-    "src/main.ts",
-    "src/save/profile.ts",
-    "src/ui/hud.ts",
-    "src/ui/icons.ts",
-    "tests/navigation.py",
-    "tests/routes.test.mjs"
+    "src/world/marina.ts",
+    "src/world/bayground.ts",
+    "src/world/headlands.ts",
+    "src/world/bay.ts",
+    "src/world/surfaces.ts",
+    "tests/bay.py",
+    "tests/visual.py"
   ],
   "tests": [
     "npm test 23/23",
     "npm run build",
     "production npm run smoke",
-    "tests/cities.py",
-    "tests/districts.py",
-    "tests/navigation.py in fa-IR on 800x420 and 640x320, en on 1280x720"
+    "tests/bay.py (59 towers, 5 pickups, vault, deterministic return)",
+    "tests/visual.py at street and flight height"
   ],
   "blockers": [
     "No physical phone or laptop benchmark"
   ],
-  "next": "برای خلیج سه صحنهٔ میدان خورشید، بلندای نئون و معبد آسمان را متمایز کن. سپس به انیمیشن، گیم‌پلی، عملکرد و بسته‌های آفلاین برس."
+  "next": "در میدان خورشید، بلندای نئون و معبد آسمان سه نشان متفاوت بساز. سپس انیمیشن و مبارزه، رویداد ریخته‌گری، عملکرد و بسته‌های آفلاین را کامل کن."
 }
