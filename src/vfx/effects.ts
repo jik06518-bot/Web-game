@@ -82,7 +82,7 @@ export class Effects {
     const opacity =
       (shadowMap ? 0.66 : 0.79) / (1 + Math.max(0, height) * 0.58);
     if (opacity < 0.03) return;
-    const m = this.add("disc", p, 0x060a22, 0.94, 0.017, opacity);
+    const m = this.add("disc", p, 0x060a22, 0.94, 1 / 60, opacity);
     m.material.userData.layer.value = 3;
     m.rotation.x = -Math.PI / 2;
     m.scale.y = 0.74;

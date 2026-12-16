@@ -475,6 +475,8 @@ export class Game {
     }
     this.effects.tick(dt);
     if (this.ended) {
+      p.tick(dt);
+      e?.tick(dt);
       this.between -= dt;
       if (this.between <= 0) {
         this.active = false;
@@ -783,8 +785,16 @@ export class Game {
         this.pause();
         return;
       }
+      // Pose and particle emission advance on the simulation clock. A hit stop
+      // freezes cloth, IK, mixer clips and the contact pose on every refresh rate.
       this.clock.advance(dt, (step) => {
-        if (this.active) this.step(step);
+        if (!this.active) return;
+        const frozen = this.battle.freeze > 0;
+        this.step(step);
+        if (frozen || !this.active) return;
+        if (!this.garage?.active) this.drawActor(this.p, step);
+        if (this.trainer) pose(this.trainer, this.time, step);
+        if (this.battle.enemy) this.drawActor(this.battle.enemy, step);
       });
       const e = this.battle.enemy;
       this.camera.update(this.p, e, dt);
@@ -792,7 +802,6 @@ export class Game {
       if (this.garage)
         for (const car of this.garage.cars)
           car.clearView(cam, this.garage.active === car);
-      if (!this.garage?.active) this.drawActor(this.p, dt);
       this.hud.get("hud").classList.toggle("driving", !!this.garage?.active);
       this.hud
         .get("hud")
@@ -802,7 +811,6 @@ export class Game {
       if (!e) guide?.update(this.p.flight, !!this.garage?.active);
       const quest = this.story;
       const trial = this.trial;
-      if (this.trainer) pose(this.trainer, this.time, dt);
       if (quest || trial) {
         const mark = this.hud.get("waypoint");
         const target = guide?.target ?? quest?.points[0] ?? trial?.target;
@@ -837,7 +845,6 @@ export class Game {
           }
         }
       }
-      if (e) this.drawActor(e, dt);
       const gate =
         this.free && !e && !this.garage?.active && gateAt(this.mode, this.p.p);
       this.hud.update(

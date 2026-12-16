@@ -200,6 +200,17 @@ export class Battle {
       b.flight = false;
       b.stun = 1.5;
     }
+    const yaw = b.root.rotation.y;
+    const bearing =
+      (a.p.x - b.p.x) * Math.cos(yaw) - (a.p.z - b.p.z) * Math.sin(yaw);
+    b.impactSide =
+      Math.abs(bearing) > 0.18
+        ? Math.sign(bearing)
+        : key === "left" || key === "kick"
+          ? 1
+          : -1;
+    b.impactRise = key === "launch" ? 1 : key === "slam" ? -1 : 0;
+    b.recoil = 0.32;
     b.flash = 0.116;
     this.freeze = force ? 0.079 : 0.043;
     this.camera.shake = force ? 0.39 : 0.18;

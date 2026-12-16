@@ -133,6 +133,12 @@ export class Companion {
         : name === "Run"
           ? 1.08 + Math.min(0.5, a.v.length() / 64)
           : 1;
+    if (name === "Walk" || name === "Run") {
+      const baseSpeed = name === "Walk" ? 2.1 : 6.9;
+      const direction = a.movement.forward < -0.28 ? -1 : 1;
+      next.timeScale =
+        direction * T.MathUtils.clamp(a.movement.speed / baseSpeed, 0.72, 1.78);
+    }
     this.mixer.update(dt);
     for (const m of this.meshes)
       if (m.material.emissive)

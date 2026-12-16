@@ -357,8 +357,14 @@ export class Avatar {
         0.19,
       );
     }
-    this.lift = T.MathUtils.damp(this.lift, target, planted ? 32 : 16, dt);
+    this.lift = T.MathUtils.damp(
+      this.lift,
+      target * (1 - a.movement.weight),
+      planted ? 32 : 16,
+      dt,
+    );
     this.root.position.y = this.lift;
+    a.movement.plant(a, j, this.root, this.baseAnkle);
     this.regalia?.update(time, dt, a.v.length());
     this.scarf?.update(time, dt);
     this.kit?.update(dt);

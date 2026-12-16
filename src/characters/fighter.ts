@@ -1,3 +1,4 @@
+import { Footwork } from "../animation/footwork";
 import type { Wall } from "../physics/parkour";
 import { Avatar } from "./avatar";
 import * as T from "three";
@@ -66,6 +67,9 @@ export class Fighter {
   auto = 0;
   stun = 0;
   flash = 0;
+  recoil = 0;
+  impactSide = 0;
+  impactRise = 0;
   chain = 0;
   combo = 0;
   link = 0;
@@ -75,6 +79,7 @@ export class Fighter {
   phase = 0;
   dead = false;
   stride = 0;
+  movement = new Footwork();
   constructor(
     public id: number,
     public npc = false,
@@ -146,6 +151,7 @@ export class Fighter {
       "auto",
       "stun",
       "flash",
+      "recoil",
       "link",
       "cool",
       "think",

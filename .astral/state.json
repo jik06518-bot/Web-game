@@ -2,24 +2,32 @@
   "goal": "ارتقای گرافیک مبارزان، خودروها و محله‌ها، سپس انیمیشن و گیم‌پلی",
   "profile": "DEEP",
   "baseline": "57774eafc0b7f7a6e96fe30787281b9ed5dea437",
-  "phase": "F3.11 — Three arena silhouettes by day and at dusk",
+  "phase": "F4.1 — Distance-driven footwork and simulation-timed recoil",
   "acceptance": "Four new silhouettes on licensed rigs, varied moving and drivable vehicles, readable districts, responsive combat and lessons on touch and keyboard. Validate ten GLBs, save compatibility, browser and packages.",
   "changed": [
-    "src/world/arenas.ts",
-    "src/world/bay.ts",
+    "src/animation/footwork.ts",
+    "src/animation/pose.ts",
+    "src/characters/avatar.ts",
+    "src/characters/companion.ts",
+    "src/characters/fighter.ts",
+    "src/combat/battle.ts",
     "src/core/game.ts",
-    "tests/visual.py"
+    "src/vfx/effects.ts",
+    "tests/motion.py",
+    "tests/visual.py",
+    "docs/screens/v05/footwork.jpg"
   ],
   "tests": [
     "npm test 23/23",
     "npm run build",
     "production npm run smoke",
-    "tests/bay.py",
+    "tests/poses.py 10/10",
+    "tests/motion.py 144 ankle cases + 30/60/120 Hz",
     "tests/combo.py 3/3",
-    "tests/visual.py ARENAS=1"
+    "tests/visual.py STEPS=1"
   ],
   "blockers": [
     "No physical phone or laptop benchmark"
   ],
-  "next": "سرخوردن پا در جاخالی و دویدن را با مقایسهٔ حرکت مچ بسنج و اصلاح کن. سپس سراغ مکث برخورد، مبارزه، تمرین، رویداد ریخته‌گری، عملکرد و بسته‌های آفلاین برو."
+  "next": "جلوه‌های ضربه و دفاع را از روی لحظهٔ واقعی برخورد بساز. سپس نمایش حرکت‌ها، تمرین، رویداد ریخته‌گری، عملکرد و بسته‌های آفلاین را تکمیل کن."
 }

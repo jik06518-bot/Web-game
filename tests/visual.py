@@ -54,6 +54,28 @@ with sync_playwright() as pw:
         assert not errors, errors
         print(label, *counts, flush=True)
 
+    if os.getenv("STEPS"):
+        for i,vx,vz,yaw in [(0,0,7,1.21),(3,7,0,-.32),(5,0,-2,.94),(6,0,22,-1.2),(4,0,-7,.89)]:
+            page.evaluate("""async id=>{
+                actor(id);await game.preview();game.studio.full=true;game.studio.compose(id);
+                const {pose}=await import('/src/animation/pose.ts');window.animateActor=pose;
+            }""",i)
+            for n in range(4):
+                counts=page.evaluate("""([vx,vz,yaw,frames])=>{
+                    const g=game,f=g.p;
+                    f.root.rotation.y=yaw;
+                    f.v.set(vx,0,vz).applyAxisAngle(f.p.clone().set(0,1,0),yaw);
+                    for(let i=0;i<frames;i++){
+                      f.p.addScaledVector(f.v,1/60);
+                      g.time+=1/60;f.tick(1/60);animateActor(f,g.time,1/60);
+                    }
+                    g.studio.compose(f.id);
+                    g.studio.camera.position.add(f.p);
+                    g.renderer.render(g.studio,g.studio.camera);
+                    return g.renderer.info.render.triangles;
+                }""",[vx,vz,yaw,80 if n==0 else {0:7,3:5,4:7,5:12,6:4}[i]])
+                assert counts and not errors,errors
+                page.screenshot(path=out / ("step-%d-%d.jpg"%(i,n)),clip=dict(x=460,y=0,width=478,height=540),quality=96,animations="disabled")
     if not os.getenv("WORLD_ONLY"):
         for i in (3, 4, 5, 6):
             page.evaluate("""async id=>{
@@ -65,7 +87,7 @@ with sync_playwright() as pw:
         for player, enemy in [(3, 6), (5, 4)]:
             shot("duel-"+str(player), f"actor({player},{enemy});await game.start(4);"
                  "game.p.p.z=1.25;game.battle.enemy.p.z=-1.25;advance(165)")
-    for mode in map(int, os.getenv("DISTRICTS", "1,10,11").split(",")):
+    for mode in map(int, filter(None, os.getenv("DISTRICTS", "1,10,11").split(","))):
         shot("arrival-"+str(mode), f"actor(0);await game.start({mode});advance(180)")
         shot("street-"+str(mode), """
           const g=game;
