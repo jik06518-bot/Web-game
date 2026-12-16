@@ -1,0 +1,82 @@
+[
+  {
+    "source": "https://github.com/openai/plugins/tree/b81fd9eb0c96f5cfa06cab4479560bdec4c52592/plugins/game-studio",
+    "commit": "b81fd9eb0c96f5cfa06cab4479560bdec4c52592",
+    "license": "MIT (plugin manifest)",
+    "mode": "vendored skills and shared references; adapted paths and local safeguards",
+    "names": [
+      "game-studio",
+      "web-game-foundations",
+      "three-webgl-game",
+      "react-three-fiber-game",
+      "phaser-2d-game",
+      "web-3d-asset-pipeline",
+      "game-ui-frontend",
+      "game-playtest",
+      "sprite-pipeline"
+    ]
+  },
+  {
+    "source": "https://github.com/alton47/threejs-skills/tree/7b8e25638cff83a6be4926d8f05001022cc80ac3",
+    "commit": "7b8e25638cff83a6be4926d8f05001022cc80ac3",
+    "license": "MIT",
+    "mode": "vendored skills and local references",
+    "names": [
+      "threejs-animation",
+      "threejs-audio",
+      "threejs-camera",
+      "threejs-core",
+      "threejs-geometry",
+      "threejs-lighting",
+      "threejs-loaders",
+      "threejs-materials",
+      "threejs-performance",
+      "threejs-physics",
+      "threejs-postprocessing",
+      "threejs-react",
+      "threejs-shaders",
+      "threejs-xr"
+    ]
+  },
+  {
+    "source": "https://github.com/microsoft/playwright-cli/tree/d959ce0253a77c2d3762a7d723991c27b42911b4/skills/playwright-cli",
+    "commit": "d959ce0253a77c2d3762a7d723991c27b42911b4",
+    "license": "Apache-2.0",
+    "mode": "vendored skill instructions and references; CLI/browser executable not installed",
+    "names": [
+      "playwright-cli"
+    ]
+  },
+  {
+    "source": "https://github.com/majidmanzarpour/blender-game-skills/tree/f5a1a73aad4a75911185df76dcafd60b1a506c6d/skills/blender-image-to-3d",
+    "commit": "f5a1a73aad4a75911185df76dcafd60b1a506c6d",
+    "license": "MIT",
+    "mode": "vendored skill, references and scripts; Blender/MCP not installed",
+    "names": [
+      "blender-image-to-3d"
+    ]
+  },
+  {
+    "source": "https://github.com/gokayfem/shader-skills/tree/6b5b79a60355a65126fede68501b22306bfc43be/skills/shader-art-coding",
+    "commit": "6b5b79a60355a65126fede68501b22306bfc43be",
+    "license": "MIT",
+    "mode": "curated core; 25 GLSL modules, search/bundle/check script and selected docs, no full showcase/multipass",
+    "names": [
+      "shader-art-coding"
+    ]
+  },
+  {
+    "source": "https://github.com/amirmushichge/anime-game-builder/tree/d3e30c90ae91101a1921ee198ed43960171126f7",
+    "commit": "d3e30c90ae91101a1921ee198ed43960171126f7",
+    "license": "not established",
+    "mode": "reference only; no upstream files or screenshots redistributed; independent local anime-town-art skill",
+    "names": []
+  },
+  {
+    "source": "https://github.com/openai/skills/tree/49f948faa9258a0c61caceaf225e179651397431/skills/.curated/playwright-interactive",
+    "commit": "49f948faa9258a0c61caceaf225e179651397431",
+    "license": "Apache-2.0 notice files present",
+    "mode": "deferred alternative; avoid duplicate browser workflow",
+    "names": []
+  }
+]
