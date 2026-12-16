@@ -2,10 +2,29 @@
   "goal": "ارتقای گرافیک مبارزان، خودروها و محله‌ها، سپس انیمیشن و گیم‌پلی",
   "profile": "DEEP",
   "baseline": "57774eafc0b7f7a6e96fe30787281b9ed5dea437",
-  "phase": "F2 — verified visual baseline and source rights",
+  "phase": "F3.1 — character silhouettes and verified rig pipeline",
   "acceptance": "Four new silhouettes on licensed rigs, varied moving and drivable vehicles, readable districts, responsive combat and lessons on touch and keyboard. Validate ten GLBs, save compatibility, browser and packages.",
-  "changed": ["docs/screens/v05", ".astral"],
-  "tests": ["tests/gallery.py baseline FA pass", "Studio idle and Sunspire browser captures", "tests/benchmark.py bay, production 0.4.1, 800x420 touch emulation, quality 0, 36 frames, 82 mean draws, 166.7 ms p95 in software Chromium"],
-  "blockers": ["No physical phone or laptop benchmark"],
-  "next": "ابتدا مدل‌های آیریس، رکس، بران و نوا را با پین‌های ثبت‌شده بساز. سپس خودروها و محله‌ها و در آخر گیم‌پلی را تکمیل کن. پس از تغییر نسخهٔ قابل‌بازی بسته‌های قابل‌حمل را بازسازی کن."
+  "changed": [
+    "scripts/avatars.py",
+    "scripts/companions.py",
+    "public/assets",
+    "src/characters",
+    "src/animation/pose.ts",
+    "src/rendering/studio.ts",
+    "tests/visual.py",
+    "docs/UPGRADE-05.md"
+  ],
+  "tests": [
+    "npm run avatars including 10 GLB validations, no errors or warnings",
+    "npm test 15/15",
+    "npm run build",
+    "npm run smoke",
+    "tests/poses.py ten rigs, grips and feet",
+    "tests/combo.py 3/3",
+    "tests/visual.py 19 frames"
+  ],
+  "blockers": [
+    "No physical phone or laptop benchmark"
+  ],
+  "next": "خودروهای کنِی را پس از ثبت ورودی‌ها آماده کن، چرخ و چراغ‌ها را در سه ناحیه بیازما و انسداد دوربین کنار سایه‌بان شهر ساعت را اصلاح کن. راهنمای ادامه در docs/UPGRADE-05.md است. خروجی انتشار پس از تکمیل مراحل بازسازی می‌شود."
 }

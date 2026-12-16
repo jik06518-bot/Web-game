@@ -1,0 +1,86 @@
+"""Save matched WebGL frames on Vite. No scene hooks are installed in production."""
+import os
+import shutil
+from pathlib import Path
+from playwright.sync_api import sync_playwright
+
+out = Path(os.environ.get("SHOT_DIR", "/tmp/astral/visual"))
+out.mkdir(exist_ok=True, parents=True)
+errors = []
+with sync_playwright() as pw:
+    browser = pw.chromium.launch(executable_path=shutil.which("chromium"),
+                                 args=["--no-sandbox", "--enable-unsafe-swiftshader"])
+    page = browser.new_page(viewport={"width": 960, "height": 540}, has_touch=True, is_mobile=True)
+    page.set_default_timeout(90000)
+    page.on("pageerror", lambda e: errors.append(str(e)))
+    page.on("requestfailed", lambda r: errors.append(r.url[:150]))
+    page.on("console", lambda m: errors.append(m.text[:900]) if m.type == "error" else None)
+    page.goto(os.getenv("DEV_URL", "http://localhost:5173/"))
+    page.evaluate("""async ([quality,fa]) => {
+      const {Game}=await import('/src/core/game.ts');
+      const {cfg}=await import('/src/save/profile.ts');
+      const {defaultJobs}=await import('/src/config/catalog.ts');
+      const {startGear}=await import('/src/config/kit.ts');
+      Object.assign(cfg,{quality,fa,sound:false,shake:0});
+      document.documentElement.dir=fa?'rtl':'ltr';
+      document.body.className='playing';
+      const ui=document.querySelector('#ui');
+      ui.replaceChildren();
+      const g=window.game=new Game(document.querySelector('#screen'),ui,()=>{},()=>{});
+      g.renderer.setAnimationLoop(null);
+      // Advance the actual fixed-step game without rasterizing intermediate frames.
+      window.advance=n=>{
+        const render=g.renderer.render;
+        g.renderer.render=()=>{};
+        try { for(let i=0;i<n;i++)g.frame(g.last+1000/60+.001); }
+        finally { g.renderer.render=render; }
+      };
+      window.actor=(character,foe=1)=>{
+        const job=defaultJobs[character];
+        Object.assign(cfg,{character,job,gear:startGear[job],foe});
+      };
+      window.capture=()=>{
+        const info=g.renderer.info;
+        g.frame(g.last+1000/60+.001);
+        if(!info.render.calls || !info.render.triangles)throw Error('No geometry');
+        return [info.render.calls,info.render.triangles];
+      };
+    }""", [int(os.getenv("QUALITY", "2")), os.getenv("LOCALE", "fa") == "fa"])
+
+    def shot(label, script="", crop=False):
+        counts = page.evaluate("async()=>{" + script + ";return capture()}")
+        clip = dict(x=460, y=0, width=478, height=540) if crop else None
+        page.screenshot(path=out / (label + ".jpg"), clip=clip, quality=96)
+        assert not errors, errors
+        print(label, *counts, flush=True)
+
+    if not os.getenv("WORLD_ONLY"):
+        for i in (3, 4, 5, 6):
+            page.evaluate("""async id=>{
+              actor(id);await game.preview();
+              game.studio.full=true;game.studio.compose(id);capture()
+            }""", i)
+            shot(str(i)+"front", "game.studio.angle=-.32", True)
+            shot(str(i)+"back", "game.studio.angle=2.68", True)
+        for player, enemy in [(3, 6), (5, 4)]:
+            shot("duel-"+str(player), f"actor({player},{enemy});await game.start(4);"
+                 "game.p.p.z=1.25;game.battle.enemy.p.z=-1.25;advance(165)")
+    for mode in (1, 10, 11):
+        shot("arrival-"+str(mode), f"actor(0);await game.start({mode});advance(180)")
+        shot("street-"+str(mode), """
+          const g=game;
+          g.p.p.set(0,0,game.mode===1?0:6);
+          g.camera.yaw=g.mode===1?.32:0;g.camera.pitch=.07;
+          g.camera.update(g.p,null,1);advance(30)
+        """)
+        shot("drive-"+str(mode), """
+          const g=game,car=g.garage.cars[0];
+          g.p.p.copy(car.position);g.p.p.x-=1.5;
+          g.input.press('KeyG');advance(2);g.input.down.clear();
+          if(!g.garage.active)throw Error('Missed car');
+          g.camera.yaw=.86;g.camera.manual=3;g.camera.pitch=.22;
+          advance(50)
+        """)
+    page.evaluate("game.stop()")
+    assert not errors, errors
+    browser.close()

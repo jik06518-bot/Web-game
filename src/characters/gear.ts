@@ -110,9 +110,26 @@ export class Kit {
     g.clear();
     this.last = index;
     if (!index) return;
+    const gold = 0xffbd54;
     if (index === 1) {
       part(g, "band", night, 0, 0, 0, 0.045, 0.36, 0.045);
-      part(g, "prism", 0xffc14b, 0, 0.135, 0, 0.092, 0.093, 0.37);
+      part(g, "prism", gold, 0, 0.135, 0, 0.092, 0.093, 0.37);
+      part(g, "prism", gold, 0, -0.176, 0, 0.09, 0.16, 0.09);
+      part(g, "ring", gold, 0, 0.155, 0, 0.18, 0.18, 0.18).rotation.y =
+        Math.PI / 2;
+      for (const s of [-1, 1]) {
+        part(
+          g,
+          "prism",
+          gold,
+          0,
+          0.196,
+          0.127 * s,
+          0.052,
+          0.224,
+          0.06,
+        ).rotation.x = 0.53 * s;
+      }
       part(g, "prism", c, 0, 0.771, 0, 0.052, 1.42, 0.155, true);
       part(g, "prism", white, 0.009, 0.73, 0.02, 0.055, 1.22, 0.076, true);
     } else if (index === 2 || index === 3) {
@@ -148,11 +165,53 @@ export class Kit {
         0.042,
       );
       if (index === 4) {
-        part(g, "ring", 0xffcf5a, 0, 0.87, 0, 0.35, 0.35, 0.35).rotation.y =
-          Math.PI / 2;
+        part(g, "ring", gold, 0, 0.87, 0, 0.36, 0.36, 0.36);
+        part(g, "ring", white, 0, 0.87, 0, 0.28, 0.28, 0.28).rotation.y = 0.72;
+        for (const side of [-1, 1]) {
+          part(
+            g,
+            "prism",
+            gold,
+            side * 0.162,
+            0.96,
+            0,
+            0.071,
+            0.227,
+            0.07,
+          ).rotation.z = -side * 0.49;
+        }
+        part(g, "prism", gold, 0, 0.685, 0, 0.105, 0.215, 0.105);
+        part(g, "prism", gold, 0, -0.702, 0, 0.088, 0.2, 0.088);
         part(g, "prism", c, 0, 0.87, 0, 0.14, 0.29, 0.14, true);
       } else {
-        part(g, "box", steel, 0, 0.62, 0, 0.3, 0.28, 0.59);
+        part(g, "box", night, 0, 0.62, 0, 0.3, 0.28, 0.59);
+        part(g, "band", gold, 0, 0.41, 0, 0.1, 0.21, 0.1);
+        for (const s of [-1, 1]) {
+          part(g, "box", gold, 0, 0.62, s * 0.16, 0.32, 0.31, 0.024);
+          part(
+            g,
+            "ring",
+            gold,
+            s * 0.152,
+            0.62,
+            0,
+            0.19,
+            0.19,
+            0.19,
+          ).rotation.y = Math.PI / 2;
+          part(
+            g,
+            "prism",
+            0xff6e24,
+            s * 0.16,
+            0.62,
+            0,
+            0.045,
+            0.137,
+            0.096,
+            true,
+          );
+        }
         for (const s of [-1, 1])
           part(g, "box", c, 0, 0.62, s * 0.244, 0.326, 0.3, 0.045, true);
       }
@@ -178,9 +237,22 @@ export class Kit {
         ? -1.07 + 3.46 * u
         : a.guard
           ? 0.2
-          : 2.13;
+          : a.gear === 4
+            ? 0.18
+            : a.gear === 5
+              ? 0.79
+              : 1.91;
     const blend = 1 - Math.exp(-dt * (swing ? 33 : 15));
     g.rotation.x += (angle - g.rotation.x) * blend;
-    g.rotation.z += ((swing ? -1.24 + 2.7 * u : 0.34) - g.rotation.z) * blend;
+    g.rotation.z +=
+      ((swing
+        ? -1.24 + 2.7 * u
+        : a.gear === 4
+          ? 0.18
+          : a.gear === 5
+            ? 0.39
+            : 0.34) -
+        g.rotation.z) *
+      blend;
   }
 }

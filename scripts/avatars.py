@@ -1,4 +1,4 @@
-"""Repack the six pinned CC0 models. Requires Python, NumPy and Pillow."""
+"""Repack the nine pinned CC0 models. Requires Python, NumPy and Pillow."""
 import io, json, struct, hashlib, urllib.request, collections
 from pathlib import Path
 import numpy as np
@@ -15,6 +15,32 @@ models = [
  ('kael','Sakurada_Fumiriya','d8fb05f33e377df028cb6b9d58c441ce68326c41fa23f6c735d40c65ae3dc710'),
  ('ryn','Sendagaya_Shino','1e177c1a7b14f783a9c48395831db8616260d3bddd4154cb2784b779adca49b5'),
  ('sora','Victoria_Rubin','b1372131bdbf233f46320146d565f342a7e4f6f4b8f2aefb301f1a283ec07e1e')]
+manifest = json.loads((ROOT / 'ASSET_MANIFEST.json').read_text())
+for entry in manifest['assets']:
+    label = Path(entry.get('files', [''])[0]).stem
+    if label in ('barbarian', 'mage', 'knight'):
+        models.append((label, Path(entry['source']).stem, entry['sha256']))
+
+def restyle_bran(pos, label):
+    """Sculpt the existing skinned mesh in bind space, retaining joints and hand anchors."""
+    out = pos.copy()
+    x, y, z = pos.T
+    width = np.abs(x)
+    if 'HAIR' in label:
+        crest = np.clip((y - 1.72) * 5, 0, 1)
+        out[:, 1] += crest * (.042 - width * .22)
+        out[:, 2] += crest * .069
+        out[:, 0] *= 1.1
+    elif 'Face' not in label and 'Eye' not in label:
+        # Tapered upper torso and back, thick sleeves, flared boots and thighs.
+        chest = np.exp(-((y - 1.458) / .23)**2) * np.clip((1.66 - y) * 15, 0, 1)
+        arm = np.clip((width - .17) * 9, 0, 1) * np.clip((.65 - width) * 6, 0, 1)
+        mass = .18 + chest * .39
+        out[:, 0] *= 1 + mass * np.clip((.54 - width) / .32, 0, 1)
+        out[:, 2] *= 1 + mass + arm * .27
+        out[:, 1] += (y - 1.52) * arm * .64
+    return out
+
 types = {5121:'u1',5123:'<u2',5125:'<u4',5126:'<f4'}
 def convert(name,source,sha):
     path = CACHE / (source+'.vrm')
@@ -85,6 +111,18 @@ def convert(name,source,sha):
             joints[weights==0]=0
             for attr,index in first['attributes'].items():
                 a=array(index)[verts]
+                if name=='barbarian' and attr=='POSITION':
+                    a=restyle_bran(a,doc['materials'][mat]['name'])
+                if attr=='NORMAL' and name=='barbarian':
+                    # Recalculate normals from the reshaped triangles.
+                    a=np.zeros_like(a)
+                    points=restyle_bran(array(first['attributes']['POSITION'])[verts],doc['materials'][mat]['name'])
+                    tri=idx.reshape(-1,3)
+                    v0,v1,v2=points[tri].transpose(1,0,2)
+                    faces=np.cross(v1-v0,v2-v0)
+                    for col in tri.T:np.add.at(a,col,faces)
+                    degenerate=np.linalg.norm(a,axis=1)<1e-7
+                    a[degenerate]=array(index)[verts][degenerate]
                 if attr=='NORMAL':a=a/np.maximum(np.linalg.norm(a,axis=1,keepdims=True),1e-8)
                 if attr=='WEIGHTS_0':a=weights
                 if attr=='JOINTS_0':a=joints
@@ -99,7 +137,11 @@ def convert(name,source,sha):
         m['primitives']=out
     for n in doc['nodes']:
         if n['name']=='Hairs':doc['scenes'][0]['nodes'].extend(n.pop('children',[]))
-    for skin in doc['skins']:skin['inverseBindMatrices']=store(array(skin['inverseBindMatrices']))
+    for skin in doc['skins']:
+        # HairSample VRMs designate Head for the face, but list the entire rig.
+        if name in ('knight', 'mage'):
+            skin['skeleton']=next(i for i,n in enumerate(doc['nodes']) if n['name']=='Root')
+        skin['inverseBindMatrices']=store(array(skin['inverseBindMatrices']))
     buf.extend(bytes(-len(buf)%4))
     gltf={k:doc[k] for k in ['nodes','scenes','meshes','skins']}
     gltf.update(asset=dict(version='2.0',generator='Astral Atelier',copyright=('CC0 • ' if name in ['lyra','nell'] else 'pixiv Inc. CC0 • ')+source),scene=0,

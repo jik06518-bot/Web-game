@@ -13,18 +13,21 @@ export class Companion {
   previousTimer = 0;
   clips = new Map<string, T.AnimationClip>();
   kit: Kit;
-  robot: boolean;
+
+  private lens = new T.Mesh(
+    new T.SphereGeometry(0.093, 16, 10),
+    new T.MeshBasicMaterial({ color: 0x5dffff }),
+  );
   meshes: T.Mesh<T.BufferGeometry, T.MeshStandardMaterial>[] = [];
   constructor(
     private a: Fighter,
     src: GLTF,
   ) {
     const model = clone(src.scene);
-    this.robot = a.id === 4;
+
     model.traverse((o) => {
       if (!(o instanceof T.Mesh)) return;
-      if (!this.robot && !/^(Knight|Barbarian|Mage)_/.test(o.name))
-        o.visible = false;
+
       o.frustumCulled = false;
       o.material = o.material.clone();
       o.material.onBeforeCompile = (
@@ -33,6 +36,11 @@ export class Companion {
         shader.fragmentShader = shader.fragmentShader.replace(
           "#include <opaque_fragment>",
           `
+          vec3 paint=outgoingLight;
+          float teal=smoothstep(.004,.075,paint.g-paint.r);
+          float orange=smoothstep(.008,.18,paint.r-paint.g);
+          outgoingLight=mix(paint*vec3(.71,.97,1.27),vec3(.011,.104,.35)+vec3(.02,.48,.82)*paint.g,teal);
+          outgoingLight=mix(outgoingLight,vec3(.4,.142,.006)+paint*vec3(1.2,.84,.36),orange);
           float facing=max(0.,dot(normal,normalize(vViewPosition)));
           float key=dot(normal,normalize(vec3(.64,.72,.48)));
           vec3 tone=mix(vec3(.59,.68,.94),vec3(1.11,1.05,1.),smoothstep(.0,.04,key));
@@ -47,12 +55,15 @@ export class Companion {
     });
     this.mixer = new T.AnimationMixer(model);
     for (const clip of src.animations) this.clips.set(clip.name, clip);
+    // Measure Nova in the same idle pose used by the mixer, not the wide bind pose.
+    this.mixer.clipAction(this.clips.get("Idle")!).play();
+    this.mixer.update(0);
     const bbox = new T.Box3();
     model.updateMatrixWorld(true);
     model.traverseVisible((o) => {
-      if (o instanceof T.Mesh) bbox.union(new T.Box3().setFromObject(o));
+      if (o instanceof T.Mesh) bbox.union(new T.Box3().setFromObject(o, true));
     });
-    const size = 2.14 / (bbox.max.y - bbox.min.y);
+    const size = 2.01 / (bbox.max.y - bbox.min.y);
     const pivot = new T.Group();
     pivot.scale.setScalar(size);
     pivot.position.y = -bbox.min.y * size;
@@ -61,97 +72,65 @@ export class Companion {
     this.root.add(pivot);
     this.root.rotation.y = Math.PI;
     a.root.add(this.root);
-    const hand = model.getObjectByName(this.robot ? "Palm2R" : "handslotr");
+    const hand = model.getObjectByName("PalmIR");
     if (!hand) throw Error("Missing grip on character " + a.id);
+    this.lens.position.set(0, 0.34, 0.296);
+    this.lens.scale.z = 0.55;
+    model.getObjectByName("Head")!.add(this.lens);
     this.kit = new Kit(a, { J_Bip_R_Hand: hand });
     this.update(0, 0.01);
   }
   update(_time: number, dt: number) {
     const a = this.a,
-      k = a.action,
-      r = this.robot;
-    let name =
-        r || a.job === 1
-          ? "Idle"
-          : a.gear === 1
-            ? "2H_Melee_Idle"
-            : "Unarmed_Idle",
+      k = a.action;
+    let name = "Idle",
       loop = true;
     if (a.dead) {
-      name = r ? "Death" : "Death_A";
+      name = "Death";
       loop = false;
-    } else if (a.stun) name = r ? "No" : !a.stamina ? "Block_Hit" : "Hit_A";
-    else if (k === "win") name = r ? "Dance" : "Cheer";
-    else if (a.guard) name = r ? "Standing" : "Blocking";
-    else if (!r && k === "vault") name = "Jump_Full_Long";
-    else if (!r && k === "dash") {
-      const side =
-        a.v.x * Math.cos(a.root.rotation.y) -
-        a.v.z * Math.sin(a.root.rotation.y);
-      const forward =
-        a.v.x * Math.sin(a.root.rotation.y) +
-        a.v.z * Math.cos(a.root.rotation.y);
-      name =
-        Math.abs(side) > Math.abs(forward)
-          ? side > 0
-            ? "Dodge_Left"
-            : "Dodge_Right"
-          : forward > 0
-            ? "Dodge_Forward"
-            : "Dodge_Backward";
-    } else if (!r && k === "burst" && (a.job === 5 || a.job === 6))
-      name = "2H_Melee_Attack_Spin";
-    else if (k === "dash" || k === "vault" || k === "pursue")
-      name = r ? "WalkJump" : "Dodge_Forward";
-    else if (a.charge || k === "form") name = r ? "Yes" : "Spellcasting";
-    else if (k === "beam" || k === "burst")
-      name = r ? "Punch" : "Spellcast_Long";
-    else if (k === "orb")
-      name = r ? "Punch" : a.gear === 4 ? "Spellcast_Shoot" : "1H_Ranged_Shoot";
-    else if (["left", "right", "kick", "slam", "launch"].includes(k)) {
-      name = r
-        ? "Punch"
-        : a.gear === 1 || a.gear === 5
-          ? k === "left"
-            ? "1H_Melee_Attack_Slice_Diagonal"
-            : "1H_Melee_Attack_Chop"
-          : k === "kick" || k === "slam"
-            ? "Unarmed_Melee_Attack_Kick"
-            : "Unarmed_Melee_Attack_Punch_" + (k === "left" ? "A" : "B");
-    } else if (!r && k === "land") name = "Jump_Land";
-    else if (!r && !a.wall && !a.flight && !a.ground && a.v.y > 6)
-      name = "Jump_Start";
-    else if (!a.wall && (a.flight || !a.ground))
-      name = r ? "Jump" : "Jump_Idle";
-    else if (a.pace > 0.16)
-      name = r
-        ? "Running"
-        : a.pace < 0.52
-          ? "Walking_A"
-          : a.v.length() > 14
-            ? "Running_B"
-            : "Running_A";
-    if (k && k !== "win" && !a.stun) loop = false;
+    } else if (a.stun) {
+      name = a.v.y > 2 ? "HitRecieve_2" : "HitRecieve_1";
+      loop = false;
+    } else if (k === "win") name = "Dance";
+    else if (a.guard || a.charge) name = "Shoot";
+    else if (k === "form") name = "Yes";
+    else if (k === "orb" || k === "beam") name = "Shoot";
+    else if (k === "kick" || k === "slam") name = "Kick";
+    else if (k === "burst" || k === "launch" || k === "left")
+      name = "SwordSlash";
+    else if (k === "right") name = "Punch";
+    else if (
+      k === "pursue" ||
+      k === "dash" ||
+      k === "vault" ||
+      a.flight ||
+      (!a.ground && !a.wall)
+    )
+      name = "Jump";
+    else if (a.pace > 0.16) name = a.pace < 0.52 ? "Walk" : "Run";
+    if (k && k !== "win") loop = false;
     const clip = this.clips.get(name)!;
     const next = this.mixer.clipAction(clip);
     const restart =
       k && (this.previousKey !== k || a.timer > this.previousTimer);
     this.previousKey = k;
     this.previousTimer = a.timer;
-    if (next === this.current && restart) next.reset().play();
+    if (next === this.current && (restart || (loop && next.paused)))
+      next.reset().play();
     if (next !== this.current) {
       const fade = k ? Math.min(0.09, a.duration * 0.3) : 0.19;
       next.reset().play();
       next.setEffectiveWeight(1);
       if (this.current) next.crossFadeFrom(this.current, fade, false);
-      next.setLoop(loop ? T.LoopRepeat : T.LoopOnce, loop ? Infinity : 1);
-      next.clampWhenFinished = !loop;
+
       this.current = next;
     }
+    next.setLoop(loop ? T.LoopRepeat : T.LoopOnce, loop ? Infinity : 1);
+    next.clampWhenFinished = !loop;
     next.timeScale =
       k && a.duration
-        ? Math.min(4, clip.duration / a.duration)
-        : name.startsWith("Running")
+        ? clip.duration / a.duration
+        : name === "Run"
           ? 1.08 + Math.min(0.5, a.v.length() / 64)
           : 1;
     this.mixer.update(dt);
@@ -160,9 +139,15 @@ export class Companion {
         m.material.emissive
           .set(a.color)
           .multiplyScalar(a.flash * 5 + a.form * 0.033);
+    this.lens.material.color.set(
+      a.form ? a.color : a.strike ? 0xff4466 : 0x56ffff,
+    );
+    this.lens.scale.y = 0.79 + 0.14 * Math.sin(_time * 3.7);
     this.kit.update(dt);
   }
   dispose() {
+    this.lens.geometry.dispose();
+    this.lens.material.dispose();
     this.mixer.stopAllAction();
     this.mixer.uncacheRoot(this.mixer.getRoot());
     for (const m of this.meshes) {

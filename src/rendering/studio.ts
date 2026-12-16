@@ -113,7 +113,15 @@ export class Studio extends T.Scene {
       narrow = cam.aspect <= 1;
     const close = isHumanoid(id),
       height = this.full ? 1.1 : close ? (id === 7 ? 1.74 : 1.65) : 1.53;
-    const radius = this.full ? 3.95 : close ? (id === 7 ? 1.95 : 1.63) : 2.99;
+    const radius = this.full
+      ? [3, 4, 5, 6].includes(id)
+        ? 4.64
+        : 3.95
+      : close
+        ? id === 7
+          ? 1.95
+          : 1.63
+        : 2.99;
     cam.position.set(0, height + 0.11, radius * (narrow ? 2.08 : 1));
     cam.lookAt(0, height, 0);
     cam.setViewOffset(

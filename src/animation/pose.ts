@@ -165,6 +165,20 @@ export function pose(a: Fighter, time: number, dt: number) {
       spread = M.lerp(spread, loose ? 0.34 : left ? 0.25 : 0.31, w);
       inward = loose ? 0 : (left ? 0.12 : 0.34) * w;
     }
+    if (ready && !braced && !a.npc && !rise) {
+      if (a.id === 6 || a.id === 5) {
+        // Guard the breastplate without folding the forearm through the chest.
+        arm = M.lerp(arm, s > 0 ? -0.39 : 0.13, ready);
+        spread = M.lerp(spread, s > 0 ? 0.55 : 0.48, ready);
+        elbow = M.lerp(elbow, s > 0 ? -1.44 : -0.78, ready);
+        inward = 0.12;
+      }
+      if (a.gear === 4 && s < 0) {
+        arm = M.lerp(arm, -0.06, ready);
+        elbow = M.lerp(elbow, -1.14, ready);
+        spread = M.lerp(spread, 0.42, ready);
+      }
+    }
     if (guard) {
       arm = -0.66;
       elbow = -1.98;

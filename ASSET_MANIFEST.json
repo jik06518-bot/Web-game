@@ -87,37 +87,41 @@
       "files": [
         "public/assets/knight.glb"
       ],
-      "source": "https://raw.githubusercontent.com/KayKit-Game-Assets/KayKit-Character-Pack-Adventures-1.0/672074b73ba276876a19e8816ecdc5241817ab47/addons/kaykit_character_pack_adventures/Characters/gltf/Knight.glb",
-      "version": "Adventurers 1.0 @ 672074b7",
-      "license": "CC0 1.0 Kay Lousberg https://github.com/KayKit-Game-Assets/KayKit-Character-Pack-Adventures-1.0/blob/672074b73ba276876a19e8816ecdc5241817ab47/LICENSE.txt",
-      "changes": "Selected 23 source clips and rescaled at runtime. SHA256 pins in scripts/companions.py"
+      "source": "https://raw.githubusercontent.com/madjin/vrm-samples/e16eb187100149a315ad92c3c9968f1d5baa6c7d/vroid/beta/HairSample_Male.vrm",
+      "version": "VRoid Studio beta @ e16eb187100149a315ad92c3c9968f1d5baa6c7d",
+      "license": "CC0, verified VRM meta and madjin/vrm-samples README, VRoid beta",
+      "changes": "Rex, fitted plate, heraldic cape, gold trim, humanoid rig.",
+      "sha256": "7aeca142dabbc26ba0f5b9c998c8f3cb6df341287d67788427ac837223785a3f"
     },
     {
       "files": [
         "public/assets/barbarian.glb"
       ],
-      "source": "https://raw.githubusercontent.com/KayKit-Game-Assets/KayKit-Character-Pack-Adventures-1.0/672074b73ba276876a19e8816ecdc5241817ab47/addons/kaykit_character_pack_adventures/Characters/gltf/Barbarian.glb",
-      "version": "Adventurers 1.0 @ 672074b7",
-      "license": "CC0 1.0 Kay Lousberg https://github.com/KayKit-Game-Assets/KayKit-Character-Pack-Adventures-1.0/blob/672074b73ba276876a19e8816ecdc5241817ab47/LICENSE.txt",
-      "changes": "Selected 23 source clips and rescaled at runtime. SHA256 pins in scripts/companions.py"
+      "source": "https://raw.githubusercontent.com/madjin/vrm-samples/e16eb187100149a315ad92c3c9968f1d5baa6c7d/vroid/beta/Sakurada_Fumiriya.vrm",
+      "version": "VRoid Studio beta @ e16eb187100149a315ad92c3c9968f1d5baa6c7d",
+      "license": "CC0, verified VRM meta and madjin/vrm-samples README, VRoid beta",
+      "changes": "Bran, heavyweight reshaping of body, jacket, arms and hair. Separate GLB, animated bracers.",
+      "sha256": "d8fb05f33e377df028cb6b9d58c441ce68326c41fa23f6c735d40c65ae3dc710"
     },
     {
       "files": [
         "public/assets/mage.glb"
       ],
-      "source": "https://raw.githubusercontent.com/KayKit-Game-Assets/KayKit-Character-Pack-Adventures-1.0/672074b73ba276876a19e8816ecdc5241817ab47/addons/kaykit_character_pack_adventures/Characters/gltf/Mage.glb",
-      "version": "Adventurers 1.0 @ 672074b7",
-      "license": "CC0 1.0 Kay Lousberg https://github.com/KayKit-Game-Assets/KayKit-Character-Pack-Adventures-1.0/blob/672074b73ba276876a19e8816ecdc5241817ab47/LICENSE.txt",
-      "changes": "Selected 23 source clips and rescaled at runtime. SHA256 pins in scripts/companions.py"
+      "source": "https://raw.githubusercontent.com/madjin/vrm-samples/e16eb187100149a315ad92c3c9968f1d5baa6c7d/vroid/beta/HairSample_Female.vrm",
+      "version": "VRoid Studio beta @ e16eb187100149a315ad92c3c9968f1d5baa6c7d",
+      "license": "CC0, verified VRM meta and madjin/vrm-samples README, VRoid beta",
+      "changes": "Iris, celestial mantle, dress panels, hat and staff on humanoid rig.",
+      "sha256": "adfd242317aaabc773f31f7fff7b013979fbb5baa47e97427a78913d9cb4e979"
     },
     {
       "files": [
         "public/assets/robot.glb"
       ],
-      "source": "https://raw.githubusercontent.com/mrdoob/three.js/r187/examples/models/gltf/RobotExpressive/RobotExpressive.glb",
-      "version": "three.js r187",
-      "license": "CC0 1.0 Tomás Laulhé (Quaternius), Don McCurdy https://github.com/mrdoob/three.js/blob/r187/examples/models/gltf/RobotExpressive/README.md",
-      "changes": "Normalized hand weights, runtime scale and clip selection. See scripts/companions.py"
+      "source": "https://raw.githubusercontent.com/trebeljahr/quaternius-showcase/e47a86cdc6a7c57ea8c8e515602953da2e24c50e/public/glb/mech_pack/George.glb",
+      "version": "Animated Mech Pack @ e47a86cdc6a7c57ea8c8e515602953da2e24c50e",
+      "license": "CC0 1.0, Quaternius https://quaternius.com/packs/animatedmech.html",
+      "changes": "Nova, repacked color atlas, material treatment and in-game action timing on the source skeleton.",
+      "sha256": "5daaf45a3b467dcae1fb0246b1a2edd875189cef5381fff8973028793f1bb69c"
     },
     {
       "files": [
@@ -184,6 +188,17 @@
       ],
       "source": "Original procedural artwork for Astral Break",
       "version": "1",
+      "license": "First-party project code and graphics"
+    },
+    {
+      "files": [
+        "src/characters/atelier.ts",
+        "src/characters/regalia.ts",
+        "src/characters/avatar.ts",
+        "src/characters/companion.ts"
+      ],
+      "source": "Original Astral Break costume, shader and rig adaptations for the credited models",
+      "version": "0.5.0",
       "license": "First-party project code and graphics"
     }
   ]

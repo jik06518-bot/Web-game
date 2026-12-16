@@ -141,7 +141,7 @@ function render(next: string) {
   if (page === "credits")
     dialog(
       t("Credits", "سازندگان"),
-      `<h3>Astral Break</h3><p>${t("CC0 avatars by pixiv Inc., Kay Lousberg, Quaternius and Don McCurdy. Illustrations created with OpenAI.", "مدل‌های سه‌بعدی از پیکسیو، کی لاوسبرگ، کواترنیوس و دان مک‌کردی با مجوز CC0 دریافت شده‌اند. تصویرسازی با OpenAI.")}</p><p>Three.js · Lucide<br>Anton · Barlow Condensed · Vazirmatn</p><p><a target="_blank" href="./licenses.txt">${t("Open source licenses", "مجوزها")}</a></p>`,
+      `<h3>Astral Break</h3><p>${t("CC0 avatars by pixiv Inc. and Quaternius. Illustrations created with OpenAI.", "مدل‌های سه‌بعدی از پیکسیو و کواترنیوس با مجوز CC0 دریافت شده‌اند. تصویرسازی با OpenAI.")}</p><p>Three.js · Lucide<br>Anton · Barlow Condensed · Vazirmatn</p><p><a target="_blank" href="./licenses.txt">${t("Open source licenses", "مجوزها")}</a></p>`,
     );
   if (page === "controls")
     dialog(
@@ -368,7 +368,7 @@ async function action(a: string) {
         ui.innerHTML = "";
         modal.innerHTML = "";
         await g.preview();
-        ui.innerHTML = `<div class="select">${btn("home", "ArrowLeft", t("Back", "بازگشت"), "tool")}<h2>${names(cfg.character)}</h2><h3>${t(r[2], r[3])}${isHumanoid(cfg.character) ? " · " + (cfg.character ? t("Female", "زن") : t("Male", "مرد")) : ""}</h3>
+        ui.innerHTML = `<div class="select">${btn("home", "ArrowLeft", t("Back", "بازگشت"), "tool")}<h2>${names(cfg.character)}</h2><h3>${t(r[2], r[3])}${isHumanoid(cfg.character) ? " · " + ([0, 5, 6].includes(cfg.character) ? t("Male", "مرد") : t("Female", "زن")) : ""}</h3>
 <div class="jobs models">${roster.map((r, i) => `<button data-a="model-${i}" aria-pressed="${cfg.character === i}">${isHumanoid(i) ? names(i) : t(r[2], r[3])}</button>`).join("")}</div><strong class="subtitle">${t("Class", "کلاس مبارزه")}</strong><div class="jobs">${jobs()
           .map(
             ([n], i) =>

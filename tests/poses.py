@@ -15,7 +15,10 @@ with sync_playwright() as pw:
       await fightersReady(...ids);
       return ids.map(id=>{
         const f=new Fighter(id,false,false,[0,2,4,1,3,5,6,6,2,1][id]);
+        f.gear=[0,2,2,4,3,5,1,1,2,4][id];
         let time=0;
+        if([3,5,6].includes(id) && !f.avatar.armor?.isSkinnedMesh) throw Error(id+' lost costume');
+        if(id===4 && f.avatar.clips.size!==20) throw Error('Mech animation set changed');
         function advance(n){
           for(let frame=0;frame<n;frame++){
             f.tick(1/60);
@@ -23,6 +26,12 @@ with sync_playwright() as pw:
             pose(f,time,1/60);
           }
           f.root.updateMatrixWorld(true);
+          if(f.gear){
+            const anchor=f.avatar.kit.joint.J_Bip_R_Hand;
+            const grip=anchor.getWorldPosition(f.p.clone());
+            const prop=f.avatar.kit.prop.getWorldPosition(f.p.clone());
+            if(grip.distanceTo(prop)>.054)throw Error(id+' gear lost wrist anchor');
+          }
           f.root.traverseVisible(node=>{
             if(!node.matrixWorld.elements.every(Number.isFinite)) throw Error(id+' invalid transform '+node.name);
           });

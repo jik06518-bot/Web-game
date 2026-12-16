@@ -138,7 +138,7 @@ export class Game {
     this.p.root.rotation.y = this.studio.angle = isHumanoid(this.p.id)
       ? 0.14
       : -0.31;
-    this.studio.full = !isHumanoid(this.p.id);
+    this.studio.full = [3, 4, 5, 6].includes(this.p.id);
     pose(this.p, 0, 1);
     this.studio.frame(this.p.id);
   }
@@ -177,7 +177,9 @@ export class Game {
       mode === 9
         ? [0, 1, 2, 3, 4, 5, 6, 7]
         : [1, 10, 11].includes(mode)
-          ? humanoidIds.slice(mode === 1 ? 0 : 3, mode === 1 ? 3 : 6)
+          ? mode === 1
+            ? humanoidIds.slice(0, 3)
+            : humanoidIds.slice(3, 6)
           : [3, 4, 8].includes(mode)
             ? [cfg.foe]
             : [0, 1, 2];
