@@ -1,0 +1,11 @@
+{
+  "goal": "ارتقای گرافیک مبارزان، خودروها و محله‌ها، سپس انیمیشن و گیم‌پلی",
+  "profile": "DEEP",
+  "baseline": "57774eafc0b7f7a6e96fe30787281b9ed5dea437",
+  "phase": "F2 — verified visual baseline and source rights",
+  "acceptance": "Four new silhouettes on licensed rigs, varied moving and drivable vehicles, readable districts, responsive combat and lessons on touch and keyboard. Validate ten GLBs, save compatibility, browser and packages.",
+  "changed": ["docs/screens/v05", ".astral"],
+  "tests": ["tests/gallery.py baseline FA pass", "Studio idle and Sunspire browser captures", "tests/benchmark.py bay, production 0.4.1, 800x420 touch emulation, quality 0, 36 frames, 82 mean draws, 166.7 ms p95 in software Chromium"],
+  "blockers": ["No physical phone or laptop benchmark"],
+  "next": "ابتدا مدل‌های آیریس، رکس، بران و نوا را با پین‌های ثبت‌شده بساز. سپس خودروها و محله‌ها و در آخر گیم‌پلی را تکمیل کن. پس از تغییر نسخهٔ قابل‌بازی بسته‌های قابل‌حمل را بازسازی کن."
+}
