@@ -5,6 +5,8 @@ Use `scripts/source_lookup.py --route NAME`; default result 3, add `--limit 8` w
 |---|---|
 | core | Existing Three.js/Vite, Rapier only if physics needed; no duplicate runtime. |
 | movement | Sketchbook Rapier fork, Ecctrl, upgraded Sketchbook; adopt one controller; use others only for complementary improvements. |
+| astral-05 | Sixteen user-selected sources with pinned files in astral-05.md. |
+| ui | ThreeUI, Cinetic, MotionSites and GSAP as lightweight interface references. |
 | combat | Astral Wake for enemy/encounter loop; Skybreak for combos and timing; Power Trip for abilities/feedback. |
 | traversal | Spider-Verse for traversal/camera, Sketchbook for ground motion, Skybreak for flight if needed. |
 | animation | Quaternius 1/2 for reusable rigged clips, existing licensed animation; retarget only required clips. |

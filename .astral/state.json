@@ -2,28 +2,25 @@
   "goal": "بازی اکشن سه‌بعدی با نقش و ظاهر انتخابی، دفاع زمان‌دار، تعامل شهری، زمین و آب و وسایل سواری، پنج محیط و تحویل آفلاین",
   "profile": "DEEP",
   "baseline": "57774eafc0b7f7a6e96fe30787281b9ed5dea437",
-  "phase": "F4.5 — Three replayable lessons, buffered flight and honest charge contests",
+  "phase": "F1.17 — Pin the sixteen requested repositories in Astral, no duplicate imports",
   "acceptance": "Keep existing saves and modes. Check animation, feedback, distinct character kits, street interaction, routes, vehicles, new areas, desktop and touch. Full list in docs/UPGRADE-05.md §13.",
   "changed": [
-    "src/missions/practice.ts",
-    "src/combat/battle.ts",
-    "src/core/game.ts",
-    "src/main.ts",
-    "src/save/profile.ts",
-    "src/ui/hud.ts",
-    "src/ui/hud.css",
-    "tests/practice.py",
-    "docs/screens/v05/practice.jpg"
+    ".agents/skills/astral-game-engine/SKILL.md",
+    ".agents/skills/astral-game-engine/references/astral-05.md",
+    ".agents/skills/astral-game-engine/references/source-catalog.csv",
+    ".agents/skills/astral-game-engine/references/skill-registry.md",
+    ".agents/skills/astral-game-engine/references/route-index.json",
+    ".agents/skills/astral-game-engine/references/routes.md",
+    "tests/sources.py"
   ],
   "tests": [
+    "python3 tests/sources.py 95 unique links, 16 pinned entries",
     "npm test 25/25",
     "npm run build",
-    "production npm run smoke",
-    "tests/practice.py touch FA and keyboard EN",
-    "tests/{parry,combo,cities,motion}.py"
+    "production smoke"
   ],
   "blockers": [
     "No physical phone or laptop benchmark"
   ],
-  "next": "مسیر ۱۶ مخزن را در فهرست محلی آزمایش کن و پروندهٔ شخصیت‌ها، تعامل‌های شهری و آب و خودرو را ادامه بده."
+  "next": "ابتدا قدرت و ابزار اختصاصی، پیش‌نمایش، ظاهر و کنترل‌های فشرده را بساز. در ادامه از بخش‌های ۱۳ و ۱۷ برای گشت شهری، خانه و خدمات، آب، وسایل، پنج منطقه و بسته‌های آفلاین استفاده کن."
 }

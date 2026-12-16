@@ -9,7 +9,9 @@
     "manuelhintermayr/sketchbook-rapier",
     "pmndrs/ecctrl",
     "manuelhintermayr/sketchbook-upgraded",
-    "swift502/Sketchbook"
+    "swift502/Sketchbook",
+    "earthtojake/2.5d",
+    "BenDBSS/Riposte-Frontline-Source"
   ],
   "combat": [
     "rafaelrabl/astral-wake",
@@ -51,7 +53,8 @@
     "Leonxlnx/watershed",
     "Token-Gremlin/natural-disasters",
     "Token-Gremlin/gremlin-church",
-    "Token-Gremlin/summer-haven"
+    "Token-Gremlin/summer-haven",
+    "bhavani2-c/staubbach-falls"
   ],
   "vehicles": [
     "manuelhintermayr/sketchbook-rapier",
@@ -65,7 +68,8 @@
   "physics": [
     "dimforge/rapier/tree/master/typescript",
     "gkjohnson/three-mesh-bvh",
-    "alan313313/small-magic"
+    "alan313313/small-magic",
+    "dimforge/rapier.js"
   ],
   "ai": [
     "isaac-mason/recast-navigation-js",
@@ -76,7 +80,8 @@
     "gokayfem/glsl-studies",
     "threejs.org/examples",
     "pmndrs/postprocessing",
-    "gokayfem/shader-skills"
+    "gokayfem/shader-skills",
+    "MengTo/Skills"
   ],
   "asset-pipeline": [
     "donmccurdy/glTF-Transform",
@@ -102,7 +107,9 @@
     "action-3d.",
     "vespers-requiem.",
     "astrocade.com/",
-    "awesome-gpt-6.3-astra"
+    "awesome-gpt-6.3-astra",
+    "MartinDelophy/awesome-gpt-6-astra",
+    "theolundqvist/frontier-games"
   ],
   "2d": [],
   "vegetation": [
@@ -117,9 +124,36 @@
   ],
   "specialist-skills": [
     "amirmushichge/anime-game-builder",
-    "gokayfem/shader-skills"
+    "gokayfem/shader-skills",
+    "MengTo/Skills",
+    "Leonxlnx/cinetic",
+    "Motionsites-AI/claude-skill"
   ],
   "farming": [
     "maxliebscher/weedsjs"
+  ],
+  "ui": [
+    "MengTo/threeui",
+    "Leonxlnx/cinetic",
+    "Motionsites-AI/claude-skill",
+    "greensock/GSAP"
+  ],
+  "astral-05": [
+    "MengTo/Skills",
+    "MengTo/threeui",
+    "millZach/skybreak",
+    "Leonxlnx/Strada",
+    "Leonxlnx/cinetic",
+    "Motionsites-AI/claude-skill",
+    "bhavani2-c/staubbach-falls",
+    "earthtojake/2.5d",
+    "sepehr071/sunflower-drive",
+    "BenDBSS/Riposte-Frontline-Source",
+    "MartinDelophy/awesome-gpt-6-astra",
+    "theolundqvist/frontier-games",
+    "mrdoob/three.js",
+    "blender/blender",
+    "dimforge/rapier.js",
+    "greensock/GSAP"
   ]
 }
