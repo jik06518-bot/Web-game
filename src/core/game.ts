@@ -1,3 +1,5 @@
+import { Showcase } from "../animation/showcase";
+import { gearName } from "../config/skills";
 import { Practice } from "../missions/practice";
 import { CityGuide } from "../ui/guide";
 import { prepareSky } from "../world/sky";
@@ -50,6 +52,7 @@ export class Game {
   battle!: Battle;
   active = false;
   show = false;
+  display?: Showcase;
   time = 0;
   mode = 0;
   wave = 0;
@@ -130,6 +133,18 @@ export class Game {
     this.shards.forEach((m) => this.scene.remove(m));
     this.shards = [];
     this.effects.tick(999);
+    this.display = undefined;
+    if (this.effects.root.parent !== this.scene)
+      this.scene.add(this.effects.root);
+  }
+  demonstrate(air = false) {
+    if (!this.show) return;
+    const a = this.p;
+    this.studio.full = true;
+    this.studio.compose(a.id);
+    a.p.setScalar(0);
+    a.ground = true;
+    this.display = new Showcase(a, this.effects, air);
   }
   async preview() {
     this.stop();
@@ -141,7 +156,8 @@ export class Game {
     this.last = performance.now();
     this.quality.resize(true);
     this.p = new Fighter(cfg.character, false, false, cfg.job, cfg.gear);
-    this.studio.add(this.p.root);
+    this.studio.add(this.p.root, this.effects.root);
+    this.clock.reset();
     this.p.root.rotation.y = this.studio.angle = isHumanoid(this.p.id)
       ? 0.14
       : -0.31;
@@ -711,7 +727,24 @@ export class Game {
     );
   }
   drawActor(a: Fighter, dt: number) {
-    pose(a, this.time, dt);
+    if (!a.stasis) pose(a, this.time, dt);
+    if (a.seal || a.stasis || a.special) {
+      const stamp = a.stasis || a.seal;
+      const sigil = this.effects.add(
+        "disc",
+        center(a),
+        a.stasis ? 0xff806b : a.seal ? 0xac68ff : a.color,
+        stamp ? 1.14 : 0.89,
+        1 / 60,
+        0.72,
+        stamp ? 6 : 9,
+      );
+      sigil.rotation.x = Math.PI / 2;
+      sigil.position.y = a.p.y + (stamp ? 0.94 : 0.058);
+      sigil.rotateZ(this.time * (stamp ? -1.5 : 1.32));
+      if (a.special && a.id === 4)
+        this.effects.add("orb", center(a), a.color, 1.35, 1 / 60, 0.86, 8);
+    }
     const pos = a.p.clone();
     pos.y = floor(pos.x, pos.z, pos.y) + 0.043;
     this.effects.contact(pos, a.p.y - pos.y, this.renderer.shadowMap.enabled);
@@ -784,7 +817,10 @@ export class Game {
       if (this.mode !== 9) cfg.gear = slot;
       save();
       fx("ui");
-      h.say(gear()[slot].join(" · "), 1.1);
+      h.say(
+        gearName(this.p.id, this.p.job, slot) + " · " + gear()[slot][1],
+        1.1,
+      );
     }
     h.wheel = slot === undefined && !h.wheel;
     h.get("wheel").hidden = !h.wheel;
@@ -811,11 +847,14 @@ export class Game {
     if (!this.show) this.quality.monitor(delta);
     const cam = this.camera.cam;
     if (this.show) {
-      this.time += dt;
       this.p.root.rotation.y =
         this.studio.angle + Math.sin(this.time * 0.68) * 0.11;
-      this.effects.tick(dt);
-      pose(this.p, this.time, dt);
+      this.clock.advance(dt, (step) => {
+        this.time += step;
+        this.effects.tick(step);
+        if (this.display?.step(step)) this.display = undefined;
+        pose(this.p, this.time, step);
+      });
       this.renderer.render(this.studio, this.studio.camera);
       return;
     } else {

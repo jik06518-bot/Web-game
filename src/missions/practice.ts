@@ -39,6 +39,7 @@ export class Practice {
       a.ground = true;
       a.dead = a.flight = a.guard = a.strike = false;
       a.setForm(0);
+      a.stasis = a.special = a.seal = 0;
       a.energy = a.meter = a.stamina = 100;
       a.hp = a.max;
       a.chain = a.combo = a.link = a.recoil = a.auto = a.charge = a.cool = 0;

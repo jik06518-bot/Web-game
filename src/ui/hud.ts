@@ -1,3 +1,4 @@
+import { gearName, skill } from "../config/skills";
 import { Streets } from "./streets";
 import type { CityGuide } from "./guide";
 import { gear } from "../config/kit";
@@ -109,7 +110,14 @@ export class Hud {
           ] as Icon[]
         )[p.gear],
       );
-      action.setAttribute("aria-label", gear()[p.gear][0]);
+      action.setAttribute("aria-label", gearName(p.id, p.job, p.gear));
+      const burst = this.el.querySelector<HTMLElement>('[data-k="KeyX"]')!;
+      burst.title = skill(p.id, p.job).join(" · ");
+      burst.setAttribute("aria-label", skill(p.id, p.job)[0]);
+      const slot = this.el.querySelector<HTMLElement>(
+        '[data-slot="' + p.gear + '"] span',
+      );
+      if (slot) slot.textContent = gearName(p.id, p.job, p.gear);
     }
     this.get("hud").classList.toggle("air", p.flight);
     this.get("hud").classList.toggle("climbing", !!p.wall);

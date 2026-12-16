@@ -198,9 +198,36 @@ export class Effects {
     this.sparks(o, c, radius, dir);
   }
   /** A class signature keeps the actor's silhouette visible at the center. */
-  signature(p: T.Vector3, yaw: number, job: number, c: number, scale = 1) {
+  signature(
+    p: T.Vector3,
+    yaw: number,
+    job: number,
+    c: number,
+    scale = 1,
+    id = -1,
+  ) {
     const ground = p.clone();
     ground.y -= 1.12;
+    if (id === 7 || id === 9) {
+      const disk = this.add(
+        "disc",
+        p,
+        c,
+        scale * (id === 7 ? 1.84 : 2.33),
+        0.65,
+        0.85,
+        6,
+      );
+      disk.rotation.y = yaw;
+      disk.userData.spin = id === 9 ? -2.8 : 1.55;
+    }
+    if (id === 8 || id === 2) {
+      for (const side of [-1, 1]) {
+        const wing = this.add("arc", p, c, 2.1 * scale, 0.43, 0.85);
+        wing.rotation.set(0.52, yaw + side * 1.51, 1.27, "YZX");
+        wing.userData.v = new T.Vector3(0, 6.53, 0);
+      }
+    }
     const mage = job === 1 || job === 4;
     if (mage || job === 3 || job === 5) {
       const seal = this.add("disc", ground, c, 2.52 * scale, 0.69, 1, 6);

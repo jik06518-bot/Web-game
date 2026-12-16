@@ -76,6 +76,9 @@ export class Fighter {
   combo = 0;
   link = 0;
   charge = 0;
+  special = 0;
+  seal = 0;
+  stasis = 0;
   cool = 0;
   think = 1;
   phase = 0;
@@ -145,6 +148,9 @@ export class Fighter {
   }
   tick(dt: number) {
     for (const k of [
+      "special",
+      "seal",
+      "stasis",
       "timer",
       "dodgeDelay",
       "inv",
@@ -176,6 +182,7 @@ export class Fighter {
       0,
       100,
     );
+    if (this.seal > 0) this.energy = 0;
     if (this.energy === 0 && this.form) this.setForm(0);
   }
 }

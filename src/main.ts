@@ -1,3 +1,4 @@
+import { gearName, skill } from "./config/skills";
 import { trait } from "./characters/traits";
 import { jobs, startGear } from "./config/kit";
 import "@fontsource/anton/latin-400.css";
@@ -263,6 +264,12 @@ async function action(a: string) {
       );
     return;
   }
+  if ((a === "move" || a === "air-demo") && game?.show) {
+    game.demonstrate(a === "air-demo");
+    ui.querySelector<HTMLElement>("[data-a=zoom]")!.outerHTML =
+      zoomButton(true);
+    return;
+  }
   if (a === "zoom" && game?.show) {
     const s = game.studio;
     s.full = !s.full;
@@ -375,7 +382,7 @@ async function action(a: string) {
               `<button data-a="job-${i}" aria-pressed="${cfg.job === i}">${n}</button>`,
           )
           .join("")}</div>
-<p>${trait(cfg.character)} · ${jobs()[cfg.job][1]}</p>${row("cycle", "Users", t("Next fighter", "مبارز بعدی"))}${row("select", "Check", t("Select", "انتخاب"), true)}</div>${zoomButton(g.studio.full)}<div class="turntable">${icon("RotateCcw")}${t("Drag to rotate", "برای چرخاندن بکشید")}</div>`;
+<p class="tech"><strong>${gearName(cfg.character, cfg.job, cfg.gear)} · ${skill(cfg.character, cfg.job)[0]}</strong><br>${skill(cfg.character, cfg.job)[1]} · ${trait(cfg.character)}</p>${row("cycle", "Users", t("Next fighter", "مبارز بعدی"))}${row("select", "Check", t("Select", "انتخاب"), true)}</div>${zoomButton(g.studio.full)}<div class="turntable">${btn("move", "Sparkles", t("Special", "قدرت ویژه"))}${btn("air-demo", "Wind", t("Air combo", "کمبوی هوایی"))}</div><span class="rotate-hint">${icon("RotateCcw")}${t("Drag to rotate", "برای چرخاندن بکشید")}</span>`;
       } else {
         if (!mode) {
           if (cfg.done) {

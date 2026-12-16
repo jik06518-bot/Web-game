@@ -765,8 +765,78 @@ nav .row {
   width: 80px;
 }
 /* Reserve the bottom strip for the help controls on short touch screens. */
-@media (orientation:landscape) {
- #ui .title nav .row {min-height:0;height:7.6dvh;font-size:clamp(12px,3.15dvh,26px)}
- #ui .title {top:46%}
- #ui .title .logo {max-height:30dvh}
+@media (orientation: landscape) {
+  #ui .title nav .row {
+    min-height: 0;
+    height: 7.6dvh;
+    font-size: clamp(12px, 3.15dvh, 26px);
+  }
+  #ui .title {
+    top: 46%;
+  }
+  #ui .title .logo {
+    max-height: 30dvh;
+  }
+}
+.select .tech strong {
+  color: var(--ice);
+}
+.turntable {
+  padding: 0.32em;
+  gap: 0.28em;
+  pointer-events: auto;
+  bottom: 2.5vh;
+  border: 1px solid #fff4;
+}
+.turntable button,
+.rotate-hint {
+  align-items: center;
+  display: flex;
+  gap: 0.38em;
+}
+.turntable button {
+  padding: 0.47em 0.88em;
+  border-radius: 20px;
+  background: #102958;
+  color: white;
+  min-height: 34px;
+}
+.turntable button:is(:hover, :focus-visible, :active) {
+  background: var(--gold);
+  color: #091731;
+}
+.turntable button svg,
+.rotate-hint svg {
+  height: 1.14em;
+  width: 1.14em;
+}
+.rotate-hint {
+  position: absolute;
+  top: 3.6vh;
+  left: 53vw;
+  font-size: clamp(11px, 1.2vw, 15px);
+  color: white;
+  background: #09183677;
+  padding: 0.4em 0.78em;
+  border-radius: 16px;
+}
+@media (max-aspect-ratio: 1/1) {
+  .turntable {
+    bottom: 51%;
+    right: 50%;
+    transform: translateX(50%);
+    white-space: nowrap;
+  }
+  .rotate-hint {
+    left: 2.4vw;
+    top: 2vh;
+  }
+}
+@media (max-height: 490px) {
+  .turntable {
+    font-size: 11px;
+  }
+  .rotate-hint {
+    display: none;
+  }
 }

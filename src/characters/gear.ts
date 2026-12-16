@@ -1,5 +1,6 @@
 import * as T from "three";
-import { jobColor } from "../config/kit";
+import { defaultJobs } from "../config/catalog";
+import { jobColor, startGear } from "../config/kit";
 import type { Fighter } from "./fighter";
 const white = 0xeaf6ff,
   night = 0x172039,
@@ -48,6 +49,7 @@ export class Kit {
   prop = new T.Group();
 
   last = -1;
+  private cuffs = false;
   constructor(
     private a: Fighter,
     private joint: Record<string, T.Object3D>,
@@ -106,11 +108,180 @@ export class Kit {
   }
   equip(index: number) {
     const g = this.prop,
-      c = jobColor[this.a.job];
+      native =
+        this.a.job === defaultJobs[this.a.id] &&
+        index === startGear[this.a.job],
+      id = native ? this.a.id : -1,
+      c = native ? this.a.color : jobColor[this.a.job];
     g.clear();
     this.last = index;
-    if (!index) return;
     const gold = 0xffbd54;
+    if (id === 0 && this.joint.J_Bip_L_Hand) {
+      if (!this.cuffs) {
+        this.cuffs = true;
+        const radius = 0.066;
+        for (const [side, s] of [
+          ["L", 1],
+          ["R", -1],
+        ] as const) {
+          const wrist = new T.Group();
+          const hand = this.joint["J_Bip_" + side + "_Hand"];
+          hand.add(wrist);
+          wrist.name = "cuff" + side;
+          wrist.position.x = 0.069 * s;
+          part(
+            wrist,
+            "band",
+            night,
+            0,
+            0,
+            0,
+            radius * 1.71,
+            0.12,
+            radius * 1.71,
+          ).rotation.z = Math.PI / 2;
+          for (const k of [-1, 1])
+            part(
+              wrist,
+              "band",
+              k === 1 ? gold : c,
+              k * 0.049,
+              0,
+              0,
+              0.125,
+              0.021,
+              0.125,
+              true,
+            ).rotation.z = Math.PI / 2;
+          part(wrist, "prism", c, 0, 0.061, 0, 0.08, 0.04, 0.046, true);
+        }
+      }
+    }
+    for (const side of ["L", "R"]) {
+      const wrist = this.joint["J_Bip_" + side + "_Hand"]?.getObjectByName(
+        "cuff" + side,
+      );
+      if (wrist) wrist.visible = id === 0;
+    }
+    if (!index) return;
+    if (id === 7) {
+      part(g, "band", night, 0, 0, 0, 0.046, 0.33, 0.046);
+      for (let i = -4; i <= 4; i++) {
+        const a = i * 0.257;
+        const leaf = new T.Group();
+        g.add(leaf);
+        leaf.rotation.x = a;
+        part(
+          leaf,
+          "prism",
+          i % 2 === 0 ? c : steel,
+          0,
+          0.554,
+          0,
+          0.039,
+          0.86,
+          0.27,
+        );
+        part(
+          leaf,
+          "prism",
+          i % 2 === 0 ? gold : white,
+          0,
+          0.79,
+          0,
+          0.054,
+          0.24,
+          0.086,
+          true,
+        );
+      }
+      part(g, "orb", gold, 0, 0.173, 0, 0.096, 0.096, 0.096);
+      return;
+    }
+    if (id === 2) {
+      for (const sign of [-1, 1]) {
+        part(
+          g,
+          "ring",
+          sign === 1 ? c : white,
+          0,
+          0.064,
+          0.136,
+          0.66,
+          0.66,
+          0.66,
+          true,
+        ).rotation.y = Math.PI / 2 + sign * 0.21;
+      }
+      part(g, "prism", c, 0, 0.064, 0.136, 0.15, 0.15, 0.48, true);
+      return;
+    }
+    if (id === 9) {
+      part(g, "band", night, 0, 0.055, 0, 0.05, 1.52, 0.05);
+      part(g, "ring", gold, 0, 0.81, 0, 0.502, 0.502, 0.502);
+      for (let i = 0; i < 8; i++) {
+        const a = (Math.PI * i) / 4;
+        part(
+          g,
+          "prism",
+          c,
+          Math.sin(a) * 0.202,
+          0.81 + Math.cos(a) * 0.202,
+          0,
+          0.034,
+          0.101,
+          0.036,
+          true,
+        ).rotation.z = -a;
+      }
+      part(
+        g,
+        "prism",
+        white,
+        0,
+        0.92,
+        0,
+        0.043,
+        0.385,
+        0.034,
+        true,
+      ).rotation.z = -0.49;
+      part(g, "orb", c, 0, 0.81, 0, 0.112, 0.112, 0.112, true);
+      return;
+    }
+    if (id === 8 || id === 1 || id === 4) {
+      for (const s of [-1, 1]) {
+        if (id === 8)
+          for (let k = 0; k < 3; k++) {
+            part(
+              g,
+              "prism",
+              k % 2 ? c : white,
+              s * (0.1 + 0.024 * k),
+              0.138,
+              -0.074 + 0.092 * k,
+              0.068,
+              0.14,
+              0.44 - 0.061 * k,
+              true,
+            ).rotation.y = -s * 0.51;
+          }
+        else if (id === 4) {
+          part(g, "ring", c, 0, 0.11, 0.44 + s * 0.086, 0.35, 0.35, 0.35, true);
+        } else
+          part(
+            g,
+            "prism",
+            gold,
+            s * 0.091,
+            0.066,
+            0.213,
+            0.082,
+            0.11,
+            0.38,
+          ).rotation.y = -s * 0.37;
+      }
+    }
     if (index === 1) {
       part(g, "band", night, 0, 0, 0, 0.045, 0.36, 0.045);
       part(g, "prism", gold, 0, 0.135, 0, 0.092, 0.093, 0.37);

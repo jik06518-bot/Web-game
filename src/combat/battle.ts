@@ -1,10 +1,11 @@
 import { Catch } from "./catch";
 import { climb, wallAt } from "../physics/parkour";
-import { jobs } from "../config/kit";
+import { skill } from "../config/skills";
+import { release, status } from "./signature";
 import { Vector3 } from "three";
 import { Fighter } from "../characters/fighter";
 import { attacks, beamPower, timing, type Attack } from "./rules";
-import { roster } from "../config/catalog";
+import { defaultJobs, roster } from "../config/catalog";
 import { cfg, t } from "../save/profile";
 import { fx } from "../audio/sound";
 import { blocked, move, floor, inside } from "../physics/map";
@@ -28,6 +29,12 @@ export class Battle {
   power = 0;
   freeze = 0;
   counter = 0;
+  private echoes: {
+    owner: Fighter;
+    target: Fighter;
+    left: number;
+    time: number;
+  } | null = null;
   catchPair?: Catch;
   guardTap = 0;
   caught = 0;
@@ -67,7 +74,8 @@ export class Battle {
     ) {
       const offset = this.enemy.p.clone().sub(a.p);
       offset.y = 0;
-      a.v.copy(offset.normalize().multiplyScalar(23));
+      const speed = Math.min(23, Math.max(0, offset.length() - 1.36) / wind);
+      a.v.copy(offset.normalize().multiplyScalar(speed));
     }
     const b = p ? this.enemy : this.player;
     if (b) {
@@ -96,7 +104,7 @@ export class Battle {
           a.flight = true;
           a.v.y = dir.y * step;
         }
-      } else a.v.set(0, 0, 0);
+      } else if (k !== "burst" || !p || a.job !== 0) a.v.set(0, 0, 0);
     }
     if (!p && k === "beam") {
       fx("charge");
@@ -179,6 +187,7 @@ export class Battle {
     }
     const force =
       key === "launch" || key === "slam" || key === "burst" || key === "beam";
+    if (b.guard && key === "burst" && a.id === 6 && a.job === 6) b.stamina = 0;
     if (b.guard)
       b.stamina = Math.max(
         0,
@@ -203,6 +212,7 @@ export class Battle {
       (guarding ? 0.12 : 1);
     if (this.mode !== 4 || !p) b.hp = Math.max(0, b.hp - amount);
     if (!guarding) {
+      b.stasis = 0;
       b.stun = !b.stamina ? 0.95 : force ? 0.48 : 0.29;
       b.strike = false;
       b.charge = b.timer = 0;
@@ -285,6 +295,7 @@ export class Battle {
       a.meter = Math.min(100, a.meter + (a.id === 2 ? 21 : 15));
       a.energy = Math.min(100, a.energy + 5);
     }
+    return !guarding;
   }
   resolve(a: Fighter, b: Fighter | null) {
     if (a.dead || a.stun || !a.strike || a.duration - a.timer < a.wind) return;
@@ -359,11 +370,17 @@ export class Battle {
       fx("beam");
       if (range < beam.range) this.effects.burst(target, a.color, 2);
     } else if (k === "burst") {
-      range = [13, 17, 14, 9, 24, 10, 16][a.job];
-      damage = [62, 47, 70, 44, 74, 95, 78][a.job];
-      this.effects.signature(start, a.root.rotation.y, a.job, a.color);
-      if (a.job === 1) a.hp = Math.min(a.max, a.hp + 37);
-      if (a.job === 3) a.inv = 3;
+      const cast = release(a);
+      range = cast.range;
+      damage = cast.damage;
+      this.effects.signature(
+        start,
+        a.root.rotation.y,
+        a.job,
+        a.color,
+        1,
+        a.job === defaultJobs[a.id] ? a.id : -1,
+      );
       if (a.job === 6 || a.job === 0)
         this.effects.ray(start, end, 0.22, a.color);
       fx("beam");
@@ -386,7 +403,17 @@ export class Battle {
       const facing = a.root.getWorldDirection(new Vector3());
       if (facing.dot(dir) < 0.18 || Math.abs(a.p.y - b.p.y) > 2.24) return;
     }
-    this.hit(a, b, k, damage);
+    if (this.hit(a, b, k, damage) && k === "burst") {
+      status(a, b);
+      if (!b.dead && a.job === defaultJobs[a.id]) {
+        if (a.id === 1)
+          this.echoes = { owner: a, target: b, left: 2, time: 0.16 };
+        if (a.id === 2 && a === this.player) {
+          this.chaseWindow = 0.83;
+          this.hud.say(t("J · Chase", "J · تعقیب"), 0.8);
+        }
+      }
+    }
   }
   control(dt: number) {
     const p = this.player,
@@ -458,13 +485,13 @@ export class Battle {
       }
       return;
     }
-    if (!p.dash && p.stamina >= 21 && tap("Z")) {
+    if (!p.dash && (p.stamina >= 21 || (p.id === 8 && p.special)) && tap("Z")) {
       if (dir.lengthSq() < 0.02)
         dir.copy(p.root.getWorldDirection(new Vector3()));
       p.act("dash", 0.19);
       p.inv = 0.25;
-      p.dash = p.job === 0 ? 0.37 : 0.63;
-      p.stamina -= 21;
+      p.dash = p.id === 8 && p.special ? 0.235 : p.job === 0 ? 0.37 : 0.63;
+      if (!(p.id === 8 && p.special)) p.stamina -= 21;
       p.v.copy(dir.normalize().multiplyScalar(29));
       p.charge = 0;
       fx("boost");
@@ -542,7 +569,8 @@ export class Battle {
         return;
       }
     }
-    if (fast && dir.length()) p.stamina = Math.max(0, p.stamina - dt * 27);
+    if (fast && dir.length() && !(p.special && p.id === 0))
+      p.stamina = Math.max(0, p.stamina - dt * 27);
     const traction =
       1 - Math.exp(-dt * (p.flight ? 14 : dir.lengthSq() ? 25 : 36));
     p.v.x += (dir.x * speed - p.v.x) * traction;
@@ -616,7 +644,7 @@ export class Battle {
       p.inv = 0.65;
       if (e && p.job === 2) this.evade(p, e);
 
-      this.hud.say(jobs()[p.job][1], 1.3);
+      this.hud.say(skill(p.id, p.job)[0], 1.3);
       this.act(p, "burst");
       if (p.job === 1 || p.job === 4) p.v.y = 7;
     } else if ((tap("L") || held("L")) && p.energy >= 9) {
@@ -670,7 +698,7 @@ export class Battle {
         e.v.z *= 0.88;
       }
       const falling = e.v.y < -17 && !e.ground;
-      move(e, dt);
+      if (!e.stasis) move(e, dt);
       if (
         e.ground &&
         this.tutorial > 0 &&
@@ -698,8 +726,35 @@ export class Battle {
         p.v.addScaledVector(n, -2);
       }
     }
-    if (this.motor) this.motor(p, dt);
-    else if (!p.wall) move(p, dt);
+    if (!p.stasis) {
+      if (this.motor) this.motor(p, dt);
+      else if (!p.wall) move(p, dt);
+    }
+    const echoes = this.echoes;
+    if (echoes) {
+      const { owner, target } = echoes;
+      if (
+        !e ||
+        owner.dead ||
+        target.dead ||
+        !owner.special ||
+        (owner !== e && target !== e)
+      )
+        this.echoes = null;
+      else if ((echoes.time -= dt) <= 0) {
+        const point = center(target);
+        this.effects.arc(
+          point,
+          owner.root.rotation.y + (echoes.left === 2 ? -1.5 : 1.5),
+          owner.color,
+          "right",
+          0,
+        );
+        this.hit(owner, target, "orb", 9);
+        echoes.time = 0.17;
+        if (!--echoes.left) this.echoes = null;
+      }
+    }
     this.resolve(p, e);
     if (e) this.resolve(e, p);
     this.shots = this.shots.filter((s) => {
@@ -713,6 +768,14 @@ export class Battle {
         return false;
       }
       if (target && center(target).distanceTo(s.pos) < 1) {
+        if (target.special && target.id === 4) {
+          s.v.copy(center(s.owner).sub(s.pos)).normalize().multiplyScalar(38);
+          s.owner = target;
+          s.life = 1.1;
+          s.gear = 3;
+          this.effects.burst(s.pos, target.color, 0.91);
+          return true;
+        }
         this.hit(
           s.owner,
           target,
