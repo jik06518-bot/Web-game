@@ -79,6 +79,7 @@ with sync_playwright() as pw:
                 ("crossing",38,0,31,-1.7,-.01,False),("harbourside",-19,0,71,-1.85,.025,False),
                 ("spire",2,10,-62,.27,-.03,False),("garden-sky",64,22,-9,.19,.053,False),
                 ("skyline",-35,29,71,-.47,.38,True),("glide",31,18,4,.86,.27,True),
+                ("temple",66,25,-2,.082,.01,True),("sun",3,0,9,.04,-.04,False),
                 ("cove",2,5,-18,.32,.11,True),("ferry",18,0,84,-2.68,-.103,False),("islands",4,9,83,-2.54,.12,True),
             ]:
                 if os.getenv("ONLY") and name not in os.getenv("ONLY").split(","):
@@ -140,6 +141,15 @@ with sync_playwright() as pw:
           g.camera.yaw=.86;g.camera.manual=3;g.camera.pitch=.22;
           advance(50)
         """)
+    if os.getenv("ARENAS"):
+        for i in range(3):
+            shot("arena-"+str(i),f"""
+              const {{cfg}}=await import('/src/save/profile.ts');
+              actor({[3,4,6][i]},{[6,5,3][i]});cfg.arena={i};cfg.dusk=true;
+              const g=game;await g.start(8);advance(100);
+              g.camera.locked=false;g.camera.yaw=.09;g.camera.pitch=.013;
+              g.camera.manual=5;advance(25)
+            """)
     page.evaluate("game.stop()")
     assert not errors, errors
     browser.close()

@@ -2,26 +2,24 @@
   "goal": "ارتقای گرافیک مبارزان، خودروها و محله‌ها، سپس انیمیشن و گیم‌پلی",
   "profile": "DEEP",
   "baseline": "57774eafc0b7f7a6e96fe30787281b9ed5dea437",
-  "phase": "F3.10 — Glass terraces and coastal promenade",
+  "phase": "F3.11 — Three arena silhouettes by day and at dusk",
   "acceptance": "Four new silhouettes on licensed rigs, varied moving and drivable vehicles, readable districts, responsive combat and lessons on touch and keyboard. Validate ten GLBs, save compatibility, browser and packages.",
   "changed": [
-    "src/world/marina.ts",
-    "src/world/bayground.ts",
-    "src/world/headlands.ts",
+    "src/world/arenas.ts",
     "src/world/bay.ts",
-    "src/world/surfaces.ts",
-    "tests/bay.py",
+    "src/core/game.ts",
     "tests/visual.py"
   ],
   "tests": [
     "npm test 23/23",
     "npm run build",
     "production npm run smoke",
-    "tests/bay.py (59 towers, 5 pickups, vault, deterministic return)",
-    "tests/visual.py at street and flight height"
+    "tests/bay.py",
+    "tests/combo.py 3/3",
+    "tests/visual.py ARENAS=1"
   ],
   "blockers": [
     "No physical phone or laptop benchmark"
   ],
-  "next": "در میدان خورشید، بلندای نئون و معبد آسمان سه نشان متفاوت بساز. سپس انیمیشن و مبارزه، رویداد ریخته‌گری، عملکرد و بسته‌های آفلاین را کامل کن."
+  "next": "سرخوردن پا در جاخالی و دویدن را با مقایسهٔ حرکت مچ بسنج و اصلاح کن. سپس سراغ مکث برخورد، مبارزه، تمرین، رویداد ریخته‌گری، عملکرد و بسته‌های آفلاین برو."
 }

@@ -297,6 +297,14 @@
       "source": "Original Astral Break Bay skyline, modular glazing shader, lobby and street signs, grass, islands, wind turbines and coastal ferry",
       "version": "0.5.0",
       "license": "First-party project code and graphics"
+    },
+    {
+      "files": [
+        "src/world/arenas.ts"
+      ],
+      "source": "Original Astral Break solar gate, neon visualizer, temple cloister, jade roof, hanging bells, stage inlays and light pools",
+      "version": "0.5.0",
+      "license": "First-party project code and graphics"
     }
   ]
 }

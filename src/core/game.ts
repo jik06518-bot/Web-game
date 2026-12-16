@@ -352,7 +352,7 @@ export class Game {
       this.scene.add(this.worldGate.group);
     }
     this.camera.yaw = 0;
-    this.camera.pitch = ward ? 0.054 : 0.13;
+    this.camera.pitch = ward ? 0.054 : mode === 1 ? 0.044 : 0.13;
     this.camera.shake = 0;
     this.camera.update(p, this.battle.enemy, 1);
     this.hud.say(

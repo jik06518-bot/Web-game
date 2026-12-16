@@ -1,3 +1,4 @@
+import { arenas, stageArt } from "./arenas";
 import { sequence } from "./scenery";
 import { headlands } from "./headlands";
 import { marina } from "./marina";
@@ -127,6 +128,14 @@ export function buildBay(scene: T.Scene, image: HTMLImageElement) {
   // tiered platforms with inlaid radial brass and glass
   for (const [id, p] of sites.entries()) {
     const { x, y, z } = p;
+    const {
+      line: navy,
+      metal: brass,
+      power: light,
+      slab: white,
+      inner,
+      dark,
+    } = arenas[id];
     if (id === 1) solids.push({ x, y, z, w: 14, d: 14 });
     if (id) add(cone, navy, x, y - 6.3, z, 20, 12, 20);
     add(disk, navy, x, y - 0.66, z, 20.2, 1.13, 20.2);
@@ -137,20 +146,20 @@ export function buildBay(scene: T.Scene, image: HTMLImageElement) {
       [19, brass],
       [18.91, 0x819cca],
       [17.7, navy],
-      [17.57, 0xe5eaff],
-      [16.4, 0xc3d0e9],
+      [17.57, white],
+      [16.4, inner],
       [14.5, navy],
       [14.37, brass],
-      [14.24, 0xc4d3e6],
-      [8.46, 0xeefaff],
-      [8.29, 0xaabbdb],
+      [14.24, inner],
+      [8.46, white],
+      [8.29, inner],
       [7.54, navy],
       [7.38, light],
       [7.23, navy],
       [6.71, brass],
-      [6.62, 0x778dba],
-      [4.1, 0xc1dbf7],
-      [4, 0x5c82b3],
+      [6.62, dark],
+      [4.1, inner],
+      [4, dark],
       [1.75, brass],
       [1.67, navy],
     ];
@@ -321,10 +330,8 @@ export function buildBay(scene: T.Scene, image: HTMLImageElement) {
           pi,
         );
     }
-    add(torus, brass, x, y + 5.25, z - 15, 11.46, 11.46, 10);
-    add(torus, light, x, y + 5.25, z - 15, 10.96, 10.96, 9, 0, 0, glow);
-    add(rock, light, x, y + 12.52, z - 15, 1.45, 3.21, 1.45, 0.5, 0, glow);
   }
+  const stages = stageArt(scene, flowers);
   // boulevards and lane markings
   function road(x: number, z: number, len: number, angle: number) {
     const strip = (
@@ -522,6 +529,7 @@ export function buildBay(scene: T.Scene, image: HTMLImageElement) {
     sky.position.copy(cam.position);
     ocean.value = time;
     coast(time, cam);
+    stages(time, cam);
     sky.material.color.set(dusk ? 0xff906e : 0xffffff);
     hemi.color.set(dusk ? 0xff8aa6 : 0xe1ecff);
     sun.color.set(dusk ? 0xffac72 : 0xffedcd);
