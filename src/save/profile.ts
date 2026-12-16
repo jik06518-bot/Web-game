@@ -20,6 +20,7 @@ export const defaults = {
   mercy: false,
   lostMail: false,
   stamps: 0,
+  lessons: 0,
   size: 100,
   opacity: 80,
   offset: 8,

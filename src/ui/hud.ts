@@ -52,6 +52,7 @@ export class Hud {
  <div id="goal"><b>${modes()[mode][0]}</b><span id="objective"></span><small id="clock"></small></div>
  <div id="enemy"><span></span><div class="bar"><i></i></div></div><div id="aim"></div><div id="count"></div>
  <div id="notice"></div>${city ? `<button id="map" aria-label="${t("Clock City map", "نقشهٔ شهر ساعت")}" aria-controls="atlas" aria-expanded="false">${radar}<kbd>${t("Map", "نقشه")} · M</kbd></button>` : `<div id="map">${radar}</div>`}
+ ${mode === 4 ? `<div id="coach"><button data-k="KeyY" aria-label="${t("Next lesson", "درس بعد")}"><strong id="lesson"></strong>${icon("ChevronsRight")}<kbd>Y</kbd></button><button data-k="KeyU" aria-label="${t("Retry", "تکرار")}">${icon("RotateCcw")}<kbd>U</kbd></button></div>` : ""}
  <button data-k="pause" aria-label="${t("Pause", "توقف")}" class="tool">${icon("Pause")}</button>
  <button id="bag" aria-label="${t("Backpack", "کوله‌پشتی")}" class="tool">${icon("Backpack")}<kbd>B</kbd></button>
  <div id="wheel" hidden><div class="ring">${gear()

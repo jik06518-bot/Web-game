@@ -32,6 +32,8 @@ export class Battle {
   guardTap = 0;
   caught = 0;
   counters = 0;
+  clashes = 0;
+  following = false;
   chaseWindow = 0;
   pursuing = 0;
   tutorial = 0;
@@ -52,7 +54,10 @@ export class Battle {
     const { length, wind } = timing(k, a.gear, p);
     a.act(k, length, wind);
     a.guard = false;
-    if (p) this.stats.attempts++;
+    if (p) {
+      this.stats.attempts++;
+      this.following = false;
+    }
     if (
       k === "burst" &&
       p &&
@@ -211,6 +216,14 @@ export class Battle {
         b.v.y = 3.6;
         b.stun = 0.48;
       }
+      if (
+        !p &&
+        key === "right" &&
+        this.following &&
+        this.tutorial === 1 &&
+        !b.ground
+      )
+        this.tutorial = 2;
       if (key === "launch") {
         b.flight = false;
         b.v.y = 13;
@@ -318,19 +331,27 @@ export class Battle {
         this.effects.ray(end, mid, beam.radius, b.color);
         this.effects.burst(mid, 0xffcb28, 5);
         this.hud.say(t("Beam clash!", "تقابل پرتوها!"));
+        // Judge the current charge or the beam in flight, never leftover
+        // energy or the previous beam. A held beam pays its cost here.
+        const held = this.player.charge;
+        const heroWins = (held || this.power) >= 0.94;
+        if (held)
+          this.player.energy = Math.max(
+            0,
+            this.player.energy -
+              beamPower(held).energy * (this.player.id === 3 ? 0.73 : 1),
+          );
         b.strike = false;
         b.charge = 0;
-        this.freeze = 0.19;
-        this.camera.shake = 0.52;
         fx("beam");
-        const heroWins =
-          (this.power >= 0.94 && a === this.player) ||
-          (a !== this.player && this.player.energy >= 35);
         const foe = this.enemy!;
         if (heroWins) {
-          this.player.energy = Math.max(0, this.player.energy - 20);
+          this.clashes++;
           this.hit(this.player, foe, "beam", 45);
         } else this.hit(foe, this.player, "beam", 28);
+        this.power = 0;
+        this.freeze = 0.144;
+        this.camera.shake = 0.41;
         return;
       }
       const target = start.clone().addScaledVector(dir, range);
@@ -433,7 +454,7 @@ export class Battle {
       this.effects.add("orb", center(p), p.color, 0.37, 0.15, 0.25);
       if (!this.pursuing) {
         this.act(p, "right");
-        if (this.tutorial === 1) this.tutorial = 2;
+        this.following = true;
       }
       return;
     }
@@ -460,7 +481,9 @@ export class Battle {
       if (p.flight) p.v.y *= 0.82;
       if (p.timer > 0.083 || p.strike) return;
     }
-    if (tap("F")) {
+    // Flight is a toggle. A press during recovery must survive the end
+    // of a charged beam, even on a slow rendering device.
+    if (i.edge("KeyF")) {
       p.flight = !p.flight;
       p.v.y = p.flight ? 6 : 0;
       fx("boost");
@@ -481,7 +504,7 @@ export class Battle {
       if (y < 0 && p.ground) p.flight = false;
     }
     // A quick touch may be released between consecutive simulation ticks.
-    if (guardPress) this.guardTap = 0.129;
+    if (guardPress) this.guardTap = 0.172;
     const riposte = this.counter > 0 && i.queue.has("KeyJ");
     p.guard =
       !riposte &&
@@ -648,6 +671,13 @@ export class Battle {
       }
       const falling = e.v.y < -17 && !e.ground;
       move(e, dt);
+      if (
+        e.ground &&
+        this.tutorial > 0 &&
+        this.tutorial < 3 &&
+        !this.chaseWindow
+      )
+        this.tutorial = 0;
       if (falling && e.ground) {
         this.effects.wave(
           e.p.clone().add(new Vector3(0, 0.086, 0)),

@@ -1,3 +1,4 @@
+import { Practice } from "../missions/practice";
 import { CityGuide } from "../ui/guide";
 import { prepareSky } from "../world/sky";
 import { disposeRegion } from "../engine/region";
@@ -105,6 +106,7 @@ export class Game {
     }
   }
   trial?: RooftopTrial;
+  practice?: Practice;
   trainer?: Fighter;
   stop() {
     this.worldGate?.dispose();
@@ -112,6 +114,7 @@ export class Game {
     this.remove(this.trainer);
     this.trainer = undefined;
     this.trial = undefined;
+    this.practice = undefined;
     this.active = this.show = this.input.active = false;
     this.input.reset();
     this.remove(this.p);
@@ -347,6 +350,13 @@ export class Game {
         this.scene.add(m);
       }
     }
+    if (mode === 4)
+      this.practice = new Practice(
+        this.battle,
+        this.area,
+        this.input,
+        this.hud,
+      );
     if (this.free) {
       this.worldGate = gateMarkers(mode);
       this.scene.add(this.worldGate.group);
@@ -485,6 +495,17 @@ export class Game {
       return;
     }
     this.time += dt;
+    if (this.practice) {
+      const advance = this.input.edge("KeyY");
+      if (advance || this.input.edge("KeyU")) {
+        this.spar = false;
+        this.between = 0;
+        this.effects.tick(999);
+        this.camera.locked = true;
+        this.practice.reset(advance);
+        return;
+      }
+    }
     const interact = this.input.tap("KeyG");
     const gate =
       this.free && !e && !this.garage?.active && gateAt(this.mode, p.p);
@@ -497,6 +518,10 @@ export class Game {
       this.spar = !this.spar;
       e.think = this.spar ? 0.3 : 9999;
       e.phase = 0;
+      if (this.practice) {
+        this.hud.get("hud").classList.toggle("sparring", this.spar);
+        if (!this.spar) this.practice.reset();
+      }
       this.hud.say(
         this.spar
           ? t("Rival active", "حریف فعال")
@@ -566,6 +591,7 @@ export class Game {
         this.challenge(challenger);
       }
     }
+    if (!this.spar) this.practice?.step(dt);
     b.step(dt);
     if (trial?.stage === "combo" && b.tutorial === 3 && b.enemy?.ground) {
       trial.stage = "complete";
@@ -915,16 +941,8 @@ export class Game {
                               ? t("G • Talk + recharge", "G • گفتگو و شارژ")
                               : this.mode === 1 && !this.shards.length
                                 ? t("Explore Astral Bay", "گردش آزاد در شهر")
-                                : this.mode === 4
-                                  ? [
-                                      t("K • Launch", "K • پرتاب"),
-                                      t("J • Chase", "J • تعقیب"),
-                                      t("K • Slam", "K • کوبش"),
-                                      t(
-                                        "Air combo complete",
-                                        "کمبوی هوایی کامل شد",
-                                      ),
-                                    ][this.battle.tutorial]
+                                : this.practice
+                                  ? this.practice.prompt(this.spar)
                                   : objective(
                                       this.mode,
                                       cfg.chapter,

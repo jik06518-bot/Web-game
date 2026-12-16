@@ -503,3 +503,90 @@
     grid-template-columns: repeat(2, 1fr);
   }
 }
+/* Replace the practice radar with the current lesson and retry controls. */
+#hud[data-mode="4"] #map {
+  display: none;
+}
+#coach {
+  top: var(--edge);
+  right: calc(var(--edge) + 3.5em);
+  display: flex;
+  gap: 0.4em;
+  align-items: stretch;
+  pointer-events: auto;
+}
+#coach button {
+  background: #061630ec;
+  border: 1px solid #73d5ff78;
+  color: white;
+  min-height: 2.55em;
+  padding: 0.35em 0.55em;
+  display: flex;
+  align-items: center;
+  gap: 0.32em;
+  border-radius: 0.64em;
+  font-size: 1em;
+  touch-action: none;
+}
+#coach kbd {
+  color: #80e7ff;
+  font-weight: bold;
+  font-family: inherit;
+}
+#coach svg {
+  width: 1.24em;
+  height: 1.24em;
+}
+#coach .pressed,
+#coach button:hover,
+#hud[data-result="clear"] #coach [data-k="KeyY"] {
+  background: var(--gold);
+  color: #071530;
+}
+#coach button:hover kbd,
+#hud[data-result="clear"] #coach [data-k="KeyY"] kbd {
+  color: #14325b;
+}
+#hud[data-mode="4"] #goal {
+  display: block;
+}
+#hud[data-mode="4"] #goal #objective {
+  font-size: 1.08em;
+}
+@media (pointer: coarse), (max-width: 950px) {
+  #coach {
+    right: calc(var(--edge) + 45px);
+    font-size: clamp(11px, 2.7vh, 16px);
+  }
+  #coach button {
+    min-height: 36px;
+    min-width: 36px;
+    justify-content: center;
+  }
+  #coach kbd {
+    display: none;
+  }
+  #hud[data-mode="4"]:not(.expanded):not([data-layout="2"])
+    #keys
+    [data-k="KeyV"],
+  #hud[data-mode="4"]:not(.expanded):not([data-layout="2"])
+    #keys
+    [data-k="KeyE"] {
+    display: grid;
+  }
+  #hud[data-mode="4"]:not(.expanded) #keys [data-k="KeyL"] {
+    display: none;
+  }
+  #hud[data-mode="4"] #goal {
+    max-width: 31vw;
+  }
+}
+@media (max-width: 700px) {
+  #coach {
+    flex-direction: column;
+    align-items: flex-end;
+  }
+  #coach button {
+    font-size: 11px;
+  }
+}
