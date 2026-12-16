@@ -607,6 +607,6 @@ export function buildBay(scene: T.Scene, image: HTMLImageElement) {
     hemi.color.set(dusk ? 0xff8aa6 : 0xe1ecff);
     sun.color.set(dusk ? 0xffac72 : 0xffedcd);
     scene.fog!.color.set(dusk ? 0xff997f : 0x9bcdff);
-    traffic(time);
+    traffic(time, cam);
   };
 }

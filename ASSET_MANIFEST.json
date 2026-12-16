@@ -251,6 +251,15 @@
       "source": "Original Clock City expanded street layout and painted roads",
       "version": "0.5.0",
       "license": "First-party project code and graphics"
+    },
+    {
+      "files": [
+        "src/world/tea.ts",
+        "src/world/quay.ts"
+      ],
+      "source": "Original Astral Break folded tile roofs, sailboats, keel, crane, beacon, lanterns and timber boardwalk",
+      "version": "0.5.0",
+      "license": "First-party project code and graphics"
     }
   ]
 }

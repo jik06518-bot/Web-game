@@ -43,6 +43,15 @@ with sync_playwright() as pw:
       }
       for(const place of places)walk(place.x,place.z+1,place.x,place.z-1);
       for(const road of avenues)walk(...road);
+      p.p.set(-96,0,8);p.flight=false;p.wall=null;
+      for(const sign of [-1,1]){
+        for(let n=0;n<460;n++){
+          if(sign<0?p.p.x<-114:p.p.x>-102)break;
+          p.v.set(3.9*sign,0,0);g.physics.step(p,1/60);
+        }
+        check(sign<0?p.p.x<-114&&p.p.y>1.3:p.p.x>-102&&p.p.y<.03,
+          'tea house stairs '+sign+' '+p.p.toArray().join(','));
+      }
       walk(0,0,155,105,true);
       walk(0,0,-121,-100,true);
       check(!problems.length,JSON.stringify(problems));

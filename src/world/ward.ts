@@ -1,3 +1,5 @@
+import { teaGarden } from "./tea";
+import { harbour } from "./quay";
 import { layStreets } from "./avenues";
 import { clockCity } from "./layout";
 import { canal } from "./canal";
@@ -351,6 +353,12 @@ export function buildWard(scene: T.Scene, image: HTMLImageElement) {
     kit.beam(0x3e3950, [-38, 5.86, z], [-48, 3.94, z], 0.16);
     kit.beam(0x3e3950, [-48, 5.86, z], [-38, 3.94, z], 0.16);
   }
+  const pavilion = teaGarden(scene, market, trees);
+  const docks = new T.Group();
+  scene.add(docks);
+  const pier = new Market(market.panels.map);
+  const port = harbour(scene, pier);
+  pier.finish(docks);
   market.finish(scene);
   function tree(x: number, z: number) {
     put(x, 2.3, z, 0.52, 4.6, 0.52, 0x5a4058, pylon);
@@ -455,9 +463,12 @@ export function buildWard(scene: T.Scene, image: HTMLImageElement) {
     );
     trees.tick(time, cfg.quality);
     river(time);
+    pavilion(time, cam);
+    docks.visible = cam.position.x > 28;
+    port(time, cam);
     commute(time, cam);
     clockwork(time, cfg.caseStep >= 8 || cfg.mercy);
-    traffic(time);
+    traffic(time, cam);
     rain.visible = Math.sin(time * 0.057) < -0.59;
     if (rain.visible) {
       rain.position.copy(cam.position);

@@ -48,7 +48,8 @@ export async function districtPhysics(
   const controller = world.createCharacterController(0.012);
   controller.setCharacterMass(65);
   controller.setApplyImpulsesToDynamicBodies(true);
-  controller.enableSnapToGround(0.12);
+  controller.enableSnapToGround(0.19);
+  controller.enableAutostep(0.21, 0.23, false);
   const shape = new T.BoxGeometry(1, 1, 1),
     wood = new T.MeshStandardMaterial({ color: 0xb26a40 }),
     band = new T.MeshStandardMaterial({ color: 0x493245 });

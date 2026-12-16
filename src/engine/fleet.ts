@@ -43,6 +43,7 @@ const varyings = /* glsl */ `
   varying vec2 vRim;
   varying vec3 vSide;
   uniform vec4 uMotion;
+  uniform float uPass;
   uniform vec3 uCoat;
   uniform vec3 uTrim;
 `;
@@ -56,6 +57,11 @@ const motion = /* glsl */ `
 `;
 // Paint in the vehicle's local space. The reflections follow the view and light.
 const finish = /* glsl */ `
+  // Fade the entire passing vehicle together, including the trim and the far side.
+  if(uPass<1.) {
+    float screenNoise=fract(52.982 * fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))));
+    if(uPass<=screenNoise) discard;
+  }
   vec3 p = vCoach;
   vec3 V = normalize(vViewPosition);
   vec3 N = normalize(vNormal);
@@ -167,6 +173,7 @@ function contactPatch(length: number) {
 
 export class Vehicle extends T.Mesh<T.BufferGeometry, T.MeshLambertMaterial> {
   readonly motion: T.Vector4;
+  private pass = { value: 1 };
   readonly patch: ReturnType<typeof contactPatch>;
   readonly halfLength: number;
   constructor(index: number) {
@@ -185,6 +192,7 @@ export class Vehicle extends T.Mesh<T.BufferGeometry, T.MeshLambertMaterial> {
     this.add(this.patch);
     this.motion = new T.Vector4(0, 0, 0, id);
     material.onBeforeCompile = (shader) => {
+      shader.uniforms.uPass = this.pass;
       shader.uniforms.uMotion = { value: this.motion };
       shader.uniforms.uCoat = { value: new T.Color(paint) };
       shader.uniforms.uTrim = { value: new T.Color(trim) };
@@ -224,6 +232,18 @@ export class Vehicle extends T.Mesh<T.BufferGeometry, T.MeshLambertMaterial> {
             "outgoingLight+=shine;\n#include <opaque_fragment>",
           );
     };
+  }
+  clearView(camera: T.Camera) {
+    const { x, y, z } = camera.position;
+    const d = Math.hypot(
+      x - this.position.x,
+      y - 1 - this.position.y,
+      z - this.position.z,
+    );
+    this.pass.value = T.MathUtils.smoothstep(d, 3.8, 5.16);
+    this.visible = this.pass.value > 0 && d < 92;
+    this.patch.visible = this.pass.value > 0.66;
+    this.castShadow = this.pass.value > 0.55;
   }
   roll(distance: number, steering: number, braking: boolean) {
     this.motion.set(distance, steering, braking ? 1 : 0, this.motion.w);

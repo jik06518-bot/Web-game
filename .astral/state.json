@@ -2,30 +2,30 @@
   "goal": "ارتقای گرافیک مبارزان، خودروها و محله‌ها، سپس انیمیشن و گیم‌پلی",
   "profile": "DEEP",
   "baseline": "57774eafc0b7f7a6e96fe30787281b9ed5dea437",
-  "phase": "F3.5 — expanded Clock City road network",
+  "phase": "F3.6 — Tea Garden and Azure Quay",
   "acceptance": "Four new silhouettes on licensed rigs, varied moving and drivable vehicles, readable districts, responsive combat and lessons on touch and keyboard. Validate ten GLBs, save compatibility, browser and packages.",
   "changed": [
-    "src/world/layout.ts",
-    "src/world/avenues.ts",
-    "src/world/canal.ts",
+    "src/world/tea.ts",
+    "src/world/quay.ts",
+    "src/world/market.ts",
     "src/world/ward.ts",
-    "src/engine/garage.ts",
     "src/engine/physics.ts",
     "src/engine/traffic.ts",
-    "src/physics/map.ts",
-    "src/core/game.ts",
-    "src/combat/battle.ts",
-    "tests/districts.py"
+    "src/engine/fleet.ts",
+    "tests/districts.py",
+    "tests/visual.py"
   ],
   "tests": [
     "npm test 18/18",
     "npm run build",
     "production npm run smoke",
     "tests/cities.py",
-    "tests/districts.py (16 walkable routes, 6 bridge crossings, flight and return)"
+    "tests/districts.py including stair ascent and descent",
+    "tests/fleet.py",
+    "tests/visual.py 4 expansion views"
   ],
   "blockers": [
     "No physical phone or laptop benchmark"
   ],
-  "next": "مقصدهای باغ چای، بندر لاجورد، رصدخانه و میدان جشن را بساز و به نقشه فهرست مقصد و راهنمای مسیر اضافه کن. سپس خلیج، انیمیشن و مبارزه را تکمیل و خروجی آفلاین را بازسازی کن."
+  "next": "رصدخانه، میدان جشن، راهنمای مقصد و جزئیات مسیر بین محله‌ها را تکمیل کن. خلیج، انیمیشن و مبارزه و بسته‌های آفلاین هنوز در صف هستند."
 }

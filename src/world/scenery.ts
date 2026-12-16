@@ -172,8 +172,9 @@ export class Panels {
   private indices: number[] = [];
   private colors: number[] = [];
   map: T.CanvasTexture;
-  constructor(draw: (c: CanvasRenderingContext2D) => void) {
-    this.map = painted(2048, 1024, draw);
+  constructor(draw: ((c: CanvasRenderingContext2D) => void) | T.CanvasTexture) {
+    this.map =
+      draw instanceof T.CanvasTexture ? draw : painted(2048, 1024, draw);
   }
   place(
     tile: Tile,

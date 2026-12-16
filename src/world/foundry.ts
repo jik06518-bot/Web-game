@@ -408,7 +408,7 @@ export function buildFoundry(scene: T.Scene, image: HTMLImageElement) {
     fog.density = 0.0126 + 0.00045 * Math.sin(time * 0.14);
     steam(time);
     sparks(time);
-    traffic(time);
+    traffic(time, cam);
   };
 }
 

@@ -49,13 +49,7 @@ export function laneTraffic(
               0,
               segment.z + segment.dz * progress,
             );
-            if (
-              camera &&
-              camera.position.distanceToSquared(car.position) > 92 * 92
-            ) {
-              car.visible = false;
-              break;
-            }
+            if (camera) car.clearView(camera);
             car.rotation.y = Math.atan2(segment.dx, segment.dz);
             car.roll(time * 7, 0, false);
             break;
@@ -91,7 +85,7 @@ export function loopTraffic(scene: T.Scene, corners: readonly Waypoint[]) {
   const tangent = new T.Vector3();
   const cars = [7, 6, 4].map((id) => new Vehicle(id));
   scene.add(...cars);
-  return (time: number) =>
+  return (time: number, camera?: T.Camera) =>
     cars.forEach((car, index) => {
       const t = time + (index * period) / cars.length;
       const clock = t % period;
@@ -100,6 +94,7 @@ export function loopTraffic(scene: T.Scene, corners: readonly Waypoint[]) {
         (clock - elapsed[next - 1]) / (elapsed[next] - elapsed[next - 1]);
       const progress = (next - 1 + mix) / samples;
       curve.getPointAt(progress, car.position);
+      if (camera) car.clearView(camera);
       curve.getTangentAt(progress, tangent);
       car.rotation.y = Math.atan2(tangent.x, tangent.z);
       curve.getTangentAt((progress + 2 / length) % 1, a);

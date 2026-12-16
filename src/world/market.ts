@@ -31,6 +31,7 @@ const awnings = [
   0xb43251, 0x09757e, 0x355687, 0xc14e37, 0x176387, 0x254969, 0x705483,
   0x165860,
 ];
+signs.push(posters[0], posters[2]);
 const names = [
   ["کافه ماه", "MOON CAFÉ", "#94223d"],
   ["گل‌فروشی", "IRIS   /   FLOWERS", "#07585d"],
@@ -39,7 +40,7 @@ const names = [
   ["گذر ساعت", "CLOCK LANE", "#154576"],
   ["ایستگاه", "SILVER STATION", "#1c3048"],
   ["رصدخانه", "OBSERVATORY", "#442960"],
-  ["بندر آبی", "AZURE HARBOUR", "#086789"],
+  ["بندر لاجورد", "AZURE QUAY", "#086789"],
 ];
 
 function displays(c: CanvasRenderingContext2D) {
@@ -223,12 +224,17 @@ function displays(c: CanvasRenderingContext2D) {
     c.fillText("ASTRAL   •   SUMMER", 31, 256);
     c.restore();
   }
+  enamel(c, signs[8], "باغ چای", "TEA GARDEN", "#41233a");
+  enamel(c, signs[9], "میدان جشن", "FESTIVAL SQUARE", "#9d324c");
 }
 
 /** All streets share a kit of original local shops. Geometry is placed relative to the door. */
 export class Market {
   kit = new Scenery();
-  panels = new Panels(displays);
+  panels: Panels;
+  constructor(atlas?: T.CanvasTexture) {
+    this.panels = new Panels(atlas ?? displays);
+  }
   private random = sequence(21667);
 
   sign(id: number, [x, y, z]: Point, w: number, h: number, yaw = 0) {
@@ -367,7 +373,7 @@ export class Market {
     k.shade(ax, az, 14.3, 4.4, 0.055, yaw);
   }
 
-  finish(scene: T.Scene) {
+  finish(scene: T.Object3D) {
     this.kit.flush(scene);
     this.panels.flush(scene);
   }
