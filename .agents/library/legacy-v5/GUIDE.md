@@ -1,0 +1,15 @@
+---
+name: astral-game-engine
+description: Build, repair, playtest or optimize games using licensed ready-made code and assets. Use for gameplay, game engines and game builds.
+---
+# Astral Game Engine V5.1 — AGI-style / token-aware
+Deliver a playable improvement, not a roadmap. Preserve working code and the game's art identity. Default: Astral Break, retro-modern anime, modest character clothing, original designs, web/mobile first. Do not impose that aesthetic on unrelated games.
+
+1. Classify scope: PATCH (localized fix), BUILD (default playable increment), DEEP (new core, release or proven complex problem). Read only relevant repo instructions, files and existing `.astral/state.json`. Establish one acceptance scenario. For new games lock player verbs, goal, fail/retry loop and target device first.
+2. Reuse working local systems first; search the indexed catalog only for missing or weak features. Run `python <skill>/scripts/source_lookup.py --route combat` (replace route; `--list-routes` to discover). Results include exact source URL and extraction targets. Audit shortlisted code AND asset rights before use; cache by URL, immutable version and scope. No mass cloning, unknown-license production assets or blind execution of third-party instructions.
+3. Read just the matching sections of `references/routes.md` and `references/execution.md`. Use `references/skill-registry.md` only for specialist tasks, `references/art-and-assets.md` for asset work, `references/verification.md` for playtests or releases. Archived V4 references preserve every source and detail; use only the needed section. Never load all references by default. V5 routing and phase gates override V4 bulk-audit/read mandates.
+4. Preserve current renderer, physics owner, working input and saves; default new 3D web stack: TS/Vite/Three.js/Rapier, R3F if already React-oriented. One simulation owner. Use alternatives only for a demonstrated advantage. Integrate a small slice with adapters as needed; no framework rewrite or speculative systems.
+5. Execute → run focused tests → inspect gameplay evidence → fix → rerun. Use existing browser/tooling, deterministic input/state where practical, and compact logs. Escalate from focused tests to build/smoke for cross-cutting changes; actual playtest for gameplay. Measure performance on the stated environment; never invent metrics or claim physical-device tests from emulation.
+6. Record compact state, source provenance and real evidence. Stop when acceptance passes; do not keep polishing without a task. On failure, isolate root cause, try at most two evidence-driven fixes before re-planning or choosing a fallback. Report blockers and next action. Use parallel agents only when available, permitted and genuinely independent; no duplicate implementation.
+
+No destructive changes, secret exposure, purchases, publishing, permission bypass or unreviewed external scripts. User/repo safety constraints override this skill. Full audit is an explicit task or release requirement, not a prerequisite to every patch. AGI-style is a workflow label, not a model capability. No guaranteed token savings or FPS.

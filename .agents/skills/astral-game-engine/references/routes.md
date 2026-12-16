@@ -30,6 +30,8 @@ Use detailed per-source extraction/exclusion in indexed CSV output. If a candida
 | vegetation | WeedsJS for grass, flowers and understory; ProcThreeTree for trees; no duplicate vegetation owners. |
 | farming | WeedsJS crops/harvest/regrowth where relevant. |
 | anime-town | Anime Game Builder for art direction and playable town design; existing assets and engine remain primary. |
-| specialist-skills | Audit Anime Game Builder or shader specialist only for the current task. |
+| specialist-skills | Use the relevant V6 module; inspect archived upstream data only for a concrete missing technique. |
 | discovery | Astra Gallery first for targeted demo/prompt discovery; no assumed source rights. |
 For the three new sources read only the applicable entry in `new-sources-v5.1.md`.
+
+For technical implementation select the relevant row in skill-registry.md; the former specialists are passive guides, not separate active skills.

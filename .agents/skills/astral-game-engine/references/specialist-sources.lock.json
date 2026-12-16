@@ -14,6 +14,18 @@
       "game-ui-frontend",
       "game-playtest",
       "sprite-pipeline"
+    ],
+    "active_skill": false,
+    "local_guides": [
+      ".agents/library/game-studio/GUIDE.md",
+      ".agents/library/web-game-foundations/GUIDE.md",
+      ".agents/library/three-webgl-game/GUIDE.md",
+      ".agents/library/react-three-fiber-game/GUIDE.md",
+      ".agents/library/phaser-2d-game/GUIDE.md",
+      ".agents/library/web-3d-asset-pipeline/GUIDE.md",
+      ".agents/library/game-ui-frontend/GUIDE.md",
+      ".agents/library/game-playtest/GUIDE.md",
+      ".agents/library/sprite-pipeline/GUIDE.md"
     ]
   },
   {
@@ -36,6 +48,23 @@
       "threejs-react",
       "threejs-shaders",
       "threejs-xr"
+    ],
+    "active_skill": false,
+    "local_guides": [
+      ".agents/library/threejs-animation/GUIDE.md",
+      ".agents/library/threejs-audio/GUIDE.md",
+      ".agents/library/threejs-camera/GUIDE.md",
+      ".agents/library/threejs-core/GUIDE.md",
+      ".agents/library/threejs-geometry/GUIDE.md",
+      ".agents/library/threejs-lighting/GUIDE.md",
+      ".agents/library/threejs-loaders/GUIDE.md",
+      ".agents/library/threejs-materials/GUIDE.md",
+      ".agents/library/threejs-performance/GUIDE.md",
+      ".agents/library/threejs-physics/GUIDE.md",
+      ".agents/library/threejs-postprocessing/GUIDE.md",
+      ".agents/library/threejs-react/GUIDE.md",
+      ".agents/library/threejs-shaders/GUIDE.md",
+      ".agents/library/threejs-xr/GUIDE.md"
     ]
   },
   {
@@ -45,6 +74,10 @@
     "mode": "vendored skill instructions and references; CLI/browser executable not installed",
     "names": [
       "playwright-cli"
+    ],
+    "active_skill": false,
+    "local_guides": [
+      ".agents/library/playwright-cli/GUIDE.md"
     ]
   },
   {
@@ -54,6 +87,10 @@
     "mode": "vendored skill, references and scripts; Blender/MCP not installed",
     "names": [
       "blender-image-to-3d"
+    ],
+    "active_skill": false,
+    "local_guides": [
+      ".agents/library/blender-image-to-3d/GUIDE.md"
     ]
   },
   {
@@ -63,6 +100,10 @@
     "mode": "curated core; 25 GLSL modules, search/bundle/check script and selected docs, no full showcase/multipass",
     "names": [
       "shader-art-coding"
+    ],
+    "active_skill": false,
+    "local_guides": [
+      ".agents/library/shader-art-coding/GUIDE.md"
     ]
   },
   {
@@ -70,13 +111,17 @@
     "commit": "d3e30c90ae91101a1921ee198ed43960171126f7",
     "license": "not established",
     "mode": "reference only; no upstream files or screenshots redistributed; independent local anime-town-art skill",
-    "names": []
+    "names": [],
+    "active_skill": false,
+    "local_guides": []
   },
   {
     "source": "https://github.com/openai/skills/tree/49f948faa9258a0c61caceaf225e179651397431/skills/.curated/playwright-interactive",
     "commit": "49f948faa9258a0c61caceaf225e179651397431",
     "license": "Apache-2.0 notice files present",
     "mode": "deferred alternative; avoid duplicate browser workflow",
-    "names": []
+    "names": [],
+    "active_skill": false,
+    "local_guides": []
   }
 ]
