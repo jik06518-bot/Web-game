@@ -260,6 +260,15 @@
       "source": "Original Astral Break folded tile roofs, sailboats, keel, crane, beacon, lanterns and timber boardwalk",
       "version": "0.5.0",
       "license": "First-party project code and graphics"
+    },
+    {
+      "files": [
+        "src/world/festival.ts",
+        "src/world/observatory.ts"
+      ],
+      "source": "Original Astral Break brass telescope, clockwork star orbits, festival stalls, passenger wheel and upright gondolas",
+      "version": "0.5.0",
+      "license": "First-party project code and graphics"
     }
   ]
 }

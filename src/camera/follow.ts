@@ -101,6 +101,11 @@ export class Follow {
       aim.x += Math.cos(this.yaw) * shift;
       aim.z -= Math.sin(this.yaw) * shift;
     }
+    if (occluded(aim)) {
+      aim.x = a.p.x;
+      aim.z = a.p.z;
+      if (occluded(aim)) aim.y += 0.49;
+    }
     // Smooth framing independently of translation so a fast dash doesn't
     // leave the camera behind or make it pass through the player.
     const delta = a.p.clone().sub(this.previous);
@@ -150,6 +155,25 @@ export class Follow {
       }
       dest.copy(test);
     }
+    // A waist-high stall or a tight corner can collapse the entire camera boom.
+    // Try looking over it, then along a free shoulder. Do not change movement yaw.
+    if (obstructed && dest.distanceToSquared(focus) < 2.56) {
+      let reach = dest.distanceTo(focus);
+      const target = Math.min(distance, this.driving ? 5.8 : 4.12);
+      for (const azimuth of [0, 0.83, -0.83, 1.61, -1.61, Math.PI]) {
+        ray.setFromSphericalCoords(1, 1.16, this.yaw + azimuth);
+        for (let r = 0.14; r < target; r += 0.14) {
+          test.copy(focus).addScaledVector(ray, r);
+          if (occluded(test)) break;
+          if (r > reach) {
+            reach = r;
+            dest.copy(test);
+          }
+        }
+        if (reach > target - 0.22) break;
+      }
+      if (reach < 0.78) dest.copy(a.p).add(new T.Vector3(0.08, 3.8, 0.08));
+    }
     dest.y = Math.max(dest.y, floor(dest.x, dest.z, a.p.y) + 0.4);
     const pullIn =
       obstructed &&
@@ -158,6 +182,7 @@ export class Follow {
       dest,
       pullIn || occluded(cam.position) ? 1 : 1 - Math.exp(-dt * 17),
     );
+    if (occluded(cam.position)) cam.position.copy(dest);
     this.shake = Math.max(0, this.shake - dt * 1.6);
     cam.position.x += this.shake * (Math.random() - 0.5) * cfg.shake * 0.02;
     cam.position.y += this.shake * (Math.random() - 0.5) * cfg.shake * 0.02;

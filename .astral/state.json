@@ -2,30 +2,29 @@
   "goal": "ارتقای گرافیک مبارزان، خودروها و محله‌ها، سپس انیمیشن و گیم‌پلی",
   "profile": "DEEP",
   "baseline": "57774eafc0b7f7a6e96fe30787281b9ed5dea437",
-  "phase": "F3.6 — Tea Garden and Azure Quay",
+  "phase": "F3.7 — Observatory and Festival Square",
   "acceptance": "Four new silhouettes on licensed rigs, varied moving and drivable vehicles, readable districts, responsive combat and lessons on touch and keyboard. Validate ten GLBs, save compatibility, browser and packages.",
   "changed": [
-    "src/world/tea.ts",
-    "src/world/quay.ts",
-    "src/world/market.ts",
+    "src/world/festival.ts",
+    "src/world/observatory.ts",
     "src/world/ward.ts",
-    "src/engine/physics.ts",
-    "src/engine/traffic.ts",
+    "src/core/game.ts",
+    "src/camera/follow.ts",
     "src/engine/fleet.ts",
-    "tests/districts.py",
+    "src/engine/garage.ts",
+    "tests/mechanics.test.mjs",
     "tests/visual.py"
   ],
   "tests": [
-    "npm test 18/18",
+    "npm test 19/19",
     "npm run build",
     "production npm run smoke",
     "tests/cities.py",
-    "tests/districts.py including stair ascent and descent",
-    "tests/fleet.py",
-    "tests/visual.py 4 expansion views"
+    "tests/districts.py",
+    "tests/visual.py on foot and in flight"
   ],
   "blockers": [
     "No physical phone or laptop benchmark"
   ],
-  "next": "رصدخانه، میدان جشن، راهنمای مقصد و جزئیات مسیر بین محله‌ها را تکمیل کن. خلیج، انیمیشن و مبارزه و بسته‌های آفلاین هنوز در صف هستند."
+  "next": "در محله‌های تازه خانه‌ها، حیاط، درختان، ساکنان و نقشهٔ مسیریابی را کامل کن. سپس به خلیج، انیمیشن، مبارزه و بسته‌های آفلاین برس."
 }

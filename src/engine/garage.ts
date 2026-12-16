@@ -28,7 +28,8 @@ export class Garage {
           [-8, -7],
           [12, 30],
         ];
-    if (ward && !foundry) spots.push([-92, 15], [133, -3], [88, -72], [4, 78]);
+    if (ward && !foundry)
+      spots.push([-92, 15], [133, -3], [86, -62], [-6.3, 64]);
     for (const [x, z] of spots) {
       const types = foundry
         ? [2, 7, 1]
@@ -48,8 +49,6 @@ export class Garage {
     this.active = undefined;
   }
   use(p: Fighter, interact: boolean, cam: Follow) {
-    for (const parked of this.cars)
-      parked.visible = parked.position.distanceToSquared(p.p) < 94 * 94;
     this.near = false;
     if (this.active) {
       if (interact) {

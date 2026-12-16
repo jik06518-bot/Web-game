@@ -87,8 +87,8 @@ with sync_playwright() as pw:
             for name,x,z,yaw,pitch in [
                 ("quay",130,-9,-1.571,.015), ("lighthouse",145,2,-.77,.018),
                 ("tea",-96,8,1.571,.04),("garden",-103,9,1.4,.02),
-                ("stars",92,-74,-1.571,.015),("stars-roof",105,-57,-.72,.035),
-                ("festival",0,84,-1.571,-.11),("midway",11,72,-2.62,-.09),
+                ("stars",86,-74,-1.571,-.152),("stars-roof",86,-57,-1.02,-.134),
+                ("festival",-10,84,-1.571,-.17),("midway",11,72,-2.62,-.09), ("lights",6,78,-1.84,-.077),
             ]:
                 if os.getenv("ONLY") and name not in os.getenv("ONLY").split(","):
                     continue
@@ -97,6 +97,22 @@ with sync_playwright() as pw:
                   g.camera.yaw={yaw};g.camera.pitch={pitch};g.camera.update(g.p,null,1);
                   g.camera.manual=3;advance(24);
                 """)
+        if mode==10 and os.getenv("AERIAL"):
+            for name,x,y,z,yaw,pitch in [
+                ("telescope",86,11,-56,-1.05,.14),("carousel",-9,12,82,-1.57,.05),
+                ("tea-hill",-95,8,14,1.25,.25),("marina",126,8,-1,-1.2,.22),
+                ("city",7,31,76,.09,.41),("coast",137,37,97,.68,.43),
+                ("west",-109,32,89,-.58,.44),("north",41,39,-92,-2.62,.49)
+            ]:
+                if os.getenv("ONLY") and name not in os.getenv("ONLY").split(","):
+                    continue
+                shot(name, f"""
+                  const g=game;g.p.flight=true;g.p.ground=false;
+                  g.p.p.set({x},{y},{z});g.p.v.setScalar(0);g.p.root.rotation.y={yaw}+Math.PI;
+                  g.camera.yaw={yaw};g.camera.pitch={pitch};g.camera.update(g.p,null,1);
+                  g.camera.manual=3;advance(15)
+                """)
+            page.evaluate("game.p.flight=false")
         shot("drive-"+str(mode), """
           const g=game,car=g.garage.cars[0];
           g.p.p.copy(car.position);g.p.p.x-=1.5;

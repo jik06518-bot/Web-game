@@ -233,14 +233,14 @@ export class Vehicle extends T.Mesh<T.BufferGeometry, T.MeshLambertMaterial> {
           );
     };
   }
-  clearView(camera: T.Camera) {
+  clearView(camera: T.Camera, driving = false) {
     const { x, y, z } = camera.position;
     const d = Math.hypot(
       x - this.position.x,
       y - 1 - this.position.y,
       z - this.position.z,
     );
-    this.pass.value = T.MathUtils.smoothstep(d, 3.8, 5.16);
+    this.pass.value = driving ? 1 : T.MathUtils.smoothstep(d, 3.8, 5.16);
     this.visible = this.pass.value > 0 && d < 92;
     this.patch.visible = this.pass.value > 0.66;
     this.castShadow = this.pass.value > 0.55;

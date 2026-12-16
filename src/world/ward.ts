@@ -1,3 +1,5 @@
+import { observatory } from "./observatory";
+import { fair } from "./festival";
 import { teaGarden } from "./tea";
 import { harbour } from "./quay";
 import { layStreets } from "./avenues";
@@ -353,6 +355,8 @@ export function buildWard(scene: T.Scene, image: HTMLImageElement) {
     kit.beam(0x3e3950, [-38, 5.86, z], [-48, 3.94, z], 0.16);
     kit.beam(0x3e3950, [-48, 5.86, z], [-38, 3.94, z], 0.16);
   }
+  const stars = observatory(scene, market),
+    festival = fair(scene, market);
   const pavilion = teaGarden(scene, market, trees);
   const docks = new T.Group();
   scene.add(docks);
@@ -463,6 +467,8 @@ export function buildWard(scene: T.Scene, image: HTMLImageElement) {
     );
     trees.tick(time, cfg.quality);
     river(time);
+    stars(time, cam);
+    festival(time, cam);
     pavilion(time, cam);
     docks.visible = cam.position.x > 28;
     port(time, cam);

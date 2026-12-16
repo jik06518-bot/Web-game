@@ -751,6 +751,9 @@ export class Game {
       const e = this.battle.enemy;
       this.camera.update(this.p, e, dt);
       cam.updateMatrixWorld();
+      if (this.garage)
+        for (const car of this.garage.cars)
+          car.clearView(cam, this.garage.active === car);
       if (!this.garage?.active) this.drawActor(this.p, dt);
       this.hud.get("hud").classList.toggle("driving", !!this.garage?.active);
       this.hud

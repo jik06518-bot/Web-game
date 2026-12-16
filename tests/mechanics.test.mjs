@@ -140,3 +140,39 @@ test("foundry overhead volumes let a capsule walk underneath but stop flight", a
   assert.ok(actor.p.z > -3 && actor.p.z < -2.4);
   district.dispose();
 });
+test("the camera looks over a market counter without rotating movement", () => {
+  solids.push({ x: 8.72, z: 70.03, y: 1.48, w: 2.53, d: 1.91 });
+  solids.push({ x: 8.72, z: 70.03, base: 2.8, y: 4.19, w: 2.55, d: 2.18 });
+  try {
+    const cam = new Follow(),
+      a = { p: new Vector3(11, 0.01, 72), v: new Vector3() };
+    cam.yaw = -2.62;
+    cam.pitch = -0.09;
+    cam.update(a, null, 1);
+    assert.ok(cam.cam.position.distanceTo(cam.focus) > 1.61);
+    assert.ok(!occluded(cam.cam.position));
+    cam.cam.aspect = 16 / 9;
+    cam.cam.updateProjectionMatrix();
+    cam.cam.updateMatrixWorld();
+    for (const y of [0.35, 1.35, 2.1]) {
+      const body = a.p.clone();
+      body.y = y;
+      const ndc = body.clone().project(cam.cam);
+      assert.ok(
+        Math.abs(ndc.x) < 0.92 && Math.abs(ndc.y) < 1.02,
+        "body in frame",
+      );
+      const torso = a.p.clone();
+      torso.y = 1.86;
+      for (let j = 1; j <= 9; j++)
+        assert.ok(
+          !occluded(cam.cam.position.clone().lerp(torso, j / 10)),
+          "clear view of torso",
+        );
+    }
+    assert.equal(cam.yaw, -2.62);
+  } finally {
+    solids.pop();
+    solids.pop();
+  }
+});
