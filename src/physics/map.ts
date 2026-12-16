@@ -18,7 +18,7 @@ export const solids: {
   w: number;
   d: number;
   base?: number;
-  canopy?: { x: number; y: number; w: number; d: number };
+  canopy?: { x: number; y: number; z?: number; w: number; d: number };
 }[] = [];
 let inBay = true;
 let limits = bayBounds;
@@ -75,7 +75,7 @@ export function occluded(p: Vector3) {
     const c = o.canopy;
     if (
       c &&
-      dz < c.d + 0.23 &&
+      Math.abs((c.z ?? o.z) - p.z) < c.d + 0.23 &&
       Math.abs(c.x - p.x) < c.w + 0.23 &&
       Math.abs(c.y - p.y) < 0.45
     )

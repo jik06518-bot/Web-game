@@ -494,6 +494,7 @@ export class Game {
             this.hud,
             this.ward,
             true,
+            this.mode === 10,
           );
         else this.story?.tick(p, dt, this.time, false, this.hud, true);
       }
@@ -508,6 +509,7 @@ export class Game {
         this.hud,
         this.ward,
         !!e,
+        this.mode === 10,
       );
       const r = this.residents.rival;
       if (r && !e && this.input.tap("KeyQ")) {
@@ -794,19 +796,24 @@ export class Game {
         this.mode === 7 ? Math.max(0, 90 - this.time) : this.time,
         gate
           ? t("G • Gate to ", "G • دروازهٔ ") + districtName(gate.to)
-          : trial && (trial.stage === "combo" || !e) && !this.garage?.active
-            ? this.garage?.prompt ||
-              (trial.stage === "invite" && trial.close(this.p.p)
-                ? t("G • ", "G • ")
-                : "") + trial.prompt(this.battle.tutorial)
-            : e && (quest || this.free)
-              ? t("Duel • Q Lock", "دوئل • قفل Q")
-              : this.garage?.prompt ||
-                quest?.hint ||
-                (quest
-                  ? (quest.close ? "G • " : "") + quest.goal
-                  : this.free && this.residents.rival
-                    ? t("G Talk · Q Duel", "G گفتگو · Q دوئل")
+          : !e &&
+              this.free &&
+              this.residents.rival &&
+              !this.garage?.active &&
+              !this.garage?.near &&
+              !trial?.close(this.p.p)
+            ? t("G Talk · Q Duel", "G گفتگو · Q دوئل")
+            : trial && (trial.stage === "combo" || !e) && !this.garage?.active
+              ? this.garage?.prompt ||
+                (trial.stage === "invite" && trial.close(this.p.p)
+                  ? t("G • ", "G • ")
+                  : "") + trial.prompt(this.battle.tutorial)
+              : e && (quest || this.free)
+                ? t("Duel • Q Lock", "دوئل • قفل Q")
+                : this.garage?.prompt ||
+                  quest?.hint ||
+                  (quest
+                    ? (quest.close ? "G • " : "") + quest.goal
                     : this.mode === 11
                       ? districtName(11)
                       : this.mode === 10

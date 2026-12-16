@@ -1,3 +1,5 @@
+import { greenways } from "./greenways";
+import { terraces } from "./terraces";
 import { observatory } from "./observatory";
 import { fair } from "./festival";
 import { teaGarden } from "./tea";
@@ -286,8 +288,15 @@ export function buildWard(scene: T.Scene, image: HTMLImageElement) {
     }
     for (let j = 0; j < 7; j++) {
       const z = 37 - 16 * j;
-      if (j !== 4 && j !== 3)
-        house(58 * s, z, 13, 13, 11 + rand() * 9, 0xc7c8e1);
+      if (j !== 4 && j !== 3 && j !== 5)
+        house(
+          58 * s,
+          j === 6 ? -62 : j === 2 ? 1 : z,
+          12.7,
+          j === 2 ? 9.5 : 12.2,
+          11 + rand() * 9,
+          0xc7c8e1,
+        );
       if (j === 0 || j === 1)
         house(34 * s, z, 12, 11, 9 + rand() * 8, 0xffe7d0);
       tower(s * [9, 19, 29, 51, 60, 70, 80][j], -78, 5, 16 + rand() * 15);
@@ -363,6 +372,8 @@ export function buildWard(scene: T.Scene, image: HTMLImageElement) {
   const pier = new Market(market.panels.map);
   const port = harbour(scene, pier);
   pier.finish(docks);
+  terraces(scene, market);
+  greenways(market, trees);
   market.finish(scene);
   function tree(x: number, z: number) {
     put(x, 2.3, z, 0.52, 4.6, 0.52, 0x5a4058, pylon);
@@ -383,18 +394,6 @@ export function buildWard(scene: T.Scene, image: HTMLImageElement) {
       put(x, 0.47, z, 0.34, 0.94, 0.34, dark, pylon);
       put(x, 3.78, z, 0.5, 0.82, 0.5, 0xffe89b, pylon, glow);
       put(x, 4.4, z, 0.96, 0.58, 0.96, dark, cone);
-    }
-    for (let i = 0; i < 30; i++) {
-      const z = 47 - i * 4.6;
-      if (
-        Math.abs(z + 9) > 7 &&
-        Math.abs(z + 32) > 6 &&
-        Math.abs(z + 48) > 6 &&
-        Math.abs(z + 89) > 6 &&
-        Math.abs(z - 12) > 5 &&
-        Math.abs(z - 23) > 6
-      )
-        tree(s * (66 + rand() * 12), z);
     }
   }
   for (let j = 0; j < 14; j++)

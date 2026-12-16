@@ -2,29 +2,31 @@
   "goal": "ارتقای گرافیک مبارزان، خودروها و محله‌ها، سپس انیمیشن و گیم‌پلی",
   "profile": "DEEP",
   "baseline": "57774eafc0b7f7a6e96fe30787281b9ed5dea437",
-  "phase": "F3.7 — Observatory and Festival Square",
+  "phase": "F3.8 — Outer neighbourhoods and residents",
   "acceptance": "Four new silhouettes on licensed rigs, varied moving and drivable vehicles, readable districts, responsive combat and lessons on touch and keyboard. Validate ten GLBs, save compatibility, browser and packages.",
   "changed": [
-    "src/world/festival.ts",
-    "src/world/observatory.ts",
+    "src/world/terraces.ts",
+    "src/world/greenways.ts",
+    "src/world/blocks.ts",
     "src/world/ward.ts",
+    "src/world/layout.ts",
+    "src/world/residents.ts",
+    "src/physics/map.ts",
     "src/core/game.ts",
-    "src/camera/follow.ts",
-    "src/engine/fleet.ts",
-    "src/engine/garage.ts",
-    "tests/mechanics.test.mjs",
+    "tests/blocks.test.mjs",
+    "tests/districts.py",
     "tests/visual.py"
   ],
   "tests": [
-    "npm test 19/19",
+    "npm test 20/20",
     "npm run build",
     "production npm run smoke",
     "tests/cities.py",
-    "tests/districts.py",
-    "tests/visual.py on foot and in flight"
+    "tests/districts.py with four resident interactions and 18 street traversals",
+    "tests/visual.py 17 views"
   ],
   "blockers": [
     "No physical phone or laptop benchmark"
   ],
-  "next": "در محله‌های تازه خانه‌ها، حیاط، درختان، ساکنان و نقشهٔ مسیریابی را کامل کن. سپس به خلیج، انیمیشن، مبارزه و بسته‌های آفلاین برس."
+  "next": "نقشهٔ دوزبانه، مسیریابی و یادگاری‌های شهر را تکمیل کن. سپس به خلیج، انیمیشن، مبارزه، عملکرد و بسته‌های آفلاین برس."
 }

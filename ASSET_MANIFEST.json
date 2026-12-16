@@ -269,6 +269,16 @@
       "source": "Original Astral Break brass telescope, clockwork star orbits, festival stalls, passenger wheel and upright gondolas",
       "version": "0.5.0",
       "license": "First-party project code and graphics"
+    },
+    {
+      "files": [
+        "src/world/terraces.ts",
+        "src/world/greenways.ts",
+        "src/world/blocks.ts"
+      ],
+      "source": "Original Astral Break plaster, masonry, glazed window and shutter atlas, urban plantings and residential balconies",
+      "version": "0.5.0",
+      "license": "First-party project code and graphics"
     }
   ]
 }

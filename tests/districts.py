@@ -52,6 +52,19 @@ with sync_playwright() as pw:
         check(sign<0?p.p.x<-114&&p.p.y>1.3:p.p.x>-102&&p.p.y<.03,
           'tea house stairs '+sign+' '+p.p.toArray().join(','));
       }
+      const voices=new Set();
+      for(const [index,place] of places.slice(4).entries()){
+        const id=(index+3)*3;
+        p.p.set(place.x,0,place.z);p.v.setScalar(0);g.step(1/60);
+        const host=g.residents.people.get(id);
+        check(host,'no host at '+place.en);
+        p.p.copy(host.p);p.p.x-=.87;p.energy=42;g.residents.talking=0;
+        g.input.press('KeyG');g.step(1/60);g.input.down.clear();
+        check(g.residents.talking>0&&p.energy>=99,'missing dialogue at '+place.en);
+        voices.add(g.hud.get('notice').textContent);
+        check(g.residents.people.size<=3,'distant rig retained at '+place.en);
+      }
+      check(voices.size===4,'dialogues must be local');
       walk(0,0,155,105,true);
       walk(0,0,-121,-100,true);
       check(!problems.length,JSON.stringify(problems));
