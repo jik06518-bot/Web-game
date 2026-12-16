@@ -1,3 +1,7 @@
+import { canal } from "./canal";
+import { station, bellTowers } from "./station";
+import { summerSky } from "./sky";
+import { Market, boulevard } from "./market";
 import * as T from "three";
 import { garden } from "./garden";
 import { solids } from "../physics/map";
@@ -90,19 +94,18 @@ function clock(c: CanvasRenderingContext2D) {
   c.rotate(1.48);
   c.fillRect(-6, -198, 12, 230);
 }
-export function buildWard(scene: T.Scene) {
+export function buildWard(scene: T.Scene, image: HTMLImageElement) {
   let seed = 279;
+  const market = new Market(),
+    kit = market.kit;
   const rand = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
   const roof = 0x423764,
     ivory = 0xffedd6,
     gold = 0xf9bd65,
     dark = 0x29233e;
-  const skyTex = new T.TextureLoader().load("./assets/sky.webp");
-  skyTex.colorSpace = T.SRGBColorSpace;
-  skyTex.wrapS = T.MirroredRepeatWrapping;
-  skyTex.repeat.x = 4;
+  const skyTex = summerSky(image);
   const sky = new T.Mesh(
-    new T.SphereGeometry(430, 48, 28),
+    new T.SphereGeometry(430, 48, 28, 0, tau, 0, Math.PI * 0.6),
     new T.MeshBasicMaterial({
       side: T.BackSide,
       map: skyTex,
@@ -140,14 +143,25 @@ export function buildWard(scene: T.Scene) {
       }
   });
   pavement.wrapS = pavement.wrapT = T.RepeatWrapping;
-  pavement.repeat.set(48, 48);
-  const ground = new T.Mesh(
-    new T.PlaneGeometry(230, 230),
-    new T.MeshLambertMaterial({ map: pavement }),
-  );
-  ground.rotation.x = -Math.PI / 2;
-  ground.receiveShadow = true;
-  scene.add(ground);
+  const stone = new T.MeshLambertMaterial({ map: pavement });
+  for (const [north, south] of [
+    [-94, -36.5],
+    [-27.5, 58],
+  ]) {
+    const geometry = new T.PlaneGeometry(160, south - north);
+    const uv = geometry.attributes.uv;
+    for (let i = 0; i < uv.count; i++)
+      uv.setXY(
+        i,
+        (uv.getX(i) * 160) / 4.8,
+        (uv.getY(i) * (south - north)) / 4.8,
+      );
+    const ground = new T.Mesh(geometry, stone);
+    ground.rotation.x = -Math.PI * 0.5;
+    ground.position.z = (south + north) * 0.5;
+    ground.receiveShadow = true;
+    scene.add(ground);
+  }
   const basic = new T.MeshLambertMaterial(),
     glow = new T.MeshBasicMaterial(),
     front = new T.MeshLambertMaterial({ map: paint(windows) });
@@ -239,21 +253,11 @@ export function buildWard(scene: T.Scene) {
     if (shop) {
       const s = -Math.sign(x),
         edge = x + s * w * 0.5;
-      footprint.canopy = { x: edge + s * 0.94, y: 3.02, w: 1.06, d: 4.42 };
-      for (let k = -8; k <= 8; k++)
-        put(
-          edge + s * (0.94 - Math.abs(k) * 0.01),
-          3.02,
-          z + k * 0.52,
-          2.12,
-          0.39,
-          0.52,
-          k % 2 ? ivory : shop,
-        );
-      put(edge + s * 0.1, 1.41, z, 0.4, 2.78, 1.64, dark);
-      put(edge + s * 0.34, 1.4, z + 0.45, 0.13, 0.13, 0.13, gold);
-      for (const k of [-1, 1])
-        put(edge + s * 1.75, 1.49, z + k * 4.27, 0.14, 3, 0.14, gold);
+      footprint.canopy = { x: edge + s * 1.12, y: 2.94, w: 1.08, d: 4.8 };
+      const choice = (x > 0 ? [1, 2, 0, 3] : [0, 3, 1, 2])[
+        [26, 14, 2, -18].indexOf(z)
+      ];
+      market.storefront(edge, z, s * Math.PI * 0.5, choice);
     }
   }
   for (const s of [-1, 1]) {
@@ -266,7 +270,7 @@ export function buildWard(scene: T.Scene) {
         11.4,
         i === 2 ? 9 : 10 + Math.floor(rand() * 6),
         [0xffe0c6, 0xcac9ee, 0xf2ced4, 0xc6ddef][i % 4],
-        i < 4 ? (i % 2 ? 0xa82d58 : 0x21777e) : 0,
+        i < 4 ? 1 : 0,
       );
     }
     for (let j = 0; j < 7; j++) {
@@ -279,58 +283,66 @@ export function buildWard(scene: T.Scene) {
     house(s * 10, -66, 18, 11, 14, 0xffe2d9);
     tower(s * 18, -61, 5, 21);
     tower(s * 6, -60, 4, 18);
-    for (const x of [6.8, 7.3]) put(s * x, 0.025, -13, 0.1, 0.036, 115, gold);
+    for (const x of [5.75, 6.17])
+      put(s * x, 0.026, -13, 0.076, 0.028, 115, 0xb4987d);
+    for (let z = -65; z < 46; z += 1.43) {
+      if (Math.abs(z + 32) < 5.41 || Math.abs(z + 9) < 4.2) continue;
+      kit.box(0xad9d9a, [s * 5.96, 0.019, z], [0.34, 0.11, 1.4]);
+      if (Math.floor(z) % 8 === 0) {
+        kit.box(dark, [s * 5.23, 0.033, z], [0.51, 0.059, 0.85]);
+        for (let j = -2; j <= 2; j++)
+          kit.box(
+            0x596180,
+            [s * 5.23, 0.067, z + 0.142 * j],
+            [0.45, 0.03, 0.062],
+          );
+      }
+    }
   }
   tower(0, -62, 9, 26, true);
-  // Station platform and brass rail lines
-  for (const x of [-47, -44]) put(x, 0.083, -12, 0.14, 0.12, 29, gold);
-  for (let i = 0; i < 5; i++) {
-    put(-45.5, 1.67, -22 + i * 5.7, 3.55, 3.1, 5.55, 0x4c7180);
-    put(-45.5, 2, -22 + i * 5.7, 3.57, 1.41, 5, 0xffc167, box, glow);
-    put(-45.5, 3.34, -22 + i * 5.7, 3.95, 0.49, 5.6, dark);
-  }
-  solid(-45.5, -10.6, 3.55, 28, 3.6);
+  const clockwork = station(scene, kit);
   for (let i = -2; i <= 2; i++)
     for (const x of [-48, -38])
       put(x, 3, -10 + i * 7, 0.38, 6, 0.38, dark, pylon);
   put(-43, 6.6, -10, 12, 1.8, 31, 0x486085, mansard);
   put(-37, 5.36, -10, 2.3, 2.3, 1, 0xffffff, face, dial, Math.PI / 2);
-  // Canal with three bridges and low parapets
-  const river = new T.Mesh(
-    new T.PlaneGeometry(172, 9, 100, 10),
-    new T.MeshStandardMaterial({
-      color: 0x52badc,
-      metalness: 0.18,
-      roughness: 0.27,
-    }),
-  );
-  river.rotation.x = -Math.PI / 2;
-  river.position.set(0, 0.15, -32);
-  scene.add(river);
-  for (const x of [0, -39, 39]) {
-    put(x, 0.15, -32, 13, 0.22, 10, 0xdfbdb6);
-    for (const s of [-1, 1]) {
-      put(x + 6.4 * s, 1.1, -32, 0.26, 0.23, 10, gold);
-      for (let z = -36; z <= -28; z += 2)
-        put(x + 6.4 * s, 0.66, z, 0.3, 1, 0.3, ivory);
+  const river = canal(scene, kit);
+  bellTowers(kit);
+  const trees = garden(scene);
+  const row = boulevard(scene, kit, trees);
+  for (const s of [-1, 1]) {
+    for (const [i, z] of [
+      34.5, 21.43, 9.34, -3.55, -15.1, -24.3, -39.4, -52,
+    ].entries()) {
+      const pink = (i + (s === 1 ? 1 : 0)) % 4 !== 0;
+      row.tree(6.53 * s, z, pink, 1.01 + 0.086 * Math.cos(z * 1.21));
+    }
+    for (const z of [10.3, -1.8, -22.8, -45]) {
+      kit.pipe(0x2b344f, [s * 8.49, 4, z], 0.21, 8);
+      kit.box(0x443953, [s * 8.49, 7.31, z], [0.33, 0.29, 2.16]);
+      if (s === 1)
+        for (let i = 0; i < 3; i++)
+          kit.cable(
+            [-8.49, 7.4, z - 0.86 + i * 0.73],
+            [8.49, 7.4, z - 0.86 + i * 0.73],
+            1.28 + 0.28 * i,
+            0.034,
+          );
+    }
+    for (const z of [5.9, 18.9, -18.66, -23.2, -39]) {
+      market.planter(s * 6.67, z, Math.PI / 2, 1.84);
     }
   }
-  for (const x of [-13, 0, 13]) {
-    put(x, 0.3, -44, 2.4, 0.6, 2.4, dark, pylon);
-    put(x, 1.55, -44, 0.35, 2.6, 0.35, gold, pylon);
-    put(
-      x,
-      2,
-      -44,
-      1.62,
-      1.8,
-      1.62,
-      x === 0 ? 0xffbe5b : x < 0 ? 0x70deff : 0xff6fa4,
-      cone,
-      glow,
-    );
+  row.finish();
+  market.sign(4, [-6.06, 3.5, -0.7], 2.65, 1.01);
+  kit.pipe(dark, [-7.19, 1.82, -0.7], 0.13, 3.72);
+  market.sign(5, [-37.23, 4.52, -4.8], 6.23, 1.46, Math.PI / 2);
+  market.sign(5, [-37.23, 4.52, -16.92], 6.23, 1.46, Math.PI / 2);
+  for (const z of [-14.6, -5.4]) {
+    kit.beam(0x3e3950, [-38, 5.86, z], [-48, 3.94, z], 0.16);
+    kit.beam(0x3e3950, [-48, 5.86, z], [-38, 3.94, z], 0.16);
   }
-  const trees = garden(scene);
+  market.finish(scene);
   function tree(x: number, z: number) {
     put(x, 2.3, z, 0.52, 4.6, 0.52, 0x5a4058, pylon);
     for (let j = 0; j < 7; j++)
@@ -350,7 +362,6 @@ export function buildWard(scene: T.Scene) {
       put(x, 0.47, z, 0.34, 0.94, 0.34, dark, pylon);
       put(x, 3.78, z, 0.5, 0.82, 0.5, 0xffe89b, pylon, glow);
       put(x, 4.4, z, 0.96, 0.58, 0.96, dark, cone);
-      if (z % 4 !== 2) tree(s * 9.1, z - 1.6);
     }
     for (let i = 0; i < 30; i++) tree(s * (66 + rand() * 12), 47 - i * 4.6);
   }
@@ -406,23 +417,25 @@ export function buildWard(scene: T.Scene) {
     ),
   );
   scene.add(rain);
-  const lavender = new T.Color(0x696192),
-    plum = new T.Color(0xf9ccda);
+  const lavender = new T.Color(0x575d87),
+    plum = new T.Color(0xc1d4f8);
   return (time: number, cam: T.Camera) => {
     const day = 0.5 + 0.5 * Math.cos(time * 0.026);
     sun.target.position.copy(cam.position);
-    sun.position.copy(cam.position).add(new T.Vector3(-28, 53, 39));
+    sun.position.copy(cam.position).add(new T.Vector3(-30, 49, 26));
     sun.intensity = 0.22 + day * 2.36;
     hemi.intensity = 0.85 + day * 1.1;
     mist.color.copy(lavender).lerp(plum, day);
     sky.position.copy(cam.position);
+    skyTex.offset.x = time * 0.0013;
     sky.material.color.setRGB(
       0.22 + 0.78 * day,
-      0.22 + 0.56 * day,
-      0.55 + 0.23 * day,
+      0.22 + 0.77 * day,
+      0.55 + 0.45 * day,
     );
     trees.tick(time, cfg.quality);
-    river.position.y = 0.155 + 0.038 * Math.cos(time * 2);
+    river(time);
+    clockwork(time, cfg.caseStep >= 8 || cfg.mercy);
     traffic(time);
     rain.visible = Math.sin(time * 0.057) < -0.59;
     if (rain.visible) {

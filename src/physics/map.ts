@@ -44,16 +44,26 @@ export function blocked(p: Vector3) {
 }
 // Overhead shop canopies block the camera but leave the pavement walkable.
 export function occluded(p: Vector3) {
-  return (
-    blocked(p) ||
-    solids.some(
-      (o) =>
-        o.canopy &&
-        Math.abs(o.canopy.x - p.x) < o.canopy.w + 0.23 &&
-        Math.abs(o.z - p.z) < o.canopy.d + 0.23 &&
-        Math.abs(o.canopy.y - p.y) < 0.45,
+  // The lens needs clearance at the top and the sides, even if a fighter could step over.
+  for (const o of solids) {
+    const dz = Math.abs(o.z - p.z);
+    if (
+      dz < o.d + 0.34 &&
+      Math.abs(o.x - p.x) < o.w + 0.34 &&
+      p.y < o.y + 0.24 &&
+      (o.base === undefined || p.y > o.base - 0.24)
     )
-  );
+      return true;
+    const c = o.canopy;
+    if (
+      c &&
+      dz < c.d + 0.23 &&
+      Math.abs(c.x - p.x) < c.w + 0.23 &&
+      Math.abs(c.y - p.y) < 0.45
+    )
+      return true;
+  }
+  return false;
 }
 export function move(a: Fighter, dt: number) {
   const p = a.p,

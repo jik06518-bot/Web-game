@@ -1,3 +1,4 @@
+import { summerSky } from "./sky";
 import * as T from "three";
 import { solids } from "../physics/map";
 import { loopTraffic } from "../engine/traffic";
@@ -110,14 +111,11 @@ function paving(scene: T.Scene, k: Scenery) {
   }
 }
 
-export function buildFoundry(scene: T.Scene) {
+export function buildFoundry(scene: T.Scene, image: HTMLImageElement) {
   const rng = sequence(37509);
   const fog = (scene.fog = new T.FogExp2(0xfab5a2, 0.013));
   scene.background = new T.Color(0xf4bfae);
-  const clouds = new T.TextureLoader().load("./assets/sky.webp");
-  clouds.colorSpace = T.SRGBColorSpace;
-  clouds.wrapS = T.MirroredRepeatWrapping;
-  clouds.repeat.x = 3;
+  const clouds = summerSky(image);
   const sky = new T.Mesh(
     new T.SphereGeometry(415, 56, 28, 0, tau, 0, Math.PI * 0.57),
     new T.MeshBasicMaterial({

@@ -2,27 +2,26 @@
   "goal": "ارتقای گرافیک مبارزان، خودروها و محله‌ها، سپس انیمیشن و گیم‌پلی",
   "profile": "DEEP",
   "baseline": "57774eafc0b7f7a6e96fe30787281b9ed5dea437",
-  "phase": "F3.3 — Foundry Quarter",
+  "phase": "F3.4 — Clock Lane and the Silver canal",
   "acceptance": "Four new silhouettes on licensed rigs, varied moving and drivable vehicles, readable districts, responsive combat and lessons on touch and keyboard. Validate ten GLBs, save compatibility, browser and packages.",
   "changed": [
-    "src/world/foundry.ts",
-    "src/world/scenery.ts",
-    "src/world/works.ts",
-    "src/physics/map.ts",
-    "src/engine/physics.ts",
-    "src/physics/parkour.ts",
-    "src/vfx/effects.ts",
+    "src/world/ward.ts",
+    "src/world/market.ts",
+    "src/world/canal.ts",
+    "src/world/station.ts",
+    "src/world/sky.ts",
+    "src/core/game.ts",
     "tests/visual.py"
   ],
   "tests": [
-    "npm test 18/18 including walk and flight underneath the wheel",
+    "npm test 18/18",
     "npm run build",
     "npm run smoke",
     "tests/cities.py",
-    "tests/visual.py district 11, 960×540 WebGL"
+    "tests/visual.py TOUR=1, seven views in Clock City"
   ],
   "blockers": [
     "No physical phone or laptop benchmark"
   ],
-  "next": "نمای خیابان، ایستگاه و کانال شهر ساعت و سپس میدان‌های خلیج را ارتقا بده. در مرحلهٔ گیم‌پلی از چرخ به عنوان نشانهٔ مسیر یک رویداد قابل‌بازی استفاده کن. بستهٔ نهایی پس از اتمام مراحل بازسازی می‌شود."
+  "next": "گام بعد گسترش یکپارچهٔ شهر ساعت با بندر، رصدخانه، باغ چای و میدان جشن است. مرز دوربین، فیزیک، رانندگی و مبارزه را با همان مختصات بساز و تست کن. بعد از خلیج، انیمیشن و تمرین، بسته‌ها را بساز."
 }

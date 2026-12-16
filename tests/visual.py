@@ -73,6 +73,16 @@ with sync_playwright() as pw:
           g.camera.yaw=g.mode===1?.32:0;g.camera.pitch=.07;
           g.camera.update(g.p,null,1);advance(30)
         """)
+        if mode==10 and os.getenv("TOUR"):
+            for name,x,z,yaw,pitch in [
+                ("canal",2.2,-30,1.91,.16),("bookshop",2.2,14,-1.18,.13),
+                ("station",-36,-7,1.03,.095),("bell",-3,-36,0,.06),
+            ]:
+                shot(name, f"""
+                  const g=game;g.p.p.set({x},0,{z});g.p.v.setScalar(0);
+                  g.camera.yaw={yaw};g.camera.pitch={pitch};g.camera.update(g.p,null,1);
+                  g.camera.manual=3;advance(9);
+                """)
         shot("drive-"+str(mode), """
           const g=game,car=g.garage.cars[0];
           g.p.p.copy(car.position);g.p.p.x-=1.5;

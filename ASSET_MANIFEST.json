@@ -231,6 +231,17 @@
       "source": "Original Astral Break architectural models, signage atlas, machinery, steam and coal sparks",
       "version": "0.5.0",
       "license": "First-party project code and graphics"
+    },
+    {
+      "files": [
+        "src/world/market.ts",
+        "src/world/canal.ts",
+        "src/world/station.ts",
+        "src/world/sky.ts"
+      ],
+      "source": "Astral Break shopfront and platform art, local signs, animated canal, original boats and lighting",
+      "version": "0.5.0",
+      "license": "First-party project code and graphics"
     }
   ]
 }

@@ -1,3 +1,4 @@
+import { prepareSky } from "../world/sky";
 import { disposeRegion } from "../engine/region";
 import { districtName, gateArrival, gateAt, gateMarkers } from "../world/gates";
 import type { District } from "../world/gates";
@@ -184,7 +185,7 @@ export class Game {
           : [3, 4, 8].includes(mode)
             ? [cfg.foe]
             : [0, 1, 2];
-    const [create, , physics, story] = await Promise.all([
+    const [create, , physics, story, sky] = await Promise.all([
       regionKey === "foundry"
         ? import("../world/foundry").then((m) => m.buildFoundry)
         : ward
@@ -193,6 +194,7 @@ export class Game {
       fightersReady(mode === 9 ? 7 : cfg.character, ...actors),
       ward ? import("../engine/physics") : undefined,
       mode === 9 ? import("../missions/silver") : undefined,
+      prepareSky(),
       prepareFleet(),
     ]);
     const replace = !this.region || regionKey !== this.regionKey;
@@ -204,7 +206,7 @@ export class Game {
     if (replace) {
       loadMap(!ward, []);
       try {
-        world = create(region);
+        world = create(region, sky);
         nextBoxes = [...solids];
       } catch (error) {
         disposeRegion(region);

@@ -43,11 +43,7 @@ const result = await build({
             "./assets/fleet.glb",
             url("assets/fleet.glb", "model/gltf-binary"),
           );
-        if (
-          id.endsWith("/world/bay.ts") ||
-          id.endsWith("/world/ward.ts") ||
-          id.endsWith("/world/foundry.ts")
-        )
+        if (id.endsWith("/world/sky.ts"))
           return code.replace(
             "./assets/sky.webp",
             url("assets/sky.webp", "image/webp"),

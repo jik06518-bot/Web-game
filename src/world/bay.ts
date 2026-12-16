@@ -1,3 +1,4 @@
+import { summerSky } from "./sky";
 import { laneTraffic } from "../engine/traffic";
 import { garden, pennant } from "./garden";
 import { surfaces } from "./surfaces";
@@ -11,11 +12,8 @@ function rand() {
   seed = (seed * 16807) % 2147483647;
   return seed / 2147483647;
 }
-export function buildBay(scene: T.Scene) {
-  const tex = new T.TextureLoader().load("./assets/sky.webp");
-  tex.colorSpace = T.SRGBColorSpace;
-  tex.wrapS = T.MirroredRepeatWrapping;
-  tex.repeat.set(4, 1);
+export function buildBay(scene: T.Scene, image: HTMLImageElement) {
+  const tex = summerSky(image, 4);
   const sky = new T.Mesh(
     new T.SphereGeometry(480, 64, 32, 0, tau, 0, pi * 0.55),
     new T.MeshBasicMaterial({
