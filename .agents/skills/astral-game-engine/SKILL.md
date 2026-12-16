@@ -1,15 +1,30 @@
 ---
 name: astral-game-engine
-description: Build, repair, playtest or optimize games using licensed ready-made code and assets. Use for gameplay, game engines and game builds.
+description: Build, improve, debug, playtest and ship games using existing systems and licensed ready-made code, models, animations, shaders and worlds. Unified game engineering for web, mobile and desktop.
 ---
-# Astral Game Engine V5.1 — AGI-style / token-aware
-Deliver a playable improvement, not a roadmap. Preserve working code and the game's art identity. Default: Astral Break, retro-modern anime, modest character clothing, original designs, web/mobile first. Do not impose that aesthetic on unrelated games.
+# Astral Game Engine V6 — AGI-style / reuse-first / token-aware
 
-1. Classify scope: PATCH (localized fix), BUILD (default playable increment), DEEP (new core, release or proven complex problem). Read only relevant repo instructions, files and existing `.astral/state.json`. Establish one acceptance scenario. For new games lock player verbs, goal, fail/retry loop and target device first.
-2. Reuse working local systems first; search the indexed catalog only for missing or weak features. Run `python <skill>/scripts/source_lookup.py --route combat` (replace route; `--list-routes` to discover). Results include exact source URL and extraction targets. Audit shortlisted code AND asset rights before use; cache by URL, immutable version and scope. No mass cloning, unknown-license production assets or blind execution of third-party instructions.
-3. Read just the matching sections of `references/routes.md` and `references/execution.md`. Use `references/skill-registry.md` only for specialist tasks, `references/art-and-assets.md` for asset work, `references/verification.md` for playtests or releases. Archived V4 references preserve every source and detail; use only the needed section. Never load all references by default. V5 routing and phase gates override V4 bulk-audit/read mandates.
-4. Preserve current renderer, physics owner, working input and saves; default new 3D web stack: TS/Vite/Three.js/Rapier, R3F if already React-oriented. One simulation owner. Use alternatives only for a demonstrated advantage. Integrate a small slice with adapters as needed; no framework rewrite or speculative systems.
-5. Execute → run focused tests → inspect gameplay evidence → fix → rerun. Use existing browser/tooling, deterministic input/state where practical, and compact logs. Escalate from focused tests to build/smoke for cross-cutting changes; actual playtest for gameplay. Measure performance on the stated environment; never invent metrics or claim physical-device tests from emulation.
-6. Record compact state, source provenance and real evidence. Stop when acceptance passes; do not keep polishing without a task. On failure, isolate root cause, try at most two evidence-driven fixes before re-planning or choosing a fallback. Report blockers and next action. Use parallel agents only when available, permitted and genuinely independent; no duplicate implementation.
+Deliver the best playable improvement within scope, not the longest plan. Project/user instructions win. Preserve working code, saves, art and user changes. Astral Break defaults to original retro-modern anime, modest clothing, web/mobile first.
 
-No destructive changes, secret exposure, purchases, publishing, permission bypass or unreviewed external scripts. User/repo safety constraints override this skill. Full audit is an explicit task or release requirement, not a prerequisite to every patch. AGI-style is a workflow label, not a model capability. No guaranteed token savings or FPS.
+## Execute
+1. Observe: inspect git status, mandatory project instructions, affected symbols, existing tests and compact state if relevant. Define the player-visible outcome and acceptance scenario. For new games lock player verbs, goal, fail/retry loop, camera, inputs and device.
+2. Select depth automatically: PATCH = localized fix; BUILD = default playable increment; DEEP = architecture, difficult failure or release. Read only the matching playbook below. For uncertain work, use the smallest spike that resolves uncertainty. No whole-project audit by default.
+3. Reuse first: existing code/assets → validated local library → approved external source → independent implementation. For a missing capability run `python .agents/skills/astral-game-engine/scripts/source_lookup.py --route NAME --compact` (default 3 candidates; `--list-routes` for names). Inspect relevant source files, exact version, code/asset licenses, security and fit. Stop at a verified suitable solution unless another comparison has material value. Do not copy entire games, bypass access controls or blindly run third-party scripts. Keep provenance; no unknown-rights shipped content.
+4. Implement one cohesive slice: simulation owns game state; renderer/UI/animation adapt it. One renderer and physics owner. Preserve existing stack; new 3D defaults to TS/Vite/Three.js/Rapier, R3F for React-oriented projects, Phaser for suitable new 2D. No rewrite merely to follow an example.
+5. Verify → fix → verify: run required project tests, play the affected loop and inspect real screenshots for visual/gameplay changes. Compare same workload for performance. No invented measurements or devices. If a fix fails twice, replan using evidence; use fallback or report blocker.
+6. Close: satisfy acceptance, save concise evidence and next action in project state if useful. No open-ended polishing. Use independent parallel work only when available, authorized and worth its context cost.
+
+## Read on demand (relative to this skill)
+- Game loop, combat, movement, animation, AI, camera: `references/playbooks/gameplay.md`
+- Architecture, Three.js, React, physics: `references/playbooks/runtime.md`
+- Lighting, materials, GLSL, VFX: `references/playbooks/rendering.md`
+- GLB, character models, rigging, Blender: `references/playbooks/assets.md`
+- City, terrain, vegetation, vehicles, anime art: `references/playbooks/world.md`
+- 2D / 2.5D, sprites: `references/playbooks/2d.md`
+- HUD, audio, narrative: `references/playbooks/presentation.md`
+- Tests, FPS, build, release: `references/playbooks/quality.md`
+- Phase gates, source evidence, resume: relevant sections of `references/execution.md`
+Read a second guide only for a separate material need. Use `references/routes.md` for source routing; detailed legacy material and toolkit are opt-in, not independent skills.
+
+## Context discipline
+Search symbols/ranges before whole files, inspect diffs, reuse test sessions and known evidence, keep full logs on disk and report only relevant failures. Never dump vendor trees, binaries, minified bundles or all catalogs. Do not sacrifice required tests or quality for token savings. No external tools, permissions or runtime availability are implied by this skill. AGI-style is a workflow label, not a model setting.

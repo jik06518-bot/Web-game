@@ -3,7 +3,7 @@
     "source": "https://github.com/openai/plugins/tree/b81fd9eb0c96f5cfa06cab4479560bdec4c52592/plugins/game-studio",
     "commit": "b81fd9eb0c96f5cfa06cab4479560bdec4c52592",
     "license": "MIT (plugin manifest)",
-    "mode": "vendored skills and shared references; adapted paths and local safeguards",
+    "mode": "vendored skills and shared references; adapted paths and local safeguards; archived outside discovery in V6, integrated via focused playbooks",
     "names": [
       "game-studio",
       "web-game-foundations",
@@ -14,13 +14,24 @@
       "game-ui-frontend",
       "game-playtest",
       "sprite-pipeline"
+    ],
+    "archive_paths": [
+      ".agents/skill-library/game-studio/",
+      ".agents/skill-library/web-game-foundations/",
+      ".agents/skill-library/three-webgl-game/",
+      ".agents/skill-library/react-three-fiber-game/",
+      ".agents/skill-library/phaser-2d-game/",
+      ".agents/skill-library/web-3d-asset-pipeline/",
+      ".agents/skill-library/game-ui-frontend/",
+      ".agents/skill-library/game-playtest/",
+      ".agents/skill-library/sprite-pipeline/"
     ]
   },
   {
     "source": "https://github.com/alton47/threejs-skills/tree/7b8e25638cff83a6be4926d8f05001022cc80ac3",
     "commit": "7b8e25638cff83a6be4926d8f05001022cc80ac3",
     "license": "MIT",
-    "mode": "vendored skills and local references",
+    "mode": "vendored skills and local references; archived outside discovery in V6, integrated via focused playbooks",
     "names": [
       "threejs-animation",
       "threejs-audio",
@@ -36,33 +47,58 @@
       "threejs-react",
       "threejs-shaders",
       "threejs-xr"
+    ],
+    "archive_paths": [
+      ".agents/skill-library/threejs-animation/",
+      ".agents/skill-library/threejs-audio/",
+      ".agents/skill-library/threejs-camera/",
+      ".agents/skill-library/threejs-core/",
+      ".agents/skill-library/threejs-geometry/",
+      ".agents/skill-library/threejs-lighting/",
+      ".agents/skill-library/threejs-loaders/",
+      ".agents/skill-library/threejs-materials/",
+      ".agents/skill-library/threejs-performance/",
+      ".agents/skill-library/threejs-physics/",
+      ".agents/skill-library/threejs-postprocessing/",
+      ".agents/skill-library/threejs-react/",
+      ".agents/skill-library/threejs-shaders/",
+      ".agents/skill-library/threejs-xr/"
     ]
   },
   {
     "source": "https://github.com/microsoft/playwright-cli/tree/d959ce0253a77c2d3762a7d723991c27b42911b4/skills/playwright-cli",
     "commit": "d959ce0253a77c2d3762a7d723991c27b42911b4",
     "license": "Apache-2.0",
-    "mode": "vendored skill instructions and references; CLI/browser executable not installed",
+    "mode": "vendored skill instructions and references; CLI/browser executable not installed; archived outside discovery in V6, integrated via focused playbooks",
     "names": [
       "playwright-cli"
+    ],
+    "archive_paths": [
+      ".agents/skill-library/playwright-cli/"
     ]
   },
   {
     "source": "https://github.com/majidmanzarpour/blender-game-skills/tree/f5a1a73aad4a75911185df76dcafd60b1a506c6d/skills/blender-image-to-3d",
     "commit": "f5a1a73aad4a75911185df76dcafd60b1a506c6d",
     "license": "MIT",
-    "mode": "vendored skill, references and scripts; Blender/MCP not installed",
+    "mode": "vendored skill, references and scripts; Blender/MCP not installed; archived outside discovery in V6, integrated via focused playbooks",
     "names": [
       "blender-image-to-3d"
+    ],
+    "archive_paths": [
+      ".agents/skill-library/blender-image-to-3d/"
     ]
   },
   {
     "source": "https://github.com/gokayfem/shader-skills/tree/6b5b79a60355a65126fede68501b22306bfc43be/skills/shader-art-coding",
     "commit": "6b5b79a60355a65126fede68501b22306bfc43be",
     "license": "MIT",
-    "mode": "curated core; 25 GLSL modules, search/bundle/check script and selected docs, no full showcase/multipass",
+    "mode": "curated core; 25 GLSL modules, search/bundle/check script and selected docs, no full showcase/multipass; archived outside discovery in V6, integrated via focused playbooks",
     "names": [
       "shader-art-coding"
+    ],
+    "archive_paths": [
+      ".agents/skill-library/shader-art-coding/"
     ]
   },
   {

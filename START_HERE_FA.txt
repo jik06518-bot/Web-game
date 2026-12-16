@@ -1,17 +1,11 @@
-Astral Game Engine V5.1 — AGI-style / Token-Aware
+Astral Game Engine V6 — Unified AGI-style / Token-Aware
 
-روش استفاده: محتویات ZIP را در ریشه پروژه بازی استخراج کن تا پوشه .agents/skills/astral-game-engine قرار بگیرد. پوشه مخفی .agents را هم منتقل کن. AGENTS.example.md فقط نمونه است؛ اگر AGENTS.md داری، دستورهای لازم را به آن اضافه کن و فایل موجود را جایگزین نکن. نصب یا فعال بودن اسکیل‌های خارجی را فرض نکن. در محیط‌هایی که مسیر skill متفاوت است، پوشه astral-game-engine را در مسیر پشتیبانی‌شده قرار بده.
-
-پرامپت شروع:
+تنها اسکیل فعال: .agents/skills/astral-game-engine/SKILL.md
+تمام راهنماها و ابزارهای قبلی در .agents/skill-library/ به صورت مرجع غیرفعال باقی مانده‌اند؛ پوشهٔ .agents/references/ نیز حفظ شده است. این مسیرها را به لیست جستجوی اسکیل اضافه نکن. برای انتقال پروژه، کل پوشهٔ .agents و قوانین AGENTS.md را همراه داشته باش.
+فرمان شروع:
 $astral-game-engine
-Use BUILD mode. Build the next playable game increment. Reuse the best verified, licensed ready-made code, models, animations and systems. Read only task-relevant references. Use indexed source lookup, preserve working features, test actual gameplay and record compact evidence. Execute, not just plan.
-
-برای اصلاح کوچک PATCH، برای معماری/انتشار DEEP را انتخاب کن. نام حالت‌ها صرفاً قرارداد اسکیل هستند، تنظیم واقعی مدل یا AGI نیستند.
-
-منابع V4 همگی در کاتالوگ و آرشیو نگهداری شده‌اند؛ از آرشیو فقط بخش مرتبط را بخوان. ممیزی در لحظه نیاز است و تمام منابع استفاده‌نشده مجبور نیستند قبل از شروع بررسی شوند. برای ممیزی کامل به صورت جداگانه درخواست بده. اسکیل‌های خارجی در رجیستری به صورت لینک و قواعد انتخاب قرار دارند، نه کد نصب‌شده.
-
-اجرای جستجوی آفلاین از ریشه پروژه:
-python .agents/skills/astral-game-engine/scripts/source_lookup.py --route combat
-python .agents/skills/astral-game-engine/scripts/source_lookup.py --list-routes
-
-نتیجه واقعی صرفه‌جویی توکن و سرعت تنها پس از اجرای مقایسه V4 و V5 روی یک پروژه مشخص می‌شود. هیچ بازی یا اسکیل خارجی در این بسته اجرا نشده است.
+MODE: AUTO
+Build the requested playable improvement. Reuse verified code and assets, read only the matching internal playbook, implement, playtest, repair and optimize.
+حالت خودکار PATCH برای تغییر کوچک، BUILD برای توسعه روزمره، DEEP برای معماری و مشکلات دشوار را انتخاب می‌کند. AGI-style قرارداد کاری است، نه تغییر مدل. برای جستجوی کم‌مصرف:
+python .agents/skills/astral-game-engine/scripts/source_lookup.py --route combat --compact
+ابزارهای اجرایی خارجی و اجرای Codex هنوز باید در محیط واقعی بررسی شوند. کاهش واقعی توکن و بهبود کیفیت فقط با مقایسهٔ عملی قابل اثبات است.
