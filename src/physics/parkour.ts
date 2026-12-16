@@ -12,6 +12,7 @@ export type Wall = {
 // A wall uses an outward normal, a horizontal tangent and an elevation span.
 export function wallAt(p: Vector3, dir: Vector3): Wall | null {
   for (const o of solids) {
+    if (o.base || Math.min(o.w, o.d) < 0.31) continue;
     for (const axis of ["x", "z"] as const) {
       const other = axis === "x" ? "z" : "x",
         width = axis === "x" ? o.d : o.w;

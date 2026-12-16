@@ -52,6 +52,7 @@ export class Effects {
               "#include <opaque_fragment>",
               `
             if(layer==1.) diffuseColor.a*=pow(max(0.,1.-2.*length(tile-.5)),1.6);
+            if(layer==3.) diffuseColor.a*=1.-smoothstep(.08,.48,length(tile-.5));
             if(layer==2.) {
               float f=abs(normalize(N).z);
               outgoingLight=mix(outgoingLight,outgoingLight*1.35+.68,smoothstep(.72,.97,f));
@@ -79,9 +80,10 @@ export class Effects {
   }
   contact(p: T.Vector3, height: number, shadowMap: boolean) {
     const opacity =
-      (shadowMap ? 0.49 : 0.78) / (1 + Math.max(0, height) * 0.58);
+      (shadowMap ? 0.66 : 0.79) / (1 + Math.max(0, height) * 0.58);
     if (opacity < 0.03) return;
-    const m = this.add("disc", p, 0x151736, 1.12, 0.017, opacity);
+    const m = this.add("disc", p, 0x060a22, 0.94, 0.017, opacity);
+    m.material.userData.layer.value = 3;
     m.rotation.x = -Math.PI / 2;
     m.scale.y = 0.74;
   }

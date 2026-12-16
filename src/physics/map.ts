@@ -11,6 +11,7 @@ export const solids: {
   y: number;
   w: number;
   d: number;
+  base?: number;
   canopy?: { x: number; y: number; w: number; d: number };
 }[] = [];
 let inBay = true;
@@ -37,7 +38,8 @@ export function blocked(p: Vector3) {
     (o) =>
       Math.abs(p.x - o.x) < o.w + 0.24 &&
       Math.abs(p.z - o.z) < o.d + 0.24 &&
-      p.y < o.y - 0.25,
+      p.y < o.y - 0.25 &&
+      (o.base === undefined || p.y > o.base - 0.18),
   );
 }
 // Overhead shop canopies block the camera but leave the pavement walkable.

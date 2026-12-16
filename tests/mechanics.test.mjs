@@ -120,3 +120,23 @@ test("a street canopy keeps a walkable gap and stops the follow camera", () => {
     solids.pop();
   }
 });
+
+test("foundry overhead volumes let a capsule walk underneath but stop flight", async () => {
+  const region = [{ x: 0, z: -4, w: 4, d: 1, base: 4, y: 11 }];
+  const scene = new Scene();
+  const district = await districtPhysics(scene, region, false);
+  const actor = {
+    p: new Vector3(),
+    v: new Vector3(0, 0, -6),
+    act() {},
+    flight: false,
+  };
+  for (let i = 0; i < 80; i++) district.step(actor, 1 / 60);
+  assert.ok(actor.p.z < -7);
+  actor.p.set(0, 6, 0);
+  actor.flight = true;
+  actor.v.set(0, 0, -6);
+  for (let i = 0; i < 80; i++) district.step(actor, 1 / 60);
+  assert.ok(actor.p.z > -3 && actor.p.z < -2.4);
+  district.dispose();
+});

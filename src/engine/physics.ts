@@ -22,14 +22,16 @@ export async function districtPhysics(
   world.createCollider(
     R.ColliderDesc.cuboid(112, 1, 120).setTranslation(0, -1, -10),
   );
-  for (const b of footprints)
+  for (const b of footprints) {
+    const base = b.base ?? 0;
     world.createCollider(
-      R.ColliderDesc.cuboid(b.w, b.y / 2, b.d).setTranslation(
+      R.ColliderDesc.cuboid(b.w, (b.y - base) / 2, b.d).setTranslation(
         b.x,
-        b.y / 2,
+        (b.y + base) / 2,
         b.z,
       ),
     );
+  }
   const capsule = world.createCollider(
     R.ColliderDesc.capsule(0.63, 0.29).setTranslation(0, 0.92, 13),
   );

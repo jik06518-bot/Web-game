@@ -222,6 +222,15 @@
         "truck.glb": "1c4cbf50087324c6033aae8b0950ff5f865245bd4f67033d1381d2185b10c721"
       },
       "changes": "Bake model transforms, surface classes, wheel centres and palette from the original GLBs into a single texture-free library. Custom automotive paint, motion, lights and graphics in src/engine/fleet.ts."
+    },
+    {
+      "files": [
+        "src/world/scenery.ts",
+        "src/world/works.ts"
+      ],
+      "source": "Original Astral Break architectural models, signage atlas, machinery, steam and coal sparks",
+      "version": "0.5.0",
+      "license": "First-party project code and graphics"
     }
   ]
 }

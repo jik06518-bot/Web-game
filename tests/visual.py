@@ -50,7 +50,7 @@ with sync_playwright() as pw:
     def shot(label, script="", crop=False):
         counts = page.evaluate("async()=>{" + script + ";return capture()}")
         clip = dict(x=460, y=0, width=478, height=540) if crop else None
-        page.screenshot(path=out / (label + ".jpg"), clip=clip, quality=96)
+        page.screenshot(path=out / (label + ".jpg"), clip=clip, quality=96, animations="disabled")
         assert not errors, errors
         print(label, *counts, flush=True)
 
@@ -65,7 +65,7 @@ with sync_playwright() as pw:
         for player, enemy in [(3, 6), (5, 4)]:
             shot("duel-"+str(player), f"actor({player},{enemy});await game.start(4);"
                  "game.p.p.z=1.25;game.battle.enemy.p.z=-1.25;advance(165)")
-    for mode in (1, 10, 11):
+    for mode in map(int, os.getenv("DISTRICTS", "1,10,11").split(",")):
         shot("arrival-"+str(mode), f"actor(0);await game.start({mode});advance(180)")
         shot("street-"+str(mode), """
           const g=game;

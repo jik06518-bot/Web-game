@@ -2,29 +2,27 @@
   "goal": "ارتقای گرافیک مبارزان، خودروها و محله‌ها، سپس انیمیشن و گیم‌پلی",
   "profile": "DEEP",
   "baseline": "57774eafc0b7f7a6e96fe30787281b9ed5dea437",
-  "phase": "F3.2 — vehicle models, drivetrains and camera clearance",
+  "phase": "F3.3 — Foundry Quarter",
   "acceptance": "Four new silhouettes on licensed rigs, varied moving and drivable vehicles, readable districts, responsive combat and lessons on touch and keyboard. Validate ten GLBs, save compatibility, browser and packages.",
   "changed": [
-    "public/assets/fleet.glb",
-    "scripts/fleet.py",
-    "src/engine/fleet.ts",
-    "src/engine/garage.ts",
-    "src/engine/traffic.ts",
-    "src/camera/follow.ts",
+    "src/world/foundry.ts",
+    "src/world/scenery.ts",
+    "src/world/works.ts",
     "src/physics/map.ts",
-    "tests/fleet.py",
-    "tests/cities.py"
+    "src/engine/physics.ts",
+    "src/physics/parkour.ts",
+    "src/vfx/effects.ts",
+    "tests/visual.py"
   ],
   "tests": [
-    "npm run fleet, 11 GLBs with no errors or warnings",
-    "npm test 17/17",
+    "npm test 18/18 including walk and flight underneath the wheel",
     "npm run build",
     "npm run smoke",
-    "tests/cities.py 3 districts",
-    "tests/fleet.py 16 WebGL captures"
+    "tests/cities.py",
+    "tests/visual.py district 11, 960×540 WebGL"
   ],
   "blockers": [
     "No physical phone or laptop benchmark"
   ],
-  "next": "در سه ناحیه نمای واقعی ورود، پیاده‌روها، نشان محلی و نور را با راهنمای anime-game-builder اصلاح کن، بعد انیمیشن و تمرین را ادامه بده. بسته‌های انتشار را در پایان بساز."
+  "next": "نمای خیابان، ایستگاه و کانال شهر ساعت و سپس میدان‌های خلیج را ارتقا بده. در مرحلهٔ گیم‌پلی از چرخ به عنوان نشانهٔ مسیر یک رویداد قابل‌بازی استفاده کن. بستهٔ نهایی پس از اتمام مراحل بازسازی می‌شود."
 }
