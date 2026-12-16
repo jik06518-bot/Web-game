@@ -17,19 +17,24 @@ with sync_playwright() as pw:
      g.input.down.clear()
     }
     const start=async mode=>{await g.start(mode);step('',2)};
-    for(const mode of [1,10]){
+    const models=new Set();
+    for(const mode of [1,10,11]){
       await start(mode);
       const car=g.garage.cars[0];g.p.p.copy(car.position).x-=1.5;
-      const z=car.position.z;
+      models.add(car.name);const z=car.position.z;
       step("G");check(g.garage.active,'enter');
       g.input.move.set(0,-1);step('',35);
       check(car.position.z<z-2,'move car');
+      check(car.motion.x>2,'wheel travel');
+      g.input.move.set(.7,0);g.input.down.add('Space');step('',8);
+      check(car.motion.z===1&&car.motion.y<-.1&&g.garage.speed<5,'brakes and front axle');
       g.input.move.set(0,0);step('G');check(g.p.root.visible&&!g.garage.active,'exit');
       const npc=g.residents.people.get(0);
       g.p.p.copy(npc.p).z+=2;step('Q');check(g.battle.enemy?.id===npc.id,'duel');
       g.battle.enemy.dead=true;step('',70);
       check(!g.battle.enemy&&g.p.hp===g.p.max,'duel return');
     }
+    check(models.size===3,'district-specific cars');
     await start(10);
     g.p.p.copy(g.trial.target);step("G");
     check(g.trial.stage==='climb','accepted rooftop trial');

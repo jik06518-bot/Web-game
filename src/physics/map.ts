@@ -11,6 +11,7 @@ export const solids: {
   y: number;
   w: number;
   d: number;
+  canopy?: { x: number; y: number; w: number; d: number };
 }[] = [];
 let inBay = true;
 export function loadMap(bay: boolean, boxes: typeof solids) {
@@ -37,6 +38,19 @@ export function blocked(p: Vector3) {
       Math.abs(p.x - o.x) < o.w + 0.24 &&
       Math.abs(p.z - o.z) < o.d + 0.24 &&
       p.y < o.y - 0.25,
+  );
+}
+// Overhead shop canopies block the camera but leave the pavement walkable.
+export function occluded(p: Vector3) {
+  return (
+    blocked(p) ||
+    solids.some(
+      (o) =>
+        o.canopy &&
+        Math.abs(o.canopy.x - p.x) < o.canopy.w + 0.23 &&
+        Math.abs(o.z - p.z) < o.canopy.d + 0.23 &&
+        Math.abs(o.canopy.y - p.y) < 0.45,
+    )
   );
 }
 export function move(a: Fighter, dt: number) {

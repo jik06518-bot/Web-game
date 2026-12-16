@@ -1,5 +1,5 @@
 import * as T from "three";
-import { blocked, floor } from "../physics/map.ts";
+import { occluded, floor } from "../physics/map.ts";
 import { cfg } from "../save/profile.ts";
 import type { Fighter } from "../characters/fighter";
 export class Follow {
@@ -144,7 +144,7 @@ export class Follow {
     let obstructed = false;
     for (let n = 0; n < distance; n += 0.16) {
       test.copy(focus).addScaledVector(ray, Math.min(n + 0.16, distance));
-      if (blocked(test)) {
+      if (occluded(test)) {
         obstructed = true;
         break;
       }
@@ -156,7 +156,7 @@ export class Follow {
       cam.position.distanceToSquared(focus) > dest.distanceToSquared(focus);
     cam.position.lerp(
       dest,
-      pullIn || blocked(cam.position) ? 1 : 1 - Math.exp(-dt * 17),
+      pullIn || occluded(cam.position) ? 1 : 1 - Math.exp(-dt * 17),
     );
     this.shake = Math.max(0, this.shake - dt * 1.6);
     cam.position.x += this.shake * (Math.random() - 0.5) * cfg.shake * 0.02;

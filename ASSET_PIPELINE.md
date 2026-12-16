@@ -10,3 +10,7 @@ Automatic character LOD, generic retargeting from arbitrary skeletons, KTX2, Dra
 ## 0.4.1 optimized assets
 
 The release integrates glTF Transform deduplication, pruning and animation resampling for the ten pinned GLBs. Run npm run optimize for an isolated comparison. npm run optimize:apply validates the full batch before writing smaller candidates to public/assets. npm run avatars reproduces the source import and applies the same optimization. The source models and hashes remain recorded in the manifest and import scripts. For this release the GLBs went from 19,950,220 to 18,905,668 bytes. Validation found zero errors. Existing warnings and the standing height and foot-contact checks are tracked separately.
+
+## 0.5 vehicle library
+
+Run `npm run fleet` with the same Python dependencies used by the avatar scripts. The manifest pins each original model. The converter validates SHA-256, samples the kit palette, preserves four wheel pivots, bakes each car as one mesh and writes a texture-free GLB. The runtime reads normalized custom attributes `_AXLE` and `_PAINT`. Avatar optimization skips this library. Render the two angles in `python3 tests/fleet.py` against the active dev server and check the eight bodies and lights. The portable builder includes the library.

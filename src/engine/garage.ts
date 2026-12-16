@@ -1,5 +1,5 @@
 import * as T from "three";
-import { coach } from "./traffic";
+import { Vehicle } from "./fleet.ts";
 import { blocked } from "../physics/map";
 import type { Fighter } from "../characters/fighter";
 import type { Controls } from "../input/controls";
@@ -7,13 +7,14 @@ import type { Follow } from "../camera/follow";
 import { t } from "../save/profile";
 
 export class Garage {
-  cars: T.Mesh[] = [];
-  active?: T.Mesh;
+  cars: Vehicle[] = [];
+  active?: Vehicle;
   speed = 0;
   near = false;
   constructor(
     scene: T.Scene,
     private ward: boolean,
+    private foundry: boolean,
   ) {
     const spots = ward
       ? [
@@ -27,7 +28,8 @@ export class Garage {
           [12, 30],
         ];
     for (const [x, z] of spots) {
-      const m = coach(this.cars.length);
+      const types = foundry ? [2, 7, 1] : ward ? [5, 3, 0] : [0, 1, 2];
+      const m = new Vehicle(types[this.cars.length]);
       m.rotation.y = Math.PI;
       m.position.set(x, 0, z);
       this.cars.push(m);
@@ -35,11 +37,9 @@ export class Garage {
     }
   }
   dispose() {
-    for (const car of this.cars) {
-      car.removeFromParent();
-      car.geometry.dispose();
-      (car.material as T.Material).dispose();
-    }
+    for (const car of this.cars) car.dispose();
+    this.cars.length = 0;
+    this.active = undefined;
   }
   use(p: Fighter, interact: boolean, cam: Follow) {
     this.near = false;
@@ -53,6 +53,7 @@ export class Garage {
           p.root.visible = true;
           cam.driving = false;
           this.active = undefined;
+          car.roll(car.motion.x, 0, false);
           this.speed = 0;
           p.v.setScalar(0);
           break;
@@ -100,8 +101,9 @@ export class Garage {
       this.speed,
     );
     const pos = car.position.clone().addScaledVector(v, dt);
-    const valid = [-1.72, 0, 1.72].every((z) =>
-      [-0.82, 0.82].every((x) => {
+    const reach = car.halfLength - 0.12;
+    const valid = [-reach, 0, reach].every((z) =>
+      [-0.94, 0.94].every((x) => {
         const test = new T.Vector3(x, 0, z)
           .applyAxisAngle(new T.Vector3(0, 1, 0), angle)
           .add(pos);
@@ -111,6 +113,7 @@ export class Garage {
           test.z > (this.ward ? -86 : -111) &&
           test.z < (this.ward ? 46 : 81) &&
           (!this.ward ||
+            this.foundry ||
             Math.abs(test.z + 32) > 4.8 ||
             [0, 39, -39].some((cx) => Math.abs(test.x - cx) < 6.1))
         );
@@ -124,6 +127,11 @@ export class Garage {
       v.setScalar(0);
       cam.shake = 0.1;
     }
+    car.roll(
+      car.motion.x + (valid ? this.speed * dt : 0),
+      T.MathUtils.damp(car.motion.y, -i.move.x * 0.48, 13, dt),
+      brake || !valid || this.speed * throttle < -1,
+    );
     p.p.copy(car.position);
     p.root.rotation.y = car.rotation.y;
     p.v.copy(v);

@@ -221,6 +221,7 @@ export function buildWard(scene: T.Scene) {
   ) {
     put(x, h / 2, z, w, h, d, col, box, front);
     solid(x, z, w, d, h + 2.7);
+    const footprint = solids[solids.length - 1];
     for (const y of [0.29, h * 0.31, h])
       put(x, y, z, w + 0.45, 0.29, d + 0.45, ivory);
     for (const a of [-1, 1])
@@ -238,6 +239,7 @@ export function buildWard(scene: T.Scene) {
     if (shop) {
       const s = -Math.sign(x),
         edge = x + s * w * 0.5;
+      footprint.canopy = { x: edge + s * 0.94, y: 3.02, w: 1.06, d: 4.42 };
       for (let k = -8; k <= 8; k++)
         put(
           edge + s * (0.94 - Math.abs(k) * 0.01),
@@ -384,6 +386,7 @@ export function buildWard(scene: T.Scene) {
       ],
     ],
     2,
+    3,
   );
   const drops = new T.BufferGeometry(),
     rain = new T.Points(

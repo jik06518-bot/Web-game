@@ -43,8 +43,42 @@ test("Rapier capsule lands, stops at a wall, jumps and releases props", async ()
   assert.equal(scene.children.length, 0);
 });
 
+import { readFile } from "node:fs/promises";
+import { prepareFleet, Vehicle, liveries } from "../src/engine/fleet.ts";
 import { loopTraffic } from "../src/engine/traffic.ts";
-test("vehicles turn along the loop and maintain spacing", () => {
+async function loadVehicles() {
+  const bytes = await readFile("public/assets/fleet.glb");
+  await prepareFleet(
+    bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength),
+  );
+}
+test("eight independently owned car meshes have four rolling wheels each", async () => {
+  await loadVehicles();
+  const names = new Set();
+  for (const index of liveries.keys()) {
+    const model = new Vehicle(index);
+    assert.ok(model.geometry.boundingBox.min.y >= -0.001);
+    assert.ok(model.halfLength < 2.4);
+    names.add(model.name);
+    const axle = model.geometry.getAttribute("_axle");
+    const wheels = new Set(),
+      steering = new Set();
+    for (let i = 0; i < axle.count; i++) {
+      if (!axle.getW(i)) continue;
+      const hub = [axle.getX(i), axle.getZ(i)].join(",");
+      wheels.add(hub);
+      if (axle.getW(i) > 0) steering.add(hub);
+    }
+    assert.equal(wheels.size, 4);
+    assert.equal(steering.size, 2);
+    model.roll(3.4, 0.33, true);
+    assert.deepEqual(model.motion.toArray(), [3.4, 0.33, 1, index]);
+    model.dispose();
+  }
+  assert.equal(names.size, 8);
+});
+test("vehicles turn along the loop and maintain spacing", async () => {
+  await loadVehicles();
   const scene = new Scene();
   const tick = loopTraffic(scene, [
     [-7, -13],
@@ -64,4 +98,25 @@ test("vehicles turn along the loop and maintain spacing", () => {
     assert.ok(b.position.distanceTo(c.position) > 5);
   }
   assert.ok(turned);
+});
+
+import { blocked, occluded } from "../src/physics/map.ts";
+test("a street canopy keeps a walkable gap and stops the follow camera", () => {
+  solids.push({
+    x: 16,
+    z: 14,
+    w: 5.5,
+    d: 5.7,
+    y: 14,
+    canopy: { x: 9.56, y: 3.02, w: 1.06, d: 4.42 },
+  });
+  try {
+    const p = new Vector3(9, 3, 14);
+    assert.equal(blocked(p), false);
+    assert.equal(occluded(p), true);
+    p.y = 1.6;
+    assert.equal(occluded(p), false);
+  } finally {
+    solids.pop();
+  }
 });

@@ -2,29 +2,29 @@
   "goal": "ارتقای گرافیک مبارزان، خودروها و محله‌ها، سپس انیمیشن و گیم‌پلی",
   "profile": "DEEP",
   "baseline": "57774eafc0b7f7a6e96fe30787281b9ed5dea437",
-  "phase": "F3.1 — character silhouettes and verified rig pipeline",
+  "phase": "F3.2 — vehicle models, drivetrains and camera clearance",
   "acceptance": "Four new silhouettes on licensed rigs, varied moving and drivable vehicles, readable districts, responsive combat and lessons on touch and keyboard. Validate ten GLBs, save compatibility, browser and packages.",
   "changed": [
-    "scripts/avatars.py",
-    "scripts/companions.py",
-    "public/assets",
-    "src/characters",
-    "src/animation/pose.ts",
-    "src/rendering/studio.ts",
-    "tests/visual.py",
-    "docs/UPGRADE-05.md"
+    "public/assets/fleet.glb",
+    "scripts/fleet.py",
+    "src/engine/fleet.ts",
+    "src/engine/garage.ts",
+    "src/engine/traffic.ts",
+    "src/camera/follow.ts",
+    "src/physics/map.ts",
+    "tests/fleet.py",
+    "tests/cities.py"
   ],
   "tests": [
-    "npm run avatars including 10 GLB validations, no errors or warnings",
-    "npm test 15/15",
+    "npm run fleet, 11 GLBs with no errors or warnings",
+    "npm test 17/17",
     "npm run build",
     "npm run smoke",
-    "tests/poses.py ten rigs, grips and feet",
-    "tests/combo.py 3/3",
-    "tests/visual.py 19 frames"
+    "tests/cities.py 3 districts",
+    "tests/fleet.py 16 WebGL captures"
   ],
   "blockers": [
     "No physical phone or laptop benchmark"
   ],
-  "next": "خودروهای کنِی را پس از ثبت ورودی‌ها آماده کن، چرخ و چراغ‌ها را در سه ناحیه بیازما و انسداد دوربین کنار سایه‌بان شهر ساعت را اصلاح کن. راهنمای ادامه در docs/UPGRADE-05.md است. خروجی انتشار پس از تکمیل مراحل بازسازی می‌شود."
+  "next": "در سه ناحیه نمای واقعی ورود، پیاده‌روها، نشان محلی و نور را با راهنمای anime-game-builder اصلاح کن، بعد انیمیشن و تمرین را ادامه بده. بسته‌های انتشار را در پایان بساز."
 }

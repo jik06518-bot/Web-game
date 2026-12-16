@@ -141,7 +141,7 @@ function render(next: string) {
   if (page === "credits")
     dialog(
       t("Credits", "سازندگان"),
-      `<h3>Astral Break</h3><p>${t("CC0 avatars by pixiv Inc. and Quaternius. Illustrations created with OpenAI.", "مدل‌های سه‌بعدی از پیکسیو و کواترنیوس با مجوز CC0 دریافت شده‌اند. تصویرسازی با OpenAI.")}</p><p>Three.js · Lucide<br>Anton · Barlow Condensed · Vazirmatn</p><p><a target="_blank" href="./licenses.txt">${t("Open source licenses", "مجوزها")}</a></p>`,
+      `<h3>Astral Break</h3><p>${t("CC0 characters by pixiv Inc. and Quaternius. Vehicles from Kenney Car Kit 3.1 (CC0). Illustrations created with OpenAI.", "مدل‌های شخصیت از پیکسیو و کواترنیوس و خودروها از بستهٔ Car Kit 3.1 کنِی با مجوز CC0 دریافت شده‌اند. تصویرسازی با OpenAI.")}</p><p>Three.js · Lucide<br>Anton · Barlow Condensed · Vazirmatn</p><p><a target="_blank" href="./licenses.txt">${t("Open source licenses", "مجوزها")}</a></p>`,
     );
   if (page === "controls")
     dialog(

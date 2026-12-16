@@ -21,7 +21,8 @@ function inspect(doc) {
 }
 for (const { files, license } of manifest.assets) {
   for (const file of files ?? []) {
-    if (!file.endsWith(".glb")) continue;
+    // The vehicle library is already packed and has its own deterministic build.
+    if (!file.endsWith(".glb") || file === "public/assets/fleet.glb") continue;
     if (!license.includes("CC0")) throw Error("Review " + file);
     const raw = await readFile(file);
     const doc = await io.readBinary(raw);

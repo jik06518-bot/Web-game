@@ -38,6 +38,11 @@ const result = await build({
             /"\.\/assets\/"\s*\+\s*name\s*\+\s*"\.glb"/,
             "(" + JSON.stringify(models) + ")[name]",
           );
+        if (id.endsWith("/engine/fleet.ts"))
+          return code.replace(
+            "./assets/fleet.glb",
+            url("assets/fleet.glb", "model/gltf-binary"),
+          );
         if (id.endsWith("/world/bay.ts") || id.endsWith("/world/ward.ts"))
           return code.replace(
             "./assets/sky.webp",

@@ -200,6 +200,28 @@
       "source": "Original Astral Break costume, shader and rig adaptations for the credited models",
       "version": "0.5.0",
       "license": "First-party project code and graphics"
+    },
+    {
+      "files": [
+        "public/assets/fleet.glb"
+      ],
+      "source": "https://kenney.nl/assets/car-kit",
+      "author": "Kenney",
+      "version": "Car Kit 3.1 (2026-04-02)",
+      "license": "CC0-1.0",
+      "licenseFile": "https://github.com/Arslan12216775/kenney_car-kit/blob/153591d606970058a4d0e44aeadf435c2d3f89ed/License.txt",
+      "mirror": "https://raw.githubusercontent.com/Arslan12216775/kenney_car-kit/153591d606970058a4d0e44aeadf435c2d3f89ed/Models/GLB%20format/",
+      "sha256": {
+        "sedan-sports.glb": "0a652b60fe02c98fc508d15a33c88ac43fca6ef959239e9e8310bcaa49604b0b",
+        "suv.glb": "cc195543e412a3c6b7c94dee3313c9998522efc18a0a95a9438a4b476754ff4f",
+        "race-future.glb": "0543f8e573f8c7616b42093fb6baa94349862113993a877ed3c13e0d73579e16",
+        "taxi.glb": "67bf12301017c86c35e00a8bf1040990ddc2b4740c00f22b2be005fb3d25ace4",
+        "van.glb": "6a7c515b026c61fd8a2dabc62ef6c5e6759668657be217963296a606cea15001",
+        "hatchback-sports.glb": "56b5b2ef575a1f06bbda56e53198d435751dc84fb6eb4b50682aaddc959bd9f1",
+        "delivery.glb": "b08e1b6b1684c835ef54aa0a82041491eae3fefea8eabeb1784e36e83eb12176",
+        "truck.glb": "1c4cbf50087324c6033aae8b0950ff5f865245bd4f67033d1381d2185b10c721"
+      },
+      "changes": "Bake model transforms, surface classes, wheel centres and palette from the original GLBs into a single texture-free library. Custom automotive paint, motion, lights and graphics in src/engine/fleet.ts."
     }
   ]
 }

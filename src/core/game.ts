@@ -6,6 +6,7 @@ import { line } from "../characters/traits";
 import { defaultJobs, names } from "../config/catalog";
 import { startGear } from "../config/kit";
 import { FixedClock } from "../engine/clock";
+import { prepareFleet } from "../engine/fleet";
 import { Garage } from "../engine/garage";
 import type { districtPhysics } from "../engine/physics";
 import type { Silver } from "../missions/silver";
@@ -192,6 +193,7 @@ export class Game {
       fightersReady(mode === 9 ? 7 : cfg.character, ...actors),
       ward ? import("../engine/physics") : undefined,
       mode === 9 ? import("../missions/silver") : undefined,
+      prepareFleet(),
     ]);
     const replace = !this.region || regionKey !== this.regionKey;
     const region = replace ? new T.Scene() : this.region!;
@@ -272,7 +274,8 @@ export class Game {
       this.camera,
     );
     this.battle.motor = this.physics?.step;
-    if (this.free || mode === 9) this.garage = new Garage(this.scene, ward);
+    if (this.free || mode === 9)
+      this.garage = new Garage(this.scene, ward, mode === 11);
     if (mode === 10) {
       this.trial = new RooftopTrial();
       this.trainer = new Fighter(
