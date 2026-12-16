@@ -1,3 +1,5 @@
+import { Streets } from "./streets";
+import type { CityGuide } from "./guide";
 import { gear } from "../config/kit";
 import { icon, type Icon } from "./icons";
 import { cfg, t } from "../save/profile";
@@ -22,6 +24,8 @@ const buttons: [string, string, Icon, string, string][] = [
   ["KeyG", "G", "Hand", "Use", "تعامل"],
 ];
 export class Hud {
+  guide?: CityGuide;
+  streets?: Streets;
   timer = 0;
   wheel = false;
   toggle(force?: boolean) {
@@ -39,12 +43,15 @@ export class Hud {
     public el: HTMLElement,
     public mode: number,
   ) {
+    const city = mode === 10;
+    if (city || mode === 9) this.streets = new Streets();
+    const radar = '<canvas width="180" height="180"></canvas>';
     el.innerHTML = `<div id="hud" data-mode="${mode}">
  <div id="flash"></div><div id="speed"></div>
  <div id="vitals"><div id="name"></div><div class="bar"><i id="hp"></i></div><div class="bar"><i id="energy"></i></div><div class="bar"><i id="stamina"></i></div><div class="bar"><i id="meter"></i></div></div>
  <div id="goal"><b>${modes()[mode][0]}</b><span id="objective"></span><small id="clock"></small></div>
  <div id="enemy"><span></span><div class="bar"><i></i></div></div><div id="aim"></div><div id="count"></div>
- <div id="notice"></div><div id="map"><canvas width="180" height="180"></canvas></div>
+ <div id="notice"></div>${city ? `<button id="map" aria-label="${t("Clock City map", "نقشهٔ شهر ساعت")}" aria-controls="atlas" aria-expanded="false">${radar}<kbd>${t("Map", "نقشه")} · M</kbd></button>` : `<div id="map">${radar}</div>`}
  <button data-k="pause" aria-label="${t("Pause", "توقف")}" class="tool">${icon("Pause")}</button>
  <button id="bag" aria-label="${t("Backpack", "کوله‌پشتی")}" class="tool">${icon("Backpack")}<kbd>B</kbd></button>
  <div id="wheel" hidden><div class="ring">${gear()
@@ -154,27 +161,30 @@ export class Hud {
     ctx.save();
     ctx.translate(90, 90);
     ctx.rotate(yaw);
-    ctx.strokeStyle = "#c2dfef47";
-    ctx.lineWidth = 7;
-    for (const x of this.mode >= 9 ? [-39, 0, 39] : [-80, -38, 38, 80])
-      ctx.strokeRect(x - p.p.x, -115 - p.p.z, 1, 210);
-    for (const z of this.mode >= 9 ? [-52, -32, -9, 20] : [-102, -32, 34, 72])
-      ctx.strokeRect(-105 - p.p.x, z - p.p.z, 210, 1);
-    for (const [x, z] of this.mode >= 9
-      ? [
-          [0, -62],
-          [36, 0],
-          [-42, -9],
-        ]
-      : [
-          [0, 0],
-          [0, -69],
-          [64, -18],
-        ]) {
-      ctx.beginPath();
-      ctx.arc(x - p.p.x, z - p.p.z, 20, 0, 7);
-      ctx.lineWidth = 2;
-      ctx.stroke();
+    if (this.streets) this.streets.minimap(ctx, p.p, this.guide?.path ?? []);
+    else {
+      ctx.strokeStyle = "#c2dfef47";
+      ctx.lineWidth = 7;
+      for (const x of this.mode >= 9 ? [-39, 0, 39] : [-80, -38, 38, 80])
+        ctx.strokeRect(x - p.p.x, -115 - p.p.z, 1, 210);
+      for (const z of this.mode >= 9 ? [-52, -32, -9, 20] : [-102, -32, 34, 72])
+        ctx.strokeRect(-105 - p.p.x, z - p.p.z, 210, 1);
+      for (const [x, z] of this.mode >= 9
+        ? [
+            [0, -62],
+            [36, 0],
+            [-42, -9],
+          ]
+        : [
+            [0, 0],
+            [0, -69],
+            [64, -18],
+          ]) {
+        ctx.beginPath();
+        ctx.arc(x - p.p.x, z - p.p.z, 20, 0, 7);
+        ctx.lineWidth = 2;
+        ctx.stroke();
+      }
     }
     function mark(q: Vector3, c: string) {
       const dx = q.x - p.p.x,

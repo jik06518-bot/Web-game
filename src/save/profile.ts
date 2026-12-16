@@ -19,6 +19,7 @@ export const defaults = {
   caseStep: 0,
   mercy: false,
   lostMail: false,
+  stamps: 0,
   size: 100,
   opacity: 80,
   offset: 8,

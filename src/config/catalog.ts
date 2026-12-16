@@ -109,6 +109,10 @@ export const levels = () => [
   t("EX", "ویژه"),
 ];
 export const bindings = () => [
+  [
+    "M / 1–8 / Enter",
+    t("Clock City map / stop / guide", "نقشهٔ شهر ساعت / مقصد / مسیریابی"),
+  ],
   ["B / 1–6", t("Backpack / Quick swap", "کوله‌پشتی / تعویض سریع")],
   ["P", t("Free Roam • parkour tower", "گشت آزاد • تمرین پارکور برج")],
   ["H", t("Toggle actions", "باز و بسته کردن دکمه‌ها")],

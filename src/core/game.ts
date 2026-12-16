@@ -1,3 +1,4 @@
+import { CityGuide } from "../ui/guide";
 import { prepareSky } from "../world/sky";
 import { disposeRegion } from "../engine/region";
 import { districtName, gateArrival, gateAt, gateMarkers } from "../world/gates";
@@ -11,7 +12,7 @@ import { prepareFleet } from "../engine/fleet";
 import { Garage } from "../engine/garage";
 import type { districtPhysics } from "../engine/physics";
 import type { Silver } from "../missions/silver";
-import { bay as bayBounds, clockCity, forge } from "../world/layout";
+import { bay as bayBounds, clockCity, forge, places } from "../world/layout";
 import { bounds, solids, loadMap, blocked, mapIsBay } from "../physics/map";
 import { gear } from "../config/kit";
 import { Studio } from "../rendering/studio";
@@ -283,6 +284,34 @@ export class Game {
     if (this.free || mode === 9)
       this.garage = new Garage(this.scene, ward, mode === 11);
     if (mode === 10) {
+      this.hud.guide = new CityGuide(
+        this.hud,
+        this.input,
+        p.p,
+        () => this.camera.yaw,
+        () =>
+          !this.battle.enemy &&
+          !this.garage?.active &&
+          !p.flight &&
+          p.ground &&
+          !p.wall &&
+          !p.busy &&
+          (this.trial?.stage === "invite" || this.trial?.stage === "complete"),
+        (id) => {
+          const place = places[id];
+          p.p.set(place.x, 0, place.z);
+          p.v.setScalar(0);
+          p.charge = 0;
+          p.guard = false;
+          const yaw = id === 4 ? Math.PI / 2 : -Math.PI / 2;
+          p.root.rotation.y = yaw + Math.PI;
+          this.camera.yaw = yaw;
+          this.camera.pitch = 0.06;
+          this.camera.update(p, null, 1);
+          this.hud.say(t(place.en, place.fa));
+          this.effects.burst(center(p), 0x6bfdff);
+        },
+      );
       this.trial = new RooftopTrial();
       this.trainer = new Fighter(
         7,
@@ -333,9 +362,11 @@ export class Game {
           ? "0" + (cfg.chapter + 1) + "   /   " + stages()[cfg.chapter][0]
           : mode === 11
             ? districtName(11)
-            : ward
-              ? t("Clock City • Silver Ward", "شهر ساعت • محلهٔ نقره‌ای")
-              : areas()[this.area],
+            : mode === 10
+              ? t("Tap the map or press M", "نقشه را لمس کن یا M را بزن")
+              : ward
+                ? t("Clock City • Silver Ward", "شهر ساعت • محلهٔ نقره‌ای")
+                : areas()[this.area],
       2.35,
     );
     this.resume();
@@ -375,6 +406,10 @@ export class Game {
 
   pause = () => {
     if (!this.active || this.show || this.ended) return;
+    if (this.hud.guide?.open) {
+      this.hud.guide.toggle(false);
+      return;
+    }
     if (this.hud.wheel) {
       this.backpack();
       return;
@@ -737,6 +772,7 @@ export class Game {
       return;
     } else {
       this.input.poll(dt);
+      if (this.hud.guide?.controls()) return;
       if (this.input.tap("KeyB")) this.backpack();
       for (let j = 0; j < 6; j++)
         if (this.input.tap("Digit" + (j + 1))) this.backpack(j);
@@ -762,12 +798,14 @@ export class Game {
         .get("hud")
         .classList.toggle("challenge", !!this.residents.rival && !e);
       this.hud.get("hud").classList.toggle("fighting", !!e);
+      const guide = this.hud.guide;
+      if (!e) guide?.update(this.p.flight, !!this.garage?.active);
       const quest = this.story;
       const trial = this.trial;
       if (this.trainer) pose(this.trainer, this.time, dt);
       if (quest || trial) {
         const mark = this.hud.get("waypoint");
-        const target = quest?.points[0] ?? trial?.target;
+        const target = guide?.target ?? quest?.points[0] ?? trial?.target;
         mark.hidden = !!e || !target || (quest?.points.length ?? 0) > 1;
         if (!mark.hidden && target) {
           const dir = target
@@ -779,8 +817,24 @@ export class Game {
             T.MathUtils.clamp(50 + dir.x * (behind ? -100 : 50), 8, 92) + "%";
           mark.style.top =
             (behind ? 52 : T.MathUtils.clamp(50 - dir.y * 50, 24, 76)) + "%";
-          mark.textContent =
-            "◆ " + Math.round(target.distanceTo(this.p.p)) + t(" m", " متر");
+          if (guide?.direction) {
+            if (
+              mark.dataset.turn !== guide.turn ||
+              mark.dataset.distance !== guide.direction
+            ) {
+              mark.dataset.turn = guide.turn;
+              mark.dataset.distance = guide.direction;
+              mark.innerHTML =
+                icon(guide.turn) + "<span>" + guide.direction + "</span>";
+            }
+          } else {
+            if (mark.dataset.turn) {
+              delete mark.dataset.turn;
+              delete mark.dataset.distance;
+            }
+            mark.textContent =
+              "◆ " + Math.round(target.distanceTo(this.p.p)) + t(" m", " متر");
+          }
         }
       }
       if (e) this.drawActor(e, dt);
@@ -797,54 +851,64 @@ export class Game {
         gate
           ? t("G • Gate to ", "G • دروازهٔ ") + districtName(gate.to)
           : !e &&
-              this.free &&
-              this.residents.rival &&
-              !this.garage?.active &&
+              guide?.label &&
               !this.garage?.near &&
-              !trial?.close(this.p.p)
-            ? t("G Talk · Q Duel", "G گفتگو · Q دوئل")
-            : trial && (trial.stage === "combo" || !e) && !this.garage?.active
-              ? this.garage?.prompt ||
-                (trial.stage === "invite" && trial.close(this.p.p)
-                  ? t("G • ", "G • ")
-                  : "") + trial.prompt(this.battle.tutorial)
-              : e && (quest || this.free)
-                ? t("Duel • Q Lock", "دوئل • قفل Q")
-                : this.garage?.prompt ||
-                  quest?.hint ||
-                  (quest
-                    ? (quest.close ? "G • " : "") + quest.goal
-                    : this.mode === 11
-                      ? districtName(11)
-                      : this.mode === 10
-                        ? t("Clock City • Explore", "گشت در شهر ساعت")
-                        : this.p.wall
-                          ? t("Wall run", "دیوارنوردی") +
-                            " · " +
-                            Math.round(this.p.p.y) +
-                            t(" m", " متر")
-                          : this.mode === 1 && this.residents.near
-                            ? t("G • Talk + recharge", "G • گفتگو و شارژ")
-                            : this.mode === 1 && !this.shards.length
-                              ? t("Explore Astral Bay", "گردش آزاد در شهر")
-                              : this.mode === 4
-                                ? [
-                                    t("K • Launch", "K • پرتاب"),
-                                    t("J • Chase", "J • تعقیب"),
-                                    t("K • Slam", "K • کوبش"),
-                                    t(
-                                      "Air combo complete",
-                                      "کمبوی هوایی کامل شد",
-                                    ),
-                                  ][this.battle.tutorial]
-                                : objective(
-                                    this.mode,
-                                    cfg.chapter,
-                                    this.wave,
-                                    5 - this.shards.length,
-                                  )),
-        quest?.points ??
-          (trial?.target ? [trial.target] : this.shards.map((s) => s.position)),
+              (!this.residents.rival || this.garage?.active)
+            ? guide.label +
+              (this.garage?.active ? " · " + this.garage.prompt : "")
+            : !e &&
+                this.free &&
+                this.residents.rival &&
+                !this.garage?.active &&
+                !this.garage?.near &&
+                !trial?.close(this.p.p)
+              ? t("G Talk · Q Duel", "G گفتگو · Q دوئل")
+              : trial && (trial.stage === "combo" || !e) && !this.garage?.active
+                ? this.garage?.prompt ||
+                  (trial.stage === "invite" && trial.close(this.p.p)
+                    ? t("G • ", "G • ")
+                    : "") + trial.prompt(this.battle.tutorial)
+                : e && (quest || this.free)
+                  ? t("Duel • Q Lock", "دوئل • قفل Q")
+                  : this.garage?.prompt ||
+                    quest?.hint ||
+                    (quest
+                      ? (quest.close ? "G • " : "") + quest.goal
+                      : this.mode === 11
+                        ? districtName(11)
+                        : this.mode === 10
+                          ? t("Clock City • Explore", "گشت در شهر ساعت")
+                          : this.p.wall
+                            ? t("Wall run", "دیوارنوردی") +
+                              " · " +
+                              Math.round(this.p.p.y) +
+                              t(" m", " متر")
+                            : this.mode === 1 && this.residents.near
+                              ? t("G • Talk + recharge", "G • گفتگو و شارژ")
+                              : this.mode === 1 && !this.shards.length
+                                ? t("Explore Astral Bay", "گردش آزاد در شهر")
+                                : this.mode === 4
+                                  ? [
+                                      t("K • Launch", "K • پرتاب"),
+                                      t("J • Chase", "J • تعقیب"),
+                                      t("K • Slam", "K • کوبش"),
+                                      t(
+                                        "Air combo complete",
+                                        "کمبوی هوایی کامل شد",
+                                      ),
+                                    ][this.battle.tutorial]
+                                  : objective(
+                                      this.mode,
+                                      cfg.chapter,
+                                      this.wave,
+                                      5 - this.shards.length,
+                                    )),
+        guide?.target && !e
+          ? [guide.target]
+          : (quest?.points ??
+              (trial?.target
+                ? [trial.target]
+                : this.shards.map((s) => s.position))),
       );
     }
     this.world!(this.time, cam, this.mode === 8 && cfg.dusk && !this.show);

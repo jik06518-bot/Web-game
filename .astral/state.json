@@ -2,31 +2,33 @@
   "goal": "ارتقای گرافیک مبارزان، خودروها و محله‌ها، سپس انیمیشن و گیم‌پلی",
   "profile": "DEEP",
   "baseline": "57774eafc0b7f7a6e96fe30787281b9ed5dea437",
-  "phase": "F3.8 — Outer neighbourhoods and residents",
+  "phase": "F3.9 — Map, turn guidance, stamps and fast travel",
   "acceptance": "Four new silhouettes on licensed rigs, varied moving and drivable vehicles, readable districts, responsive combat and lessons on touch and keyboard. Validate ten GLBs, save compatibility, browser and packages.",
   "changed": [
-    "src/world/terraces.ts",
-    "src/world/greenways.ts",
-    "src/world/blocks.ts",
-    "src/world/ward.ts",
-    "src/world/layout.ts",
-    "src/world/residents.ts",
-    "src/physics/map.ts",
+    "src/ui/streets.ts",
+    "src/ui/guide.ts",
+    "src/ui/guide.css",
+    "src/world/routes.ts",
+    "src/config/catalog.ts",
     "src/core/game.ts",
-    "tests/blocks.test.mjs",
-    "tests/districts.py",
-    "tests/visual.py"
+    "src/input/controls.ts",
+    "src/main.ts",
+    "src/save/profile.ts",
+    "src/ui/hud.ts",
+    "src/ui/icons.ts",
+    "tests/navigation.py",
+    "tests/routes.test.mjs"
   ],
   "tests": [
-    "npm test 20/20",
+    "npm test 23/23",
     "npm run build",
     "production npm run smoke",
     "tests/cities.py",
-    "tests/districts.py with four resident interactions and 18 street traversals",
-    "tests/visual.py 17 views"
+    "tests/districts.py",
+    "tests/navigation.py in fa-IR on 800x420 and 640x320, en on 1280x720"
   ],
   "blockers": [
     "No physical phone or laptop benchmark"
   ],
-  "next": "نقشهٔ دوزبانه، مسیریابی و یادگاری‌های شهر را تکمیل کن. سپس به خلیج، انیمیشن، مبارزه، عملکرد و بسته‌های آفلاین برس."
+  "next": "برای خلیج سه صحنهٔ میدان خورشید، بلندای نئون و معبد آسمان را متمایز کن. سپس به انیمیشن، گیم‌پلی، عملکرد و بسته‌های آفلاین برس."
 }

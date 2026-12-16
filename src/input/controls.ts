@@ -15,6 +15,10 @@ export class Controls {
     if (!this.down.has(k)) this.queue.set(k, performance.now() + 280);
     this.down.add(k);
   }
+  // Menus consume edges once per frame, even when shader compilation stalls it.
+  menuKey(k: string) {
+    return this.queue.delete(k);
+  }
   tap(k: string) {
     const valid = (this.queue.get(k) || 0) >= performance.now();
     this.queue.delete(k);
@@ -28,10 +32,9 @@ export class Controls {
     this.move.set(0, 0);
     this.camera.set(0, 0);
   }
-  constructor(
-    canvas: HTMLCanvasElement,
-    private pause: () => void,
-  ) {
+  private pause: () => void;
+  constructor(canvas: HTMLCanvasElement, pause: () => void) {
+    this.pause = pause;
     window.addEventListener("keydown", (e) => {
       if (!this.active || e.repeat || e.ctrlKey || e.metaKey) return;
       e.preventDefault();
