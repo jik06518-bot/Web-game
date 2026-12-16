@@ -1,3 +1,9 @@
+import {
+  bay as bayBounds,
+  clockCity,
+  includes,
+  type Bounds,
+} from "../world/layout.ts";
 import { Vector3, MathUtils } from "three";
 import type { Fighter } from "../characters/fighter";
 export const sites = [
@@ -15,7 +21,19 @@ export const solids: {
   canopy?: { x: number; y: number; w: number; d: number };
 }[] = [];
 let inBay = true;
-export function loadMap(bay: boolean, boxes: typeof solids) {
+let limits = bayBounds;
+export function bounds() {
+  return limits;
+}
+export function inside(p: Vector3) {
+  return includes(limits, p.x, p.z);
+}
+export function loadMap(
+  bay: boolean,
+  boxes: typeof solids,
+  area: Bounds = bay ? bayBounds : clockCity,
+) {
+  limits = area;
   inBay = bay;
   solids.splice(0, solids.length, ...boxes);
 }
@@ -69,9 +87,9 @@ export function move(a: Fighter, dt: number) {
   const p = a.p,
     x = p.x,
     z = p.z;
-  p.x = MathUtils.clamp(p.x + a.v.x * dt, -105, 105);
+  p.x = MathUtils.clamp(p.x + a.v.x * dt, limits.west, limits.east);
   if (blocked(p)) p.x = x;
-  p.z = MathUtils.clamp(p.z + a.v.z * dt, -115, 85);
+  p.z = MathUtils.clamp(p.z + a.v.z * dt, limits.north, limits.south);
   if (blocked(p)) p.z = z;
   const base = floor(p.x, p.z, p.y);
   if (!a.flight) a.v.y -= 24 * dt;

@@ -1,3 +1,5 @@
+import { layStreets } from "./avenues";
+import { clockCity } from "./layout";
 import { canal } from "./canal";
 import { station, bellTowers } from "./station";
 import { summerSky } from "./sky";
@@ -144,21 +146,26 @@ export function buildWard(scene: T.Scene, image: HTMLImageElement) {
   });
   pavement.wrapS = pavement.wrapT = T.RepeatWrapping;
   const stone = new T.MeshLambertMaterial({ map: pavement });
+  const width = clockCity.east - clockCity.west + 8;
   for (const [north, south] of [
-    [-94, -36.5],
-    [-27.5, 58],
+    [clockCity.north - 4, -36.5],
+    [-27.5, clockCity.south + 4],
   ]) {
-    const geometry = new T.PlaneGeometry(160, south - north);
+    const geometry = new T.PlaneGeometry(width, south - north);
     const uv = geometry.attributes.uv;
     for (let i = 0; i < uv.count; i++)
       uv.setXY(
         i,
-        (uv.getX(i) * 160) / 4.8,
+        (uv.getX(i) * width) / 4.8,
         (uv.getY(i) * (south - north)) / 4.8,
       );
     const ground = new T.Mesh(geometry, stone);
     ground.rotation.x = -Math.PI * 0.5;
-    ground.position.z = (south + north) * 0.5;
+    ground.position.set(
+      (clockCity.east + clockCity.west) * 0.5,
+      0,
+      (south + north) * 0.5,
+    );
     ground.receiveShadow = true;
     scene.add(ground);
   }
@@ -275,10 +282,11 @@ export function buildWard(scene: T.Scene, image: HTMLImageElement) {
     }
     for (let j = 0; j < 7; j++) {
       const z = 37 - 16 * j;
-      if (j !== 4) house(58 * s, z, 13, 13, 11 + rand() * 9, 0xc7c8e1);
-      if (j !== 3 && j !== 4 && j !== 2)
+      if (j !== 4 && j !== 3)
+        house(58 * s, z, 13, 13, 11 + rand() * 9, 0xc7c8e1);
+      if (j === 0 || j === 1)
         house(34 * s, z, 12, 11, 9 + rand() * 8, 0xffe7d0);
-      tower(s * (20 + rand() * 45), -78, 5, 16 + rand() * 15);
+      tower(s * [9, 19, 29, 51, 60, 70, 80][j], -78, 5, 16 + rand() * 15);
     }
     house(s * 10, -66, 18, 11, 14, 0xffe2d9);
     tower(s * 18, -61, 5, 21);
@@ -300,6 +308,7 @@ export function buildWard(scene: T.Scene, image: HTMLImageElement) {
     }
   }
   tower(0, -62, 9, 26, true);
+  const commute = layStreets(scene, kit);
   const clockwork = station(scene, kit);
   for (let i = -2; i <= 2; i++)
     for (const x of [-48, -38])
@@ -363,7 +372,18 @@ export function buildWard(scene: T.Scene, image: HTMLImageElement) {
       put(x, 3.78, z, 0.5, 0.82, 0.5, 0xffe89b, pylon, glow);
       put(x, 4.4, z, 0.96, 0.58, 0.96, dark, cone);
     }
-    for (let i = 0; i < 30; i++) tree(s * (66 + rand() * 12), 47 - i * 4.6);
+    for (let i = 0; i < 30; i++) {
+      const z = 47 - i * 4.6;
+      if (
+        Math.abs(z + 9) > 7 &&
+        Math.abs(z + 32) > 6 &&
+        Math.abs(z + 48) > 6 &&
+        Math.abs(z + 89) > 6 &&
+        Math.abs(z - 12) > 5 &&
+        Math.abs(z - 23) > 6
+      )
+        tree(s * (66 + rand() * 12), z);
+    }
   }
   for (let j = 0; j < 14; j++)
     tree(36 + Math.cos(j * 0.46) * 10, Math.sin(j * 0.46) * 10);
@@ -435,6 +455,7 @@ export function buildWard(scene: T.Scene, image: HTMLImageElement) {
     );
     trees.tick(time, cfg.quality);
     river(time);
+    commute(time, cam);
     clockwork(time, cfg.caseStep >= 8 || cfg.mercy);
     traffic(time);
     rain.visible = Math.sin(time * 0.057) < -0.59;

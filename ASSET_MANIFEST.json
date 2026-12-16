@@ -242,6 +242,15 @@
       "source": "Astral Break shopfront and platform art, local signs, animated canal, original boats and lighting",
       "version": "0.5.0",
       "license": "First-party project code and graphics"
+    },
+    {
+      "files": [
+        "src/world/layout.ts",
+        "src/world/avenues.ts"
+      ],
+      "source": "Original Clock City expanded street layout and painted roads",
+      "version": "0.5.0",
+      "license": "First-party project code and graphics"
     }
   ]
 }

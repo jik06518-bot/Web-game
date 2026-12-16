@@ -1,6 +1,7 @@
 import * as T from "three";
 import { Vehicle } from "./fleet.ts";
-import { blocked } from "../physics/map";
+import { blocked, bounds } from "../physics/map";
+import { includes, onBridge } from "../world/layout";
 import type { Fighter } from "../characters/fighter";
 import type { Controls } from "../input/controls";
 import type { Follow } from "../camera/follow";
@@ -27,8 +28,13 @@ export class Garage {
           [-8, -7],
           [12, 30],
         ];
+    if (ward && !foundry) spots.push([-92, 15], [133, -3], [88, -72], [4, 78]);
     for (const [x, z] of spots) {
-      const types = foundry ? [2, 7, 1] : ward ? [5, 3, 0] : [0, 1, 2];
+      const types = foundry
+        ? [2, 7, 1]
+        : ward
+          ? [5, 3, 0, 1, 7, 2, 4]
+          : [0, 1, 2];
       const m = new Vehicle(types[this.cars.length]);
       m.rotation.y = Math.PI;
       m.position.set(x, 0, z);
@@ -42,6 +48,8 @@ export class Garage {
     this.active = undefined;
   }
   use(p: Fighter, interact: boolean, cam: Follow) {
+    for (const parked of this.cars)
+      parked.visible = parked.position.distanceToSquared(p.p) < 94 * 94;
     this.near = false;
     if (this.active) {
       if (interact) {
@@ -109,13 +117,20 @@ export class Garage {
           .add(pos);
         return (
           !blocked(test) &&
-          Math.abs(test.x) < (this.ward ? 70 : 103) &&
-          test.z > (this.ward ? -86 : -111) &&
-          test.z < (this.ward ? 46 : 81) &&
-          (!this.ward ||
-            this.foundry ||
-            Math.abs(test.z + 32) > 4.8 ||
-            [0, 39, -39].some((cx) => Math.abs(test.x - cx) < 6.1))
+          includes(bounds(), test.x, test.z, 1.35) &&
+          (!this.ward || this.foundry || onBridge(test.x, test.z)) &&
+          !this.cars.some((other) => {
+            if (other === car) return false;
+            const dx = test.x - other.position.x,
+              dz = test.z - other.position.z;
+            if (Math.abs(dx) > 2.7 || Math.abs(dz) > 2.7) return false;
+            const c = Math.cos(other.rotation.y),
+              s = Math.sin(other.rotation.y);
+            return (
+              Math.abs(dx * c - dz * s) < 1.07 &&
+              Math.abs(dx * s + dz * c) < other.halfLength
+            );
+          })
         );
       }),
     );

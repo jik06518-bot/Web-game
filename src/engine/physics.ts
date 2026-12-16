@@ -1,3 +1,4 @@
+import { clockCity, type Bounds } from "../world/layout.ts";
 import R from "@dimforge/rapier3d-compat";
 import * as T from "three";
 
@@ -16,11 +17,20 @@ export async function districtPhysics(
   scene: T.Scene,
   footprints = solids,
   props = true,
+  limits: Bounds = clockCity,
 ) {
   await ready;
   const world = new R.World({ x: 0, y: -24, z: 0 });
   world.createCollider(
-    R.ColliderDesc.cuboid(112, 1, 120).setTranslation(0, -1, -10),
+    R.ColliderDesc.cuboid(
+      (limits.east - limits.west) * 0.5 + 2,
+      1,
+      (limits.south - limits.north) * 0.5 + 2,
+    ).setTranslation(
+      (limits.west + limits.east) * 0.5,
+      -1,
+      (limits.south + limits.north) * 0.5,
+    ),
   );
   for (const b of footprints) {
     const base = b.base ?? 0;
@@ -74,6 +84,7 @@ export async function districtPhysics(
   });
   world.step();
   return {
+    limits,
     step(p: MotorActor, dt: number) {
       const pos = p.p;
       capsule.setTranslation({ x: pos.x, y: pos.y + 0.92, z: pos.z });
@@ -85,9 +96,9 @@ export async function districtPhysics(
         );
         const v = controller.computedMovement();
         pos.set(
-          T.MathUtils.clamp(pos.x + v.x, -72, 72),
+          T.MathUtils.clamp(pos.x + v.x, limits.west, limits.east),
           T.MathUtils.clamp(pos.y + v.y, 0, 86),
-          T.MathUtils.clamp(pos.z + v.z, -89, 49),
+          T.MathUtils.clamp(pos.z + v.z, limits.north, limits.south),
         );
         p.ground = controller.computedGrounded() || pos.y < 0.018;
         if (p.ground && p.v.y < 0) {

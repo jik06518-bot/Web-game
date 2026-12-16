@@ -1,3 +1,4 @@
+import { bridges, banks, clockCity } from "./layout";
 import * as T from "three";
 import { solids } from "../physics/map";
 import { Scenery } from "./scenery";
@@ -38,7 +39,8 @@ export function tide(ocean = false) {
         `
             : `
           float bank=abs(p.y+32.);
-          float viaduct=min(abs(p.x),abs(abs(p.x)-39.));
+          float viaduct=500.;
+          ${bridges.map((x) => "viaduct=min(viaduct,abs(p.x - (" + x.toFixed(1) + ")));").join("\n")}
           float under=smoothstep(6.1,8.3,viaduct);
           sea*=mix(.49,1.,under)*mix(.44,1.,1.-smoothstep(2.8,4.65,bank));
           float reflected=step(.36,sin(p.x*1.48+swash*.49+sin(1.1*p.y)));
@@ -122,21 +124,20 @@ function skiff(scene: T.Scene, x: number, z: number, paint: number) {
 export function canal(scene: T.Scene, k: Scenery) {
   const { material, clock } = tide();
   const river = new T.Mesh(
-    new T.PlaneGeometry(182, 9.2).rotateX(-Math.PI / 2),
+    new T.PlaneGeometry(clockCity.east - clockCity.west + 8, 9.2).rotateX(
+      -Math.PI / 2,
+    ),
     material,
   );
-  river.position.set(0, -0.34, -32);
+  river.position.set((clockCity.west + clockCity.east) * 0.5, -0.34, -32);
   scene.add(river);
   const boats = [
     skiff(scene, -13.3, -30.1, 0x235d79),
     skiff(scene, 16, -34.5, 0xb7354b),
   ];
-  for (const [left, right] of [
-    [-78, -45.45],
-    [-32.55, -6.45],
-    [6.45, 32.55],
-    [45.45, 78],
-  ]) {
+  for (let bank = 0; bank < banks.length; bank += 2) {
+    const left = banks[bank],
+      right = banks[bank + 1];
     const w = right - left,
       x = (left + right) * 0.5;
     for (const s of [-1, 1]) {
@@ -152,7 +153,7 @@ export function canal(scene: T.Scene, k: Scenery) {
       }
     }
   }
-  for (const x of [-39, 0, 39]) {
+  for (const x of bridges) {
     k.box(0x614960, [x, -0.31, -32], [12.94, 0.565, 9.18]);
     for (let j = 0; j < 27; j++) {
       const z = -36.5 + (j + 0.5) / 3;

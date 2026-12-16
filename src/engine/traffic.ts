@@ -32,7 +32,7 @@ export function laneTraffic(
     });
     return { segments, length, cars };
   });
-  return (time: number) => {
+  return (time: number, camera?: T.Camera) => {
     for (const { segments, length, cars } of traffic) {
       // Leave space at each end before recycling a car into the opposite edge.
       const period = length + 12;
@@ -49,6 +49,13 @@ export function laneTraffic(
               0,
               segment.z + segment.dz * progress,
             );
+            if (
+              camera &&
+              camera.position.distanceToSquared(car.position) > 92 * 92
+            ) {
+              car.visible = false;
+              break;
+            }
             car.rotation.y = Math.atan2(segment.dx, segment.dz);
             car.roll(time * 7, 0, false);
             break;

@@ -6,7 +6,7 @@ import { attacks, beamPower, type Attack } from "./rules";
 import { roster } from "../config/catalog";
 import { cfg, t } from "../save/profile";
 import { fx } from "../audio/sound";
-import { blocked, move, floor } from "../physics/map";
+import { blocked, move, floor, inside } from "../physics/map";
 import { duel } from "../ai/duel";
 import type { Controls } from "../input/controls";
 import type { Hud } from "../ui/hud";
@@ -485,8 +485,7 @@ export class Battle {
         const from = center(p);
         for (let n = 0; n < 36; n++) {
           const q = p.p.clone().addScaledVector(step, 0.4);
-          if (blocked(q) || Math.abs(q.x) > 105 || q.z < -115 || q.z > 85)
-            break;
+          if (blocked(q) || !inside(q)) break;
           p.p.copy(q);
         }
         this.effects.ray(from, center(p), 0.08, p.color);

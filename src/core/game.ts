@@ -11,7 +11,8 @@ import { prepareFleet } from "../engine/fleet";
 import { Garage } from "../engine/garage";
 import type { districtPhysics } from "../engine/physics";
 import type { Silver } from "../missions/silver";
-import { solids, loadMap, blocked, mapIsBay } from "../physics/map";
+import { bay as bayBounds, clockCity, forge } from "../world/layout";
+import { bounds, solids, loadMap, blocked, mapIsBay } from "../physics/map";
 import { gear } from "../config/kit";
 import { Studio } from "../rendering/studio";
 import { Residents } from "../world/residents";
@@ -201,10 +202,12 @@ export class Game {
     const region = replace ? new T.Scene() : this.region!;
     const oldBoxes = [...solids];
     const previousBay = mapIsBay();
+    const previousBounds = bounds();
+    const territory = !ward ? bayBounds : mode === 11 ? forge : clockCity;
     let nextBoxes = oldBoxes;
     let world = this.world;
     if (replace) {
-      loadMap(!ward, []);
+      loadMap(!ward, [], territory);
       try {
         world = create(region, sky);
         nextBoxes = [...solids];
@@ -212,7 +215,7 @@ export class Game {
         disposeRegion(region);
         throw error;
       } finally {
-        loadMap(previousBay, oldBoxes);
+        loadMap(previousBay, oldBoxes, previousBounds);
       }
     }
     let nextPhysics: Game["physics"];
@@ -223,6 +226,7 @@ export class Game {
         props,
         nextBoxes,
         mode !== 11,
+        territory,
       );
     } catch (error) {
       if (replace) disposeRegion(region);
@@ -240,7 +244,7 @@ export class Game {
       this.scene.background = region.background;
     }
     this.ward = ward;
-    loadMap(!ward, nextBoxes);
+    loadMap(!ward, nextBoxes, territory);
     this.physics = nextPhysics;
     for (const object of [...props.children]) this.scene.add(object);
     this.mode = mode;
