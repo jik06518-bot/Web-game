@@ -1,0 +1,11 @@
+{
+  "schema_version": 1,
+  "goal": null,
+  "profile": "BUILD",
+  "phase": "F0",
+  "acceptance": [],
+  "changed_paths": [],
+  "tests": [],
+  "blockers": [],
+  "next_action": null
+}

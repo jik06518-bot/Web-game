@@ -1,0 +1,125 @@
+{
+  "core": [
+    "mrdoob/three.js",
+    "vitejs/vite",
+    "dimforge/rapier/tree/master/typescript",
+    "pmndrs/react-three-fiber"
+  ],
+  "movement": [
+    "manuelhintermayr/sketchbook-rapier",
+    "pmndrs/ecctrl",
+    "manuelhintermayr/sketchbook-upgraded",
+    "swift502/Sketchbook"
+  ],
+  "combat": [
+    "rafaelrabl/astral-wake",
+    "millZach/skybreak",
+    "czinabu/power-trip"
+  ],
+  "traversal": [
+    "earthtojake/2.5d",
+    "manuelhintermayr/sketchbook-rapier",
+    "millZach/skybreak"
+  ],
+  "animation": [
+    "universalanimationlibrary.html",
+    "universalanimationlibrary2.html",
+    "madjin/vrm-samples"
+  ],
+  "characters": [
+    "dawn-to-dusk-games.itch.io",
+    "rigged-anime-girl-outfits",
+    "lowpoly-anime-girl-rigged",
+    "polly-low-poly",
+    "elven-couple",
+    "madjin/vrm-samples",
+    "lowpoly-anime-character-cyberstyle"
+  ],
+  "city": [
+    "kenney.nl/assets/retro-urban-kit",
+    "psx-retro-street-props",
+    "retro-modular-house-pack",
+    "CatsJuice/random-city",
+    "jstrait/city-tour",
+    "hec-ovi/urbe-engine",
+    "BrandeisPatrick/web-engine"
+  ],
+  "world": [
+    "SamG-Coder/ProcThreeTree",
+    "maxliebscher/weedsjs",
+    "Token-Gremlin/realistic-forest",
+    "Leonxlnx/watershed",
+    "Token-Gremlin/natural-disasters",
+    "Token-Gremlin/gremlin-church",
+    "Token-Gremlin/summer-haven"
+  ],
+  "vehicles": [
+    "manuelhintermayr/sketchbook-rapier",
+    "Leonxlnx/Strada",
+    "sepehr071/sunflower-drive",
+    "kenney.nl/assets/car-kit",
+    "ggbot.itch.io/psx-style-cars",
+    "psx-vehicles-free-sampler",
+    "semayt.itch.io/psx-vehicles"
+  ],
+  "physics": [
+    "dimforge/rapier/tree/master/typescript",
+    "gkjohnson/three-mesh-bvh",
+    "alan313313/small-magic"
+  ],
+  "ai": [
+    "isaac-mason/recast-navigation-js",
+    "rafaelrabl/astral-wake",
+    "hmans/miniplex"
+  ],
+  "shaders": [
+    "gokayfem/glsl-studies",
+    "threejs.org/examples",
+    "pmndrs/postprocessing",
+    "gokayfem/shader-skills"
+  ],
+  "asset-pipeline": [
+    "donmccurdy/glTF-Transform",
+    "blender/blender",
+    "threejs.org/examples",
+    "ahujasid/"
+  ],
+  "fps": [
+    "BenDBSS/Riposte-Frontline-Source"
+  ],
+  "magic": [
+    "alan313313/small-magic",
+    "czinabu/power-trip",
+    "git.patch.gg/blendi/small-magic",
+    "git.patch.gg/oddava/small-magic"
+  ],
+  "release": [
+    "vitejs/vite",
+    "ionic-team/capacitor"
+  ],
+  "discovery": [
+    "gpt6-3-library.vercel.app",
+    "action-3d.",
+    "vespers-requiem.",
+    "astrocade.com/",
+    "awesome-gpt-6.3-astra"
+  ],
+  "2d": [],
+  "vegetation": [
+    "maxliebscher/weedsjs",
+    "SamG-Coder/ProcThreeTree",
+    "Token-Gremlin/realistic-forest"
+  ],
+  "anime-town": [
+    "amirmushichge/anime-game-builder",
+    "kenney.nl/assets/retro-urban-kit",
+    "CatsJuice/random-city"
+  ],
+  "specialist-skills": [
+    "amirmushichge/anime-game-builder",
+    "gokayfem/shader-skills"
+  ],
+  "farming": [
+    "maxliebscher/weedsjs"
+  ]
+}

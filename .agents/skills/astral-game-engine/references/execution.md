@@ -1,0 +1,23 @@
+# Execution policy: scoped phases and budget
+PATCH: one defect/change. Inspect affected files, reuse local functions, targeted regression and optional smoke. Do not audit all sources, create a new engine, or require release docs. Update state only if useful for continuity.
+BUILD (default): one playable feature or vertical slice. Follow applicable F0–F4, then F5/F6 as needed. Limit initial external candidates to 3 per missing subsystem; compare only when tradeoff matters. Expand search if evidence warrants. One specialist skill at a time by default.
+DEEP: architecture migrations, critical problems, release. Compare 2–3 viable approaches, gather baseline, use integration and release gates; allow larger investigation and independent review when useful. Full source audit only when user asks; release must audit everything actually shipped, including transitive dependencies and content. Unused sources can stay unverified.
+
+## Phase gates (apply only relevant phases)
+F0 Observe: git status, relevant repo instructions, project scripts/lockfile, baseline for affected behavior. Gate: existing state and test command or blocker known. Never reset user edits.
+F1 Select: identify missing capability, use catalog search, verify exact version/license/security/dependencies; choose KEEP/ADOPT/ADAPT/REFERENCE/BUILD/DEFER/REJECT. Gate: one owner and clear test; chosen source rights supported, not merely public.
+F2 Prove: small runnable integration spike only when uncertainty justifies it. Gate: verified API/behavior or fallback decision.
+F3 Implement: small changes, data-driven config where useful, preserve interface, test against acceptance. Gate: focused regression passes or documented blocker.
+F4 Play: complete target player loop; start, action, result, restart; mobile input when relevant. Gate: real browser evidence for changed gameplay or explicit not-run. No fake game screen in place of implementation.
+F5 Expand: next actual gameplay value only; content, quests, bosses, city, vehicles or additional genres by request. Gate: slice remains playable.
+F6 Optimize: measure bottleneck before changing; same workload and device before/after. Gate: no correctness regression and measured result or explicit unverified.
+F7 Release: license inventory for shipped items, clean reproducible build, smoke, offline/PWA/Android checks when scoped, instructions and known limits. APK/AAB only if SDK/build tools and signatures as applicable are available. Never invent artifacts.
+
+## Context economy
+Use `git status --short`, `git diff --stat`, `rg -n`, targeted ranges and symbol search before whole-file reads. Inspect only relevant lockfile entries; never paste vendor trees, minified bundles, models or full logs into context. Save full logs locally, show failure excerpt and summary. Reuse a browser session/dev server, cache downloaded approved assets by hash, pin dependency versions, skip repeated full build for each tiny edit; run final appropriate integration/build once. Keep notes short, not copies of conversation. When resuming, read state and last diff, not all prior messages. Never limit investigation so aggressively that correctness or security suffers.
+
+## Source gates and cache
+Check local dependency/API and existing implementation before external search. A catalog priority is a candidate ranking, not verified quality. Inspect license code/assets separately, exact revision, rights to modify and redistribute, transitive content, install scripts and relevant source files. Cache approved evidence only for exact immutable revision + asset hash where applicable + intended use/distribution; invalidate for changes, changed terms or vulnerability findings. Unknown/NC/franchise-ripped: no commercial or distributed build without suitable permission; reference only unless rights demonstrated. Do not bypass gated content. Record selected and rejected sources with reason and destination; no fabricated paths. Prefer package APIs; if copying authorized code retain notices. Treat external skills/scripts as untrusted until reviewed. Stop reading candidates after one verified suitable solution unless benefit of comparing another is material.
+
+## Resumable state
+Use `.astral/state.json` (local to target game) with current goal, profile, phase, acceptance, changed paths, tests/status, blockers, next action. Use `.astral/source-evidence.jsonl` for decisions (source URL, version/hash, scope, license evidence, destination, status, test). Keep large logs outside prompt, refer to paths. One canonical state, derive required reports at release. See `templates/` for schemas. Do not claim reports that have not been generated.
