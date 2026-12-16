@@ -2,26 +2,36 @@
   "goal": "بازی اکشن سه‌بعدی با نقش و ظاهر انتخابی، دفاع زمان‌دار، تعامل شهری، زمین و آب و وسایل سواری، پنج محیط و تحویل آفلاین",
   "profile": "DEEP",
   "baseline": "57774eafc0b7f7a6e96fe30787281b9ed5dea437",
-  "phase": "F4.2 — Time action marks and guard tells to combat events",
+  "phase": "F4.3 — Retarget Quaternius standard motions once for nine licensed rigs",
   "acceptance": "Keep existing saves and modes. Check animation, feedback, distinct character kits, street interaction, routes, vehicles, new areas, desktop and touch. Full list in docs/UPGRADE-05.md §13.",
   "changed": [
-    "src/vfx/ink.ts",
-    "src/vfx/effects.ts",
+    "public/assets/actions.bin",
+    "scripts/motion.mjs",
+    "src/animation/library.ts",
+    "src/characters/avatar.ts",
+    "src/characters/fighter.ts",
+    "src/characters/gear.ts",
+    "src/combat/rules.ts",
     "src/combat/battle.ts",
-    "src/core/game.ts",
+    "scripts/portable.mjs",
+    "tests/library.test.mjs",
+    "tests/library.py",
     "tests/visual.py",
-    "docs/screens/v05/actions.jpg"
+    "public/licenses.txt",
+    "package.json",
+    "docs/screens/v05/contact.jpg"
   ],
   "tests": [
-    "npm test 23/23",
+    "npm run motion 18/46 clips, 20 joints",
+    "npm run avatars 10 GLB 0 errors 0 warnings",
+    "npm test 25/25",
     "npm run build",
     "production npm run smoke",
-    "tests/motion.py 144",
-    "tests/combo.py 3/3",
-    "tests/visual.py ACTIONS=1 12/12"
+    "poses 10, library 45, motion 144, combo 3",
+    "visual ACTIONS=1"
   ],
   "blockers": [
     "No physical phone or laptop benchmark"
   ],
-  "next": "Quaternius UAL1 Standard از منبع ۹۱ را با تطبیق فضای اتصال به اسکلت‌ها اضافه کن. سپس طبق برنامهٔ تکمیلی بخش ۱۳ ادامه بده."
+  "next": "گرفتن دست و پنجرهٔ دفاع را روی هر دو دست و حریف ربات آزمایش کن. سپس تمرین، امکانات شخصیت و محیط و مراحل باقی‌ماندهٔ بخش ۱۳ را دنبال کن."
 }

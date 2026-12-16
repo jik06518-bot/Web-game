@@ -1,14 +1,35 @@
 export const attacks = {
-  left: [10, 0.29, 0.098, 2.7],
-  right: [12, 0.31, 0.11, 2.8],
-  kick: [17, 0.41, 0.145, 3.15],
+  left: [10, 0.265, 0.082, 2.7],
+  right: [12, 0.29, 0.098, 2.8],
+  kick: [17, 0.38, 0.135, 3.15],
   launch: [21, 0.55, 0.21, 3.3],
   slam: [25, 0.49, 0.18, 3.55],
-  orb: [13, 0.33, 0.13, 49],
+  orb: [13, 0.31, 0.114, 49],
   beam: [20, 0.54, 0.12, 29],
   burst: [62, 0.83, 0.33, 13],
 } as const;
 export type Attack = keyof typeof attacks;
+// Keep anticipation readable on enemies. A fast tap on the hero has a
+// shorter lead, with a little more room for the wide weapon arcs.
+export function timing(key: Attack, gear: number, player: boolean) {
+  const [, length, wind] = attacks[key];
+  const swing =
+    (gear === 1 || gear === 5) && (key === "left" || key === "right");
+  const lead = swing ? (key === "right" ? 0.148 : 0.115) : wind;
+  const scale = player
+    ? key === "orb" && gear === 2
+      ? 0.62
+      : gear === 5
+        ? 1.22
+        : 1
+    : key === "beam"
+      ? 3
+      : 1.55;
+  return {
+    length: length * scale,
+    wind: player ? lead * scale : Math.max(0.202, lead * scale),
+  };
+}
 export function beamPower(sec: number) {
   const charge = Math.max(0, Math.min(1, sec / 1.6));
   return {

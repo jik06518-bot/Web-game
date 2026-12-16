@@ -1,3 +1,4 @@
+import { Motion } from "../animation/library";
 import { costume } from "./atelier";
 import { Regalia } from "./regalia";
 import { Mantle } from "./mantle";
@@ -215,6 +216,7 @@ export class Avatar {
   power = { value: new T.Color() };
   awakened = { value: 0 };
   height: number;
+  motion: Motion;
   kit?: Kit;
   armor?: ReturnType<typeof costume>;
   scarf?: Mantle;
@@ -240,6 +242,7 @@ export class Avatar {
       }
     });
     const hip = this.joint.J_Bip_C_Hips;
+    this.motion = new Motion(this.joint);
     this.height = hip.position.y;
     model.scale.setScalar(hipHeight[actor.id] / this.height);
     if (actor.id === 5) {
@@ -278,6 +281,7 @@ export class Avatar {
     const a = this.actor,
       b = a.bones,
       j = this.joint;
+    this.motion.reset();
     this.power.value.set(a.color);
     this.awakened.value = a.form ? 1 : 0;
     const alpha = 1 - Math.exp(-dt * 17);
@@ -342,6 +346,7 @@ export class Avatar {
         Math.min(0.19, a.v.length() * 0.011);
       o.rotation.z = 0.034 * Math.sin(time * 3 + i);
     });
+    this.motion.update(a, time);
     // Keep the lowest ankle at the bind-pose height for a grounded stance.
     // Sample just the leg chains. Avoid a full skeleton traversal each frame.
     const planted = !a.dead && !a.wall && a.ground && !a.flight && !a.dash;

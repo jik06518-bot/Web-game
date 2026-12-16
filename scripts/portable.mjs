@@ -33,6 +33,11 @@ const result = await build({
       name: "portable-assets",
       enforce: "pre",
       transform(code, id) {
+        if (id.endsWith("/animation/library.ts"))
+          return code.replace(
+            "./assets/actions.bin",
+            url("assets/actions.bin", "application/octet-stream"),
+          );
         if (id.endsWith("/characters/fighter.ts"))
           return code.replace(
             /"\.\/assets\/"\s*\+\s*name\s*\+\s*"\.glb"/,

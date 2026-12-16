@@ -1,3 +1,4 @@
+import { motionReady } from "../animation/library";
 import { Footwork } from "../animation/footwork";
 import type { Wall } from "../physics/parkour";
 import { Avatar } from "./avatar";
@@ -21,15 +22,16 @@ const models: GLTF[] = [];
 export async function fightersReady(...ids: number[]) {
   const { GLTFLoader } =
     await import("three/examples/jsm/loaders/GLTFLoader.js");
-  await Promise.all(
-    [...new Set(ids)].map(async (id) => {
+  await Promise.all([
+    motionReady(),
+    ...[...new Set(ids)].map(async (id) => {
       if (models[id]) return;
       const name = files[id];
       models[id] = await new GLTFLoader().loadAsync(
         "./assets/" + name + ".glb",
       );
     }),
-  );
+  ]);
 }
 export class Fighter {
   avatar?: Avatar | Companion;

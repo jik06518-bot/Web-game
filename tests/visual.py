@@ -58,7 +58,7 @@ with sync_playwright() as pw:
         # Captures use actual combat inputs/animations and a scene camera at a fixed
         # three-quarter angle. The enemy stays close for contact and retreats for beams.
         for label,idx,key,distance,frames in [
-                ("launch",6,"K",2.5,14),("slash",6,"J",2.7,7),
+                ("launch",6,"K",2.5,14),("slash",6,"J",2.7,9),
                 ("smash",5,"K",2.75,16),("guard",6,"V",3.1,18),
                 ("charge",3,"E",7,83),("casting",3,"E",7,100),("heal",3,"X",4,23),
                 ("royal",6,"X",6,22),("shock",5,"X",3.5,27),

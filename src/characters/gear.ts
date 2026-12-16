@@ -229,29 +229,40 @@ export class Kit {
     const u = 1 - a.timer / (a.duration || 1),
       swing = ["left", "right", "launch", "kick", "slam"].includes(a.action);
     const ranged = a.gear === 2 || a.gear === 3;
-    const angle = ranged
-      ? a.action === "orb" || a.charge
-        ? 0
-        : 1.07
-      : swing
-        ? -1.07 + 3.46 * u
-        : a.guard
-          ? 0.2
+    const slash =
+      (a.gear === 1 || a.gear === 5) && ["left", "right"].includes(a.action);
+    const elapsed = a.duration - a.timer;
+    const pass =
+      elapsed <= a.wind
+        ? T.MathUtils.smoothstep(elapsed, 0, a.wind)
+        : 1 + T.MathUtils.smoothstep(elapsed, a.wind, a.duration);
+    const angle = slash
+      ? 0.48 + pass * 1.13
+      : ranged
+        ? a.action === "orb" || a.charge
+          ? 0
+          : 1.07
+        : swing
+          ? -1.07 + 3.46 * u
+          : a.guard
+            ? 0.2
+            : a.gear === 4
+              ? 0.18
+              : a.gear === 5
+                ? 0.79
+                : 1.91;
+    const blend = 1 - Math.exp(-dt * (slash ? 57 : swing ? 33 : 15));
+    g.rotation.x += (angle - g.rotation.x) * blend;
+    g.rotation.z +=
+      ((slash
+        ? (a.action === "left" ? 1 : -1) * 0.92 * (pass - 1)
+        : swing
+          ? -1.24 + 2.7 * u
           : a.gear === 4
             ? 0.18
             : a.gear === 5
-              ? 0.79
-              : 1.91;
-    const blend = 1 - Math.exp(-dt * (swing ? 33 : 15));
-    g.rotation.x += (angle - g.rotation.x) * blend;
-    g.rotation.z +=
-      ((swing
-        ? -1.24 + 2.7 * u
-        : a.gear === 4
-          ? 0.18
-          : a.gear === 5
-            ? 0.39
-            : 0.34) -
+              ? 0.39
+              : 0.34) -
         g.rotation.z) *
       blend;
   }

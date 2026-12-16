@@ -321,6 +321,23 @@
       "source": "Original Astral Break tapered ribbons, ink and animated seal shaders",
       "version": "0.5.0",
       "license": "First-party project code and graphics"
+    },
+    {
+      "files": [
+        "public/assets/actions.bin"
+      ],
+      "source": "https://quaternius.com/packs/universalanimationlibrary.html",
+      "version": "Quaternius Universal Animation Library 1 Standard, 2025-06-10 via J-Ponzo/gltf-universal-animation-library@e24c23cf2a1323488a3faa226ea7ea21f644b73e",
+      "inputs": [
+        "glTF/AnimationLibrary_Godot_Standard.gltf",
+        "glTF/AnimationLibrary_Godot_Standard.bin"
+      ],
+      "sha256": [
+        "0ff075c7ad6855c5c2c37a171592ee8f0d6ab2f58259e2be77a9b63dd8027765",
+        "6e65377d81558333c4093dbb144a48fd19019343d82b1a3a7992a98ec0e0543c"
+      ],
+      "license": "CC0-1.0, confirmed on Quaternius publisher page and pinned README and LICENSE",
+      "changes": "Selected body tracks transformed into VRM bind space, in-place, 16-bit. No mannequin, materials or third-party scripts."
     }
   ]
 }

@@ -2,7 +2,7 @@ import { climb, wallAt } from "../physics/parkour";
 import { jobs } from "../config/kit";
 import { Vector3 } from "three";
 import { Fighter } from "../characters/fighter";
-import { attacks, beamPower, type Attack } from "./rules";
+import { attacks, beamPower, timing, type Attack } from "./rules";
 import { roster } from "../config/catalog";
 import { cfg, t } from "../save/profile";
 import { fx } from "../audio/sound";
@@ -43,18 +43,9 @@ export class Battle {
     return this.mode === 4 || (this.mode === 8 && cfg.infinite);
   }
   act = (a: Fighter, k: Attack) => {
-    const [, length, wind] = attacks[k],
-      p = a === this.player;
-    const slow = p
-      ? k === "orb" && a.gear === 2
-        ? 0.62
-        : a.gear === 5
-          ? 1.22
-          : 1
-      : k === "beam"
-        ? 3
-        : 1.55;
-    a.act(k, length * slow, wind * slow);
+    const p = a === this.player;
+    const { length, wind } = timing(k, a.gear, p);
+    a.act(k, length, wind);
     a.guard = false;
     if (p) this.stats.attempts++;
     if (
