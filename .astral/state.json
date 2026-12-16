@@ -30,10 +30,17 @@
     "tests/combo.py 3/3",
     "tests/practice.py fa touch & en keyboard",
     "npm run portable",
-    "44 ZIP files verified against dist"
+    "44 ZIP files verified against dist",
+    "npm run smoke PASS on dist, desktop, touch emulation, training, campaign, rooftop, save and mode entry",
+    "python3 tests/portable.py PASS offline, 10 models, Persian knight campaign"
   ],
   "blockers": [
     "No physical phone or laptop benchmark"
   ],
-  "next": "از docs/RESUME.md شروع کن. ابتدا آزمون اختصاصی ده قدرت و دو نمایش حرکت، سپس مرحلهٔ ۱۹ انتخاب بدن، رنگ و کلاه با حفظ ذخیرهٔ قبلی."
+  "next": "از docs/RESUME.md شروع کن. ابتدا آزمون اختصاصی ده قدرت و دو نمایش حرکت، سپس مرحلهٔ ۱۹ انتخاب بدن، رنگ و کلاه با حفظ ذخیرهٔ قبلی.",
+  "playableCommit": "37389d14c3740d0e39cdd5faf8c0693e711ba06d",
+  "sha256": {
+    "release/Astral-Break-Web.zip": "4349d4152818ef92d794b4b5e89b5845a6dc6e8a24db4ab0daf4fbfe4908cddb",
+    "release/Astral-Break.html": "545a9a75e418bb82f2b1936a9123f18880ae021cf66b150c6b7c9a3b9a680fd7"
+  }
 }
