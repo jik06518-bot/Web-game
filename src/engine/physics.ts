@@ -34,13 +34,19 @@ export async function districtPhysics(
   );
   for (const b of footprints) {
     const base = b.base ?? 0;
-    world.createCollider(
-      R.ColliderDesc.cuboid(b.w, (b.y - base) / 2, b.d).setTranslation(
-        b.x,
-        (b.y + base) / 2,
-        b.z,
-      ),
-    );
+    const box = R.ColliderDesc.cuboid(
+      b.w,
+      (b.y - base) / 2,
+      b.d,
+    ).setTranslation(b.x, (b.y + base) / 2, b.z);
+    if (b.yaw)
+      box.setRotation({
+        x: 0,
+        y: Math.sin(b.yaw / 2),
+        z: 0,
+        w: Math.cos(b.yaw / 2),
+      });
+    world.createCollider(box);
   }
   const capsule = world.createCollider(
     R.ColliderDesc.capsule(0.63, 0.29).setTranslation(0, 0.92, 13),

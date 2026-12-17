@@ -1,6 +1,6 @@
 import type { Battle } from "../combat/battle";
 import { cfg, t, save } from "../save/profile";
-import { sites } from "../physics/map";
+import { arenaSite } from "../physics/map";
 import type { Hud } from "../ui/hud";
 import type { Controls } from "../input/controls";
 
@@ -34,7 +34,7 @@ export class Practice {
     this.keys.reset();
     this.hud.get("hud").classList.remove("sparring");
     for (const a of [p, e]) {
-      a.p.copy(sites[this.area]);
+      a.p.copy(arenaSite(this.area));
       a.v.setScalar(0);
       a.ground = true;
       a.dead = a.flight = a.guard = a.strike = false;

@@ -142,7 +142,7 @@ function render(next: string) {
   if (page === "credits")
     dialog(
       t("Credits", "سازندگان"),
-      `<h3>Astral Break</h3><p>${t("CC0 characters by pixiv Inc. and Quaternius. Sound effects and vehicles by Kenney (CC0) and Strada by Leonxlnx and contributors (MIT). Illustrations created with OpenAI.", "مدل‌های شخصیت از پیکسیو و کواترنیوس و افکت‌های صوتی و خودروها از کنِی با مجوز CC0 و Strada اثر Leonxlnx و همکاران با مجوز MIT دریافت شده‌اند. تصویرسازی با OpenAI.")}</p><p>Three.js · Lucide<br>Anton · Barlow Condensed · Vazirmatn</p><p><a target="_blank" href="./licenses.txt">${t("Open source licenses", "مجوزها")}</a></p>`,
+      `<h3>Astral Break</h3><p>${t("CC0 characters by pixiv Inc. and Quaternius. Sound effects and vehicles by Kenney (CC0) and Strada by Leonxlnx and contributors (MIT). Frostwatch uses Kenney Starter Kit FPS level data (MIT), models (CC0) and Strada scenery (MIT). Illustrations created with OpenAI.", "نقشهٔ دژ سپید از Kenney Starter Kit FPS و مناظر Strada با مجوز MIT و مدل‌های CC0 است. مدل‌های شخصیت از پیکسیو و کواترنیوس و افکت‌های صوتی و خودروها از کنِی با مجوز CC0 و Strada اثر Leonxlnx و همکاران با مجوز MIT دریافت شده‌اند. تصویرسازی با OpenAI.")}</p><p>Three.js · Lucide<br>Anton · Barlow Condensed · Vazirmatn</p><p><a target="_blank" href="./licenses.txt">${t("Open source licenses", "مجوزها")}</a></p>`,
     );
   if (page === "controls")
     dialog(
@@ -181,7 +181,11 @@ function render(next: string) {
         (mode !== 1 ? difficulty() : "") +
         (mode === 0 || mode >= 9
           ? ""
-          : pick("arena", t("Starting area", "منطقه شروع"), areas())) +
+          : pick(
+              "arena",
+              t("Starting area", "منطقه شروع"),
+              mode === 1 ? areas().slice(0, 3) : areas(),
+            )) +
         ([3, 4, 8].includes(mode)
           ? pick(
               "foe",

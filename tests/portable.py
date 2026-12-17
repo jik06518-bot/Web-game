@@ -38,6 +38,13 @@ with ThreadingHTTPServer(('127.0.0.1',0),Single) as http, sync_playwright() as p
     hit('home')
     hit('roam')
     p.wait_for_function("document.querySelector('#clock')?.textContent.length > 0 && !document.querySelector('.veil')")
+    p.locator('[data-k=pause]').tap()
+    hit('home')
+    hit('modes');hit('mode4')
+    p.locator('[data-key=arena]').select_option('3')
+    hit('start')
+    p.wait_for_function("document.querySelector('#lesson')?.textContent.includes('1/4') && !document.querySelector('.veil')")
+    assert p.evaluate("JSON.parse(localStorage['astral-break-v1']).arena") == 3
     assert not errors,errors
-    print('PASS portable offline, ten imported models Persian knight campaign and Verona district')
+    print('PASS portable offline, ten imported models Persian knight campaign, Verona and Frostwatch training')
     http.shutdown()

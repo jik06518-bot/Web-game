@@ -33,6 +33,11 @@ const result = await build({
       name: "portable-assets",
       enforce: "pre",
       transform(code, id) {
+        if (id.endsWith("/world/frost.ts"))
+          return code.replace(
+            "./assets/frost.bin",
+            url("assets/frost.bin", "application/octet-stream"),
+          );
         if (id.endsWith("/audio/sound.ts"))
           return code.replace(
             "./assets/foley.wav",

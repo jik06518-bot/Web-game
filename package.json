@@ -17,7 +17,8 @@
     "optimize": "node scripts/optimize.mjs",
     "optimize:apply": "node scripts/optimize.mjs --apply",
     "verona": "node --use-env-proxy --use-system-ca scripts/verona.mjs",
-    "foley": "python3 scripts/foley.py"
+    "foley": "python3 scripts/foley.py",
+    "frost": "node --use-env-proxy --use-system-ca scripts/frost.mjs"
   },
   "dependencies": {
     "@dimforge/rapier3d-compat": "0.21.0",

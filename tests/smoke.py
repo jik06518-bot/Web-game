@@ -100,7 +100,14 @@ with sync_playwright() as pw:
         page.reload()
         print('PASS offline reload')
     for mode in [1,2,3,5,6,7]:
-        hit('modes');hit('mode'+str(mode));hit('start');ready()
+        hit('modes');hit('mode'+str(mode))
+        arena=page.locator('[data-key=arena]')
+        if mode==1:
+            assert arena.locator('option').count()==3
+        else:
+            assert 'Frostwatch' in arena.locator('option[value="3"]').text_content()
+            arena.select_option('3')
+        hit('start');ready()
         if mode==1:
             page.keyboard.press('g')
             page.wait_for_function("document.querySelector('#notice').textContent.includes('Gold dots')")
@@ -114,4 +121,4 @@ with sync_playwright() as pw:
             assert page.locator('#enemy').is_visible()
         page.keyboard.press('Escape');hit('home')
     assert not errors,errors
-    print('PASS guides, Arcade, Versus, Survival, Boss Rush and Time Attack entry')
+    print('PASS guides, Frostwatch Arcade, Versus, Survival, Boss Rush and Time Attack entry')

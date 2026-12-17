@@ -20,3 +20,7 @@ Run `python3 .agents/skills/astral-game-engine/scripts/source_lookup.py --route 
 | 107 | [Blender · 86caa7653](https://github.com/blender/blender/blob/86caa76531cdae15431053aedb65e065c30f7df1/README.md) | Offline geometry, fit and motion inspection. | GPL software only. Tool only. No Blender runtime. |
 | 110 | [Rapier JS historical URL · 9f638c538](https://github.com/dimforge/rapier.js/blob/9f638c5384c282a8abd22515973ac7c82ccfbc43/README.md) | Archived upstream points to dimforge/rapier/typescript. Keep current compat package. | Apache-2.0 package. Never install an obsolete second backend. |
 | TECH-UI1 | [GSAP · 5e6c35ff8](https://github.com/greensock/GSAP/blob/5e6c35ff8eedea12d4f229129def635277d8b0f2/README.md) | UI timing, easing and reduced motion reference. | Standard GSAP terms. Reference only. Avoid second simulation clock. Check standard license before bundling. |
+
+## Frostwatch scene reuse
+
+[Kenney Starter Kit FPS · N11-FPS](https://github.com/KenneyNL/Starter-Kit-FPS/tree/185fd2326d74a5cf858cffc616f87cf9696f9cc0) supplies the 13 placements in `scenes/main.tscn` and four models. GAME-10 supplies the island and terrain data in `forte.bin` and `crinale.bin`. Reuse the tracked `public/assets/frost.bin` without downloading either repository. To regenerate, run `npm run frost` on Node 24. The converter checks each SHA-256 in `ASSET_MANIFEST.json` before decoding or caching. Use `tests/frost.py` to check the Rapier controller, rotated geometry and return trips.

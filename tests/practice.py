@@ -13,9 +13,9 @@ with sync_playwright() as pw:
         p.on("pageerror",lambda e:errors.append(str(e)))
         p.on("console",lambda m:errors.append(m.text[:300]) if m.type=="error" else None)
         p.goto(os.getenv("DEV_URL","http://localhost:5173/"))
-        p.evaluate("""async fa=>{
+        p.evaluate("""async ([fa,arena])=>{
           const {Game}=await import('/src/core/game.ts'),{cfg}=await import('/src/save/profile.ts');
-          Object.assign(cfg,{quality:0,fa,sound:false,character:0,gear:0,foe:1,lessons:0});
+          Object.assign(cfg,{quality:0,fa,arena,sound:false,character:0,gear:0,foe:1,lessons:0});
           document.documentElement.dir=fa?'rtl':'ltr';document.body.className='playing';
           const g=window.g=new Game(document.querySelector('#screen'),document.querySelector('#ui'),()=>{},()=>{});
           g.renderer.setAnimationLoop(null);
@@ -28,7 +28,7 @@ with sync_playwright() as pw:
             return [coach.lesson,coach.result,b.tutorial,b.caught,b.counters,b.clashes,cfg.lessons];
           };
           tick(20);
-        }""",touch)
+        }""",[touch,int(os.getenv("ARENA", "0"))])
         def tick(n):return p.evaluate("tick",n)
         def action(k,n):
             if touch:p.locator('#hud [data-k="Key'+k+'"]').first.tap(timeout=3000)

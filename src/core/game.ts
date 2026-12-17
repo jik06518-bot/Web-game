@@ -17,7 +17,13 @@ import { prepareFleet } from "../engine/fleet";
 import { Garage } from "../engine/garage";
 import type { districtPhysics } from "../engine/physics";
 import type { Silver } from "../missions/silver";
-import { bay as bayBounds, clockCity, forge, places } from "../world/layout";
+import {
+  bay as bayBounds,
+  clockCity,
+  forge,
+  frost,
+  places,
+} from "../world/layout";
 import { bounds, solids, loadMap, blocked, mapIsBay } from "../physics/map";
 import { gear } from "../config/kit";
 import { Studio } from "../rendering/studio";
@@ -25,7 +31,7 @@ import { Residents } from "../world/residents";
 import * as T from "three";
 import { Fighter, fightersReady } from "../characters/fighter";
 import type { buildBay } from "../world/bay";
-import { floor, sites } from "../physics/map";
+import { floor, arenaSite } from "../physics/map";
 import { pose } from "../animation/pose";
 import { Controls } from "../input/controls";
 import { Follow } from "../camera/follow";
@@ -186,7 +192,7 @@ export class Game {
       boss ? [1, 3, 4][id] : startGear[defaultJobs[id]],
     );
     if (m === 0 && cfg.chapter === 0) e.hp = e.max = 90;
-    e.p.copy(sites[this.area]);
+    e.p.copy(arenaSite(this.area));
     e.p.z -= 4;
     e.face(this.p.p);
     if ((m === 4 || m === 8) && !this.spar) e.think = 9999;
@@ -199,7 +205,14 @@ export class Game {
   async start(mode: number, arrival?: T.Vector3) {
     void prepareFoley();
     const ward = mode >= 9;
-    const regionKey = mode === 11 ? "foundry" : ward ? "ward" : "bay";
+    const winter = mode >= 2 && mode <= 8 && cfg.arena === 3;
+    const regionKey = winter
+      ? "frost"
+      : mode === 11
+        ? "foundry"
+        : ward
+          ? "ward"
+          : "bay";
     const actors =
       mode === 9
         ? [0, 1, 2, 3, 4, 5, 6, 7]
@@ -211,16 +224,18 @@ export class Game {
             ? [cfg.foe]
             : [0, 1, 2];
     const [create, , physics, story, sky] = await Promise.all([
-      regionKey === "foundry"
-        ? import("../world/foundry").then((m) => m.buildFoundry)
-        : ward
-          ? import("../world/ward").then((m) => m.buildWard)
-          : import("../world/bay").then((m) => m.buildBay),
+      winter
+        ? import("../world/frost").then((m) => m.prepareFrost())
+        : regionKey === "foundry"
+          ? import("../world/foundry").then((m) => m.buildFoundry)
+          : ward
+            ? import("../world/ward").then((m) => m.buildWard)
+            : import("../world/bay").then((m) => m.buildBay),
       fightersReady(mode === 9 ? 7 : cfg.character, ...actors),
-      ward ? import("../engine/physics") : undefined,
+      ward || winter ? import("../engine/physics") : undefined,
       mode === 9 ? import("../missions/silver") : undefined,
       prepareSky(),
-      prepareFleet(),
+      winter ? undefined : prepareFleet(),
       [1, 9, 10, 11].includes(mode) ? prepareVerona() : undefined,
     ]);
     const replace = !this.region || regionKey !== this.regionKey;
@@ -228,11 +243,17 @@ export class Game {
     const oldBoxes = [...solids];
     const previousBay = mapIsBay();
     const previousBounds = bounds();
-    const territory = !ward ? bayBounds : mode === 11 ? forge : clockCity;
+    const territory = winter
+      ? frost
+      : !ward
+        ? bayBounds
+        : mode === 11
+          ? forge
+          : clockCity;
     let nextBoxes = oldBoxes;
     let world = this.world;
     if (replace) {
-      loadMap(!ward, [], territory);
+      loadMap(!ward && !winter, [], territory);
       try {
         world = create(region, sky);
         nextBoxes = [...solids];
@@ -250,7 +271,7 @@ export class Game {
       nextPhysics = await physics?.districtPhysics(
         props,
         nextBoxes,
-        mode !== 11,
+        !winter && mode !== 11,
         territory,
       );
     } catch (error) {
@@ -269,7 +290,7 @@ export class Game {
       this.scene.background = region.background;
     }
     this.ward = ward;
-    loadMap(!ward, nextBoxes, territory);
+    loadMap(!ward && !winter, nextBoxes, territory);
     this.physics = nextPhysics;
     for (const object of [...props.children]) this.scene.add(object);
     this.mode = mode;
@@ -283,7 +304,16 @@ export class Game {
       const target = (e.target as Element).closest<HTMLElement>("[data-slot]");
       this.backpack(target ? Number(target.dataset.slot) : undefined);
     };
-    this.area = ward ? 0 : mode ? cfg.arena : cfg.chapter;
+    this.area = ward
+      ? 0
+      : !mode
+        ? cfg.chapter
+        : winter
+          ? 3
+          : cfg.arena < 3
+            ? cfg.arena
+            : 0;
+    this.hud.winter = winter;
     const p = (this.p = new Fighter(
       mode === 9 ? 7 : cfg.character,
       false,
@@ -291,7 +321,7 @@ export class Game {
       mode === 9 ? 6 : cfg.job,
       mode === 9 ? 1 : cfg.gear,
     ));
-    p.p.copy(sites[this.area]);
+    p.p.copy(arenaSite(this.area));
     p.p.z += ward ? 13 : 8;
     if (arrival) p.p.copy(arrival);
     p.root.rotation.y = Math.PI;

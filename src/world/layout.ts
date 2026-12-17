@@ -12,6 +12,7 @@ export const clockCity: Bounds = {
   south: 115,
 };
 export const forge: Bounds = { west: -72, east: 72, north: -89, south: 49 };
+export const frost: Bounds = { west: -52, east: 81, north: -55, south: 48 };
 export const bay: Bounds = { west: -105, east: 105, north: -115, south: 85 };
 export const bridges = [-96, -39, 0, 39, 92, 137];
 export const banks = [

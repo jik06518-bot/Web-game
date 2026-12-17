@@ -13,24 +13,35 @@ export type Wall = {
 export function wallAt(p: Vector3, dir: Vector3): Wall | null {
   for (const o of solids) {
     if (o.base || Math.min(o.w, o.d) < 0.31) continue;
+    const c = o.yaw ? Math.cos(o.yaw) : 1,
+      s = o.yaw ? Math.sin(o.yaw) : 0;
     for (const axis of ["x", "z"] as const) {
-      const other = axis === "x" ? "z" : "x",
-        width = axis === "x" ? o.d : o.w;
-      const sign = Math.sign(p[axis] - o[axis]),
-        plane = o[axis] + sign * (axis === "x" ? o.w : o.d);
-      const gap = (p[axis] - plane) * sign;
+      const nx = axis === "x" ? c : s,
+        nz = axis === "x" ? -s : c;
+      const half = o[axis === "x" ? "w" : "d"],
+        width = o[axis === "x" ? "d" : "w"];
+      const dx = p.x - o.x,
+        dz = p.z - o.z;
+      const local = dx * nx + dz * nz,
+        sign = Math.sign(local);
+      const gap = Math.abs(local) - half;
       if (
         !sign ||
         gap < 0 ||
         gap > 1.2 ||
         p.y >= o.y - 0.2 ||
-        Math.abs(p[other] - o[other]) >= width ||
-        dir[axis] * sign > -0.35
+        Math.abs(dx * nz - dz * nx) >= width ||
+        (dir.x * nx + dir.z * nz) * sign > -0.35
       )
         continue;
-      const normal = new Vector3();
-      normal[axis] = sign;
-      return { normal, height: o.y, plane, side: o[other], width };
+      const normal = new Vector3(nx * sign, 0, nz * sign);
+      return {
+        normal,
+        height: o.y,
+        plane: o.x * normal.x + o.z * normal.z + half,
+        side: o.x * normal.z - o.z * normal.x,
+        width,
+      };
     }
   }
   return null;
@@ -45,9 +56,7 @@ export function climb(
   const wall = a.wall!;
   const n = wall.normal,
     tangent = up.clone().cross(n);
-  const axis = n.x ? "x" : "z",
-    other = n.x ? "z" : "x";
-  a.p[axis] = wall.plane + n[axis] * 0.31;
+  a.p.addScaledVector(n, wall.plane + 0.31 - a.p.dot(n));
   a.v.copy(tangent).multiplyScalar(x * 7);
   a.v.y = -y * 10;
   if (jump || a.stamina < 1 || a.stun || a.dead || (a.p.y < 0.2 && y > 0)) {
@@ -60,9 +69,13 @@ export function climb(
   }
   a.stamina = Math.max(0, a.stamina - 6 * dt);
   a.p.addScaledVector(a.v, dt);
-  a.p[other] = Math.max(
-    wall.side - wall.width + 0.12,
-    Math.min(wall.side + wall.width - 0.12, a.p[other]),
+  const lateral = a.p.dot(tangent);
+  a.p.addScaledVector(
+    tangent,
+    Math.max(
+      wall.side - wall.width + 0.12,
+      Math.min(wall.side + wall.width - 0.12, lateral),
+    ) - lateral,
   );
   if (a.p.y >= wall.height - 0.06) {
     const landing = a.p.clone().addScaledVector(n, -1.15);

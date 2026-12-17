@@ -446,6 +446,85 @@
       "source": "Original ground combo state and projectile confirmation",
       "version": "0.5.0",
       "license": "First-party project code and graphics"
+    },
+    {
+      "files": [
+        "public/assets/frost.bin"
+      ],
+      "source": "Kenney Starter Kit FPS + Strada Passo Sera",
+      "version": "Frostwatch 1 via npm run frost",
+      "license": "MIT and CC0-1.0 as detailed in sources",
+      "sources": [
+        {
+          "source": "https://github.com/KenneyNL/Starter-Kit-FPS",
+          "version": "185fd2326d74a5cf858cffc616f87cf9696f9cc0",
+          "license": "MIT layout and CC0-1.0 models per README and LICENSE.md",
+          "inputs": [
+            {
+              "path": "README.md",
+              "sha256": "69d77c39c3c05692b6a0ddbc626615d403421ab3c7b884b0a5ad4ae90368c02a"
+            },
+            {
+              "path": "LICENSE.md",
+              "sha256": "8e99e4045f71bb96d77a1765c815511c63c9f9185bfada2b8917e041ced00754"
+            },
+            {
+              "path": "scenes/main.tscn",
+              "sha256": "a38acf0206768aba9a10c826416885ba913cc3fa5e405befbfa5c948840bcd46"
+            },
+            {
+              "path": "models/platform-large-grass.glb",
+              "sha256": "19ee4b9e745f757d87d584094433e3f4d86be958bcd7eeba586874f088d2697b"
+            },
+            {
+              "path": "models/platform.glb",
+              "sha256": "6eac72ffbda64b4414833eb49d3b160fddf169c2caccca237a07e15a20731764"
+            },
+            {
+              "path": "models/wall-high.glb",
+              "sha256": "946a0f875bd515323afd883553729a29ac764b405e382bf9a30d6527dac74589"
+            },
+            {
+              "path": "models/wall-low.glb",
+              "sha256": "c42c89dead3835fde97d1ede232bf1a69d297cd41e1d6bfe7e25c87b233a2ec0"
+            }
+          ],
+          "changes": "Retained all 13 Level transforms with adapted scale, winter materials and collision proxies. No Godot runtime, weapons, scripts, HUD or audio."
+        },
+        {
+          "source": "https://github.com/Leonxlnx/Strada",
+          "version": "49c6e860c5370dbeac152e8b1a59f57cb88c219a",
+          "license": "MIT code and original assets per README and LICENSE already listed for Verona",
+          "inputs": [
+            {
+              "path": "public/models/forte.bin",
+              "sha256": "a03c158d933b7a54c3e1fb568c838916ce602a4de13d02b79634eef9da877081"
+            },
+            {
+              "path": "public/models/crinale.bin",
+              "sha256": "57fbb89fa74d8910a37d6bb15eeca5bb05079fbaf0894970ee62cf1e8b3580f6"
+            },
+            {
+              "path": "src/forte.js",
+              "sha256": "581abf0ac221340bd795673a2c7221517cf5e39dc7a7f28edc4213056bb64c6d"
+            },
+            {
+              "path": "src/crinale.js",
+              "sha256": "ab3bfbe8c6812a14bd4ec1feb44f4f631a4927d79b9cdde2604ca1e24f188738"
+            }
+          ],
+          "changes": "Rocca island and stone pines. Elevation profiles of the alpine highway used for surrounding mountains. Adapted binary decoding to Three.js, new snow materials."
+        }
+      ]
+    },
+    {
+      "files": [
+        "src/world/frost.ts",
+        "scripts/frost.mjs"
+      ],
+      "source": "Frostwatch scene, original materials and conversion. Binary layout reader adapted from Strada forte.js under MIT. See frost.bin sources for the upstream files.",
+      "version": "0.5.0",
+      "license": "First-party project code and graphics"
     }
   ]
 }

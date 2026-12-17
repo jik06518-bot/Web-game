@@ -11,6 +11,9 @@ export const sites = [
   new Vector3(0, 10, -69),
   new Vector3(64, 22, -18),
 ];
+const frostSpawn = new Vector3(0, 2, 0);
+export const arenaSite = (index: number) =>
+  index === 3 ? frostSpawn : sites[index];
 export const solids: {
   x: number;
   z: number;
@@ -18,6 +21,7 @@ export const solids: {
   w: number;
   d: number;
   base?: number;
+  yaw?: number;
   canopy?: { x: number; y: number; z?: number; w: number; d: number };
 }[] = [];
 let inBay = true;
@@ -40,11 +44,23 @@ export function loadMap(
 export function mapIsBay() {
   return inBay;
 }
+// Local coordinates keep rotated level pieces consistent for the enemy,
+// camera, projectile sweeps and the player's Rapier capsule.
+function contains(o: (typeof solids)[number], x: number, z: number, pad = 0) {
+  const dx = x - o.x,
+    dz = z - o.z;
+  if (!o.yaw) return Math.abs(dx) < o.w + pad && Math.abs(dz) < o.d + pad;
+  const c = Math.cos(o.yaw),
+    s = Math.sin(o.yaw);
+  return (
+    Math.abs(c * dx - s * dz) < o.w + pad &&
+    Math.abs(s * dx + c * dz) < o.d + pad
+  );
+}
 export function floor(x: number, z: number, y = 999) {
   let h = 0;
   for (const o of solids)
-    if (Math.abs(x - o.x) < o.w && Math.abs(z - o.z) < o.d && o.y <= y + 0.5)
-      h = Math.max(h, o.y);
+    if (contains(o, x, z) && o.y <= y + 0.5) h = Math.max(h, o.y);
   if (inBay)
     for (const p of sites)
       if (Math.hypot(x - p.x, z - p.z) < 20 && p.y <= y + 0.5)
@@ -54,8 +70,7 @@ export function floor(x: number, z: number, y = 999) {
 export function blocked(p: Vector3) {
   return solids.some(
     (o) =>
-      Math.abs(p.x - o.x) < o.w + 0.24 &&
-      Math.abs(p.z - o.z) < o.d + 0.24 &&
+      contains(o, p.x, p.z, 0.24) &&
       p.y < o.y - 0.25 &&
       (o.base === undefined || p.y > o.base - 0.18),
   );
@@ -64,10 +79,8 @@ export function blocked(p: Vector3) {
 export function occluded(p: Vector3) {
   // The lens needs clearance at the top and the sides, even if a fighter could step over.
   for (const o of solids) {
-    const dz = Math.abs(o.z - p.z);
     if (
-      dz < o.d + 0.34 &&
-      Math.abs(o.x - p.x) < o.w + 0.34 &&
+      contains(o, p.x, p.z, 0.34) &&
       p.y < o.y + 0.24 &&
       (o.base === undefined || p.y > o.base - 0.24)
     )

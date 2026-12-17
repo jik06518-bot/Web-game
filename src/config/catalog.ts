@@ -101,6 +101,7 @@ export const areas = () => [
   t("Sunspire Plaza", "میدان خورشید"),
   t("Neon Heights", "بلندای نئون"),
   t("Sky Sanctuary", "معبد آسمان"),
+  t("Frostwatch · Snow", "دژ سپید · برفی"),
 ];
 export const levels = () => [
   t("Easy", "آسان"),

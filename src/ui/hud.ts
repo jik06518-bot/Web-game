@@ -1,3 +1,4 @@
+import { solids } from "../physics/map";
 import { linkTime, type GroundChain } from "../combat/chain";
 import { finisherName, gearName, skill } from "../config/skills";
 import { Streets } from "./streets";
@@ -26,6 +27,7 @@ const buttons: [string, string, Icon, string, string][] = [
   ["KeyG", "G", "Hand", "Use", "تعامل"],
 ];
 export class Hud {
+  winter = false;
   guide?: CityGuide;
   streets?: Streets;
   timer = 0;
@@ -192,7 +194,20 @@ export class Hud {
     ctx.save();
     ctx.translate(90, 90);
     ctx.rotate(yaw);
-    if (this.streets) this.streets.minimap(ctx, p.p, this.guide?.path ?? []);
+    if (this.winter) {
+      for (const o of solids) {
+        ctx.save();
+        ctx.translate(o.x - p.p.x, o.z - p.p.z);
+        ctx.rotate(-(o.yaw ?? 0));
+        ctx.fillStyle = o.base ? "#ffc976" : "#82d6ef55";
+        ctx.strokeStyle = "#c6f7ff";
+        ctx.lineWidth = 1.5;
+        ctx.fillRect(-o.w, -o.d, o.w * 2, o.d * 2);
+        ctx.strokeRect(-o.w, -o.d, o.w * 2, o.d * 2);
+        ctx.restore();
+      }
+    } else if (this.streets)
+      this.streets.minimap(ctx, p.p, this.guide?.path ?? []);
     else {
       ctx.strokeStyle = "#c2dfef47";
       ctx.lineWidth = 7;

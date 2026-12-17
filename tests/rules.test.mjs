@@ -81,3 +81,28 @@ test("parkour attaches to each facade, traverses, vaults and leaps away", () => 
   }
   solids.pop();
 });
+
+test("rotated walls support a sideways climb and a vault in local coordinates", () => {
+  const yaw = Math.PI / 4;
+  const normal = new Vector3(Math.cos(yaw), 0, -Math.sin(yaw));
+  const tangent = new Vector3(0, 1, 0).cross(normal);
+  const center = new Vector3(35, 0, -10);
+  solids.push({ x: center.x, z: center.z, w: 5.5, d: 5.5, y: 5.45, yaw });
+  try {
+    const p = center.clone().addScaledVector(normal, 6);
+    assert.ok(!blocked(p));
+    assert.equal(floor(p.x, p.z), 0);
+    const wall = wallAt(p, normal.clone().negate());
+    assert.ok(wall?.normal.distanceTo(normal) < 1e-6);
+    const a = { p, wall, v: new Vector3(), stamina: 90, act() {} };
+    climb(a, 1, -1, false, 0.1);
+    assert.ok(Math.abs(p.clone().sub(center).dot(tangent) - 0.7) < 1e-6);
+    assert.ok(Math.abs(p.dot(normal) - wall.plane - 0.31) < 1e-6);
+    for (let i = 0; i < 5; i++) climb(a, 0, -1, false, 0.1);
+    assert.equal(a.wall, null);
+    assert.equal(floor(p.x, p.z), 5.45);
+    assert.ok(!blocked(p));
+  } finally {
+    solids.pop();
+  }
+});
