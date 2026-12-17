@@ -127,17 +127,15 @@ export class Companion {
     }
     next.setLoop(loop ? T.LoopRepeat : T.LoopOnce, loop ? Infinity : 1);
     next.clampWhenFinished = !loop;
-    next.timeScale =
-      k && a.duration
-        ? clip.duration / a.duration
-        : name === "Run"
-          ? 1.08 + Math.min(0.5, a.v.length() / 64)
-          : 1;
+    next.timeScale = k && a.duration ? clip.duration / a.duration : 1;
     if (name === "Walk" || name === "Run") {
-      const baseSpeed = name === "Walk" ? 2.1 : 6.9;
+      // Time-lock the artist's clip to terrain displacement. The source left
+      // foot lands half way through Walk and at 62% of Run.
+      const landing = name === "Walk" ? 0.5 : 0.62;
       const direction = a.movement.forward < -0.28 ? -1 : 1;
-      next.timeScale =
-        direction * T.MathUtils.clamp(a.movement.speed / baseSpeed, 0.72, 1.78);
+      next.timeScale = 0;
+      next.time =
+        ((1 + landing + direction * a.movement.cycle) % 1) * clip.duration;
     }
     this.mixer.update(dt);
     for (const m of this.meshes)

@@ -8,7 +8,7 @@ test("retargeted Quaternius rotations are complete and normalized", async () => 
   const data = b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength);
   const { keys, joints, stride, clips } = parseMotion(data);
   assert.equal(joints.length, 20);
-  assert.equal(Object.keys(clips).length, 18);
+  assert.equal(Object.keys(clips).length, 26);
   for (const [name, [start, n]] of Object.entries(clips)) {
     for (let f = 0; f < n; f++)
       for (let i = 3; i < stride; i += 4) {

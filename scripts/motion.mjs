@@ -63,6 +63,14 @@ assert.ok(ids.every((id) => id >= 0));
 const parent = [];
 file.nodes.forEach((v, i) => v.children?.forEach((c) => (parent[c] = i)));
 const clips = [
+  "Idle_Loop",
+  "Walk_Loop",
+  "Jog_Fwd_Loop",
+  "Sprint_Loop",
+  "Hit_Head",
+  "Punch_Enter",
+  "Sword_Idle",
+  "Roll",
   "Punch_Jab",
   "Punch_Cross",
   "Sword_Attack",

@@ -86,6 +86,11 @@ export class Mantle {
       dt,
     );
     const f = this.flow;
+    // At walking speed the scarf hangs behind the shoulders. Let the
+    // tails stream out only as the runner builds speed.
+    const hang =
+      a.movement.relaxed *
+      (1 - T.MathUtils.smoothstep(a.movement.speed, 2.1, 10));
     let index = 8 * 33;
     for (let k = 0; k < 2; k++) {
       const len = k ? 0.67 : 1.04;
@@ -100,16 +105,17 @@ export class Mantle {
             index++,
             -0.065 -
               t *
+                (1 - 0.76 * hang) *
                 ((k ? 0.63 : 0.94) -
                   f * 0.37 +
                   0.09 * Math.sin(time * 2.7 - t * 6)) +
               v * 0.045,
             0.01 +
-              t * ((k ? -0.6 : -0.32) + 0.23 * f) +
-              (0.028 + 0.066 * t) * wave +
+              t * ((k ? -0.6 : -0.32) + 0.23 * f - hang * (k ? 0.32 : 0.58)) +
+              (0.028 + 0.066 * t) * wave * (1 - 0.64 * hang) +
               v * width,
             0.103 +
-              t * (0.48 + 0.88 * f) +
+              t * (0.48 + 0.88 * f - 0.21 * hang) +
               0.025 * Math.cos(8 * t - time * 4) +
               width * (0.23 * Math.abs(v) + v * wave * 0.65),
           );

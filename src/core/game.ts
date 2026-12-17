@@ -34,7 +34,7 @@ import { rank } from "../combat/rules";
 import { Hud } from "../ui/hud";
 import { Quality } from "../rendering/quality";
 import { cfg, save, t } from "../save/profile";
-import { fx, track } from "../audio/sound";
+import { fx, track, prepareFoley, footfall } from "../audio/sound";
 import { objective, stages, waves } from "../missions/stages";
 import { areas, isHumanoid, humanoidIds } from "../config/catalog";
 import { icon } from "../ui/icons";
@@ -162,6 +162,7 @@ export class Game {
     this.p.root.rotation.y = this.studio.angle = isHumanoid(this.p.id)
       ? 0.14
       : -0.31;
+    this.studio.actionFrame = 0;
     this.studio.full = [3, 4, 5, 6].includes(this.p.id);
     pose(this.p, 0, 1);
     this.studio.frame(this.p.id);
@@ -195,6 +196,7 @@ export class Game {
     track(boss ? 3 : 2);
   }
   async start(mode: number, arrival?: T.Vector3) {
+    void prepareFoley();
     const ward = mode >= 9;
     const regionKey = mode === 11 ? "foundry" : ward ? "ward" : "bay";
     const actors =
@@ -729,7 +731,15 @@ export class Game {
     );
   }
   drawActor(a: Fighter, dt: number) {
-    if (!a.stasis) pose(a, this.time, dt);
+    if (!a.stasis) {
+      pose(a, this.time, dt);
+      if (a === this.p && a.movement.stepSide)
+        footfall(
+          a.movement.stepSide,
+          a.movement.speed,
+          [4, 5, 6].includes(a.id),
+        );
+    }
     if (a.seal || a.stasis || a.special) {
       const stamp = a.stasis || a.seal;
       const sigil = this.effects.add(
@@ -749,7 +759,38 @@ export class Game {
     }
     const pos = a.p.clone();
     pos.y = floor(pos.x, pos.z, pos.y) + 0.043;
-    this.effects.contact(pos, a.p.y - pos.y, this.renderer.shadowMap.enabled);
+    const walking =
+      a.movement.weight > 0.01 &&
+      a.ground &&
+      !a.flight &&
+      !a.wall &&
+      a.avatar &&
+      "joint" in a.avatar
+        ? a.avatar
+        : undefined;
+    this.effects.contact(
+      pos,
+      a.p.y - pos.y,
+      this.renderer.shadowMap.enabled,
+      walking ? a.movement.weight : 0,
+    );
+    if (walking) {
+      const surface = pos.y + 0.002;
+      const yaw = a.root.rotation.y;
+      for (const side of ["L", "R"]) {
+        walking.joint["J_Bip_" + side + "_Foot"].getWorldPosition(pos);
+        const lift = pos.y - a.p.y - walking.baseAnkle * a.root.scale.y;
+        const w =
+          a.movement.weight * (1 - T.MathUtils.smoothstep(lift, 0, 0.2));
+        if (w < 0.03) continue;
+        pos.set(
+          pos.x + Math.sin(yaw) * 0.065,
+          surface,
+          pos.z + Math.cos(yaw) * 0.065,
+        );
+        this.effects.sole(pos, yaw, w);
+      }
+    }
     if (a.guard)
       this.effects.guard(
         center(a),
@@ -855,6 +896,7 @@ export class Game {
         this.time += step;
         this.effects.tick(step);
         if (this.display?.step(step)) this.display = undefined;
+        this.studio.followAction(this.p.id, !!this.display, step);
         pose(this.p, this.time, step);
       });
       this.renderer.render(this.studio, this.studio.camera);

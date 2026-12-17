@@ -33,6 +33,11 @@ const result = await build({
       name: "portable-assets",
       enforce: "pre",
       transform(code, id) {
+        if (id.endsWith("/audio/sound.ts"))
+          return code.replace(
+            "./assets/foley.wav",
+            url("assets/foley.wav", "audio/wav"),
+          );
         if (id.endsWith("/animation/library.ts"))
           return code.replace(
             "./assets/actions.bin",
@@ -96,7 +101,8 @@ const html = readFileSync("index.html", "utf8")
 if (
   !html.includes("data:model/gltf-binary") ||
   html.includes("hero.webp") ||
-  html.includes("./assets/verona.bin")
+  html.includes("./assets/verona.bin") ||
+  html.includes("./assets/foley.wav")
 )
   throw Error("Assets missing");
 mkdirSync("release", { recursive: true });

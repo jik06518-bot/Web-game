@@ -61,11 +61,32 @@ export class Effects {
     m.userData = { life, max: life, r, key, opacity };
     return m;
   }
-  contact(p: T.Vector3, height: number, shadowMap: boolean) {
+  sole(p: T.Vector3, yaw: number, weight: number) {
+    const patch = this.add(
+      "disc",
+      p,
+      0x030619,
+      0.195,
+      1 / 60,
+      0.72 * weight,
+      3,
+    );
+    patch.rotation.set(-Math.PI / 2, yaw, 0, "YXZ");
+    patch.scale.y = 0.308;
+  }
+  contact(p: T.Vector3, height: number, shadowMap: boolean, step = 0) {
     const opacity =
       (shadowMap ? 0.66 : 0.79) / (1 + Math.max(0, height) * 0.58);
     if (opacity < 0.03) return;
-    const m = this.add("disc", p, 0x060a22, 0.94, 1 / 60, opacity, 3);
+    const m = this.add(
+      "disc",
+      p,
+      0x060a22,
+      0.94,
+      1 / 60,
+      opacity * (1 - step * 0.49),
+      3,
+    );
     m.rotation.x = -Math.PI / 2;
     m.scale.y = 0.74;
   }

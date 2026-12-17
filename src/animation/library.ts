@@ -79,7 +79,13 @@ export class Motion {
     this.nodes[0].position.z = this.z;
     for (const n of this.neutral) n.quaternion.identity();
   }
-  play(name: string, t: number, weight: number, upperOnly = false) {
+  play(
+    name: string,
+    t: number,
+    weight: number,
+    upperOnly = false,
+    inPlace = false,
+  ) {
     if (weight <= 0) return;
     const { keys, clips, stride } = bank;
     const [offset, n] = clips[name];
@@ -88,7 +94,7 @@ export class Motion {
       alpha = frame - k;
     let i = offset + stride * k;
     const hip = this.nodes[0];
-    if (!upperOnly) {
+    if (!upperOnly && !inPlace) {
       const read = (k: number) =>
         (M.lerp(keys[k], keys[k + stride], alpha) * this.height) /
         (0.9167 * 32767);
@@ -144,6 +150,38 @@ export class Motion {
     }
     if (!k) {
       if (!a.ground && !a.flight) loop("Jump_Loop", time, 0.49);
+      else if (a.ground && !a.flight) {
+        const feet = a.movement;
+        if (feet.settle > 0.001)
+          loop("Idle_Loop", time + a.id * 0.27, feet.settle * 0.91, true);
+        const forward = M.smoothstep(feet.forward, 0.18, 0.9);
+        const moving = feet.weight * forward;
+        if (moving > 0.001) {
+          // Match the source left heel strike to the distance clock. Sample the full
+          // chain first. The foot solver keeps its knee swing and corrects contacts.
+          const sprint = M.smoothstep(feet.speed, 7, 13);
+          const jog = M.smoothstep(feet.speed, 2.25, 5.85);
+          const amount = moving * 0.98;
+          if (jog < 1)
+            this.play(
+              "Walk_Loop",
+              feet.cycle,
+              (amount * (1 - jog)) / (1 - amount * jog),
+              false,
+              true,
+            );
+          if (jog > 0 && sprint < 1)
+            this.play(
+              "Jog_Fwd_Loop",
+              feet.cycle,
+              (amount * jog * (1 - sprint)) / (1 - amount * sprint),
+              false,
+              true,
+            );
+          if (sprint > 0)
+            this.play("Sprint_Loop", feet.cycle, amount * sprint, false, true);
+        }
+      }
       return;
     }
     const blend =

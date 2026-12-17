@@ -80,3 +80,84 @@ export function fx(id: string) {
       tone(520, 970, 0.092, v * 0.55);
   }
 }
+
+// A single Web Audio buffer for ground contacts and combat foley. One-shot
+// source nodes are disposable. The decoded recording is shared across maps.
+let samples: AudioBuffer | undefined;
+let loading: Promise<void> | undefined;
+export function prepareFoley() {
+  if (!ctx || !cfg.sound) return;
+  const audio = ctx;
+  return (loading ??= fetch("./assets/foley.wav")
+    .then(async (r) => {
+      if (!r.ok) throw Error("Foley unavailable");
+      samples = await audio.decodeAudioData(await r.arrayBuffer());
+    })
+    .catch(() => {
+      loading = undefined;
+    }));
+}
+function clip(index: number, volume: number, pitch = 1, pan = 0) {
+  if (!ctx || !cfg.sound || !cfg.sfx || !samples || ctx.state !== "running")
+    return false;
+  const player = ctx.createBufferSource(),
+    gain = ctx.createGain();
+  player.buffer = samples;
+  player.playbackRate.value = pitch;
+  gain.gain.value = cfg.sfx * 0.01 * volume;
+  player.connect(gain);
+  if (pan && ctx.createStereoPanner) {
+    const p = ctx.createStereoPanner();
+    p.pan.value = pan;
+    gain.connect(p).connect(ctx.destination);
+  } else gain.connect(ctx.destination);
+  // A buffer offset is in seconds of original material, independent of playback speed.
+  player.start(0, index * 0.4, 0.398);
+  return true;
+}
+let stepIndex = 0,
+  hitIndex = 0;
+export function footfall(side: number, speed: number, heavy: boolean) {
+  if (!side || speed < 0.4) return;
+  stepIndex = (stepIndex + 1) % 4;
+  const intensity = Math.min(speed / 7, 1);
+  clip(
+    stepIndex,
+    0.25 + 0.24 * intensity,
+    (heavy ? 0.74 : 0.93) + 0.09 * intensity + side * 0.025,
+    -side * 0.12,
+  );
+}
+export function strikeSound(
+  impact:
+    "hit" | "block" | "catch" | "heavy" | "weapon" | "swish" | "slash" | "dash",
+) {
+  switch (impact) {
+    case "swish":
+      clip(10, 0.47, 1.94);
+      return;
+    case "dash":
+      clip(10, 0.61, 1.35);
+      return;
+    case "slash":
+      clip(11, 0.49, 1.36);
+      return;
+    case "catch":
+      clip(12, 0.21, 1.3);
+      clip(9, 0.51, 1.07);
+      return;
+    case "weapon":
+      clip(8, 0.33, 0.93);
+      break;
+    case "block":
+      if (clip(7, 0.47, 1.2)) return;
+      break;
+    case "heavy":
+      if (clip(6, 0.78, 0.88)) {
+        tone(108, 43, 0.16, cfg.sfx * 0.0014);
+        return;
+      }
+      break;
+  }
+  if (!clip(4 + (++hitIndex % 2), 0.68, 1.04)) fx("hit");
+}

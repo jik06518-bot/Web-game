@@ -337,7 +337,7 @@
         "6e65377d81558333c4093dbb144a48fd19019343d82b1a3a7992a98ec0e0543c"
       ],
       "license": "CC0-1.0, confirmed on Quaternius publisher page and pinned README and LICENSE",
-      "changes": "Selected body tracks transformed into VRM bind space, in-place, 16-bit. No mannequin, materials or third-party scripts."
+      "changes": "26 body clips including neutral walk, jog, sprint, idle, roll, hit reactions and combat stances transformed into VRM bind space, in-place, 16-bit. No mannequin, materials or third-party scripts."
     },
     {
       "files": [
@@ -390,6 +390,52 @@
         "src/engine/paint.ts"
       ],
       "source": "Original Astral Break shared vehicle parts and enamel shader",
+      "version": "0.5.0",
+      "license": "First-party project code and graphics"
+    },
+    {
+      "files": [
+        "public/assets/foley.wav"
+      ],
+      "source": "Kenney (www.kenney.nl) — Impact Sounds 1.0 and RPG Audio",
+      "version": "Archive hashes and original audio stem names below",
+      "inputs": [
+        {
+          "url": "https://kenney.nl/assets/impact-sounds",
+          "sha256": "029d734af1582474edf3a694d1b0cebc97c1c152f2f39fa34d4c2bafc5de77f8",
+          "clips": [
+            "footstep_concrete_000",
+            "footstep_concrete_001",
+            "footstep_concrete_002",
+            "footstep_concrete_003",
+            "impactPunch_medium_000",
+            "impactPunch_medium_001",
+            "impactPunch_heavy_001",
+            "impactMetal_light_003",
+            "impactMetal_medium_001",
+            "impactSoft_medium_002"
+          ]
+        },
+        {
+          "url": "https://kenney.nl/assets/rpg-audio",
+          "sha256": "6dbeaf8544da958d8f2adcb4a4a4b76c1ade34a05f8ab9edccd327da7375f38b",
+          "clips": [
+            "cloth2",
+            "knifeSlice2",
+            "drawKnife2"
+          ]
+        }
+      ],
+      "license": "CC0-1.0. Both publisher pages and both included License.txt files verified.",
+      "changes": "13 mono excerpts trimmed, 22.05 kHz, peak normalized with fades, indexed in a single PCM file. Rebuild with scripts/foley.py."
+    },
+    {
+      "files": [
+        "scripts/foley.py",
+        "scripts/motion.mjs",
+        "src/animation/library.ts"
+      ],
+      "source": "Original Astral Break sound, animation and ground contact tools",
       "version": "0.5.0",
       "license": "First-party project code and graphics"
     }

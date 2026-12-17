@@ -319,7 +319,12 @@ export class Avatar {
         a.gear ||
         a.action === "left" ||
         a.action === "right" ||
-        (!a.npc && !a.charge && !a.action && a.job !== 1 && a.job !== 4);
+        (!a.npc &&
+          !a.roaming &&
+          !a.charge &&
+          !a.action &&
+          a.job !== 1 &&
+          a.job !== 4);
       for (let i = 1; i <= 3; i++) {
         const thumb = j["J_Bip_" + prefix + "Thumb" + i];
         if (!thumb) continue;

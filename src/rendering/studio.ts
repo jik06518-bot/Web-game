@@ -6,6 +6,19 @@ export class Studio extends T.Scene {
   back = new T.CanvasTexture(document.createElement("canvas"));
   full = false;
   angle = 0;
+  actionFrame = 0;
+  followAction(id: number, active: boolean, dt: number) {
+    const target = active ? 1 : 0;
+    if (this.actionFrame === target) return;
+    this.actionFrame = T.MathUtils.damp(
+      this.actionFrame,
+      target,
+      active ? 15 : 8,
+      dt,
+    );
+    if (Math.abs(this.actionFrame - target) < 0.001) this.actionFrame = target;
+    this.compose(id);
+  }
   constructor() {
     super();
     this.back.colorSpace = T.SRGBColorSpace;
@@ -111,8 +124,15 @@ export class Studio extends T.Scene {
   compose(id: number) {
     const cam = this.camera,
       narrow = cam.aspect <= 1;
+    const focus = this.full ? this.actionFrame : 0;
     const close = isHumanoid(id),
-      height = this.full ? 1.1 : close ? (id === 7 ? 1.74 : 1.65) : 1.53;
+      height = this.full
+        ? 1.1 + 0.21 * focus
+        : close
+          ? id === 7
+            ? 1.74
+            : 1.65
+          : 1.53;
     const radius = this.full
       ? [3, 4, 5, 6].includes(id)
         ? 4.64
@@ -122,7 +142,11 @@ export class Studio extends T.Scene {
           ? 1.95
           : 1.63
         : 2.99;
-    cam.position.set(0, height + 0.11, radius * (narrow ? 2.08 : 1));
+    cam.position.set(
+      0,
+      height + 0.11,
+      (radius + 0.86 * focus) * (narrow ? 2.08 : 1),
+    );
     cam.lookAt(0, height, 0);
     cam.setViewOffset(
       innerWidth,

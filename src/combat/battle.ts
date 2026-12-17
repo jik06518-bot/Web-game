@@ -7,7 +7,7 @@ import { Fighter } from "../characters/fighter";
 import { attacks, beamPower, timing, type Attack } from "./rules";
 import { defaultJobs, roster } from "../config/catalog";
 import { cfg, t } from "../save/profile";
-import { fx } from "../audio/sound";
+import { fx, strikeSound } from "../audio/sound";
 import { blocked, move, floor, inside } from "../physics/map";
 import { duel } from "../ai/duel";
 import type { Controls } from "../input/controls";
@@ -23,6 +23,7 @@ export class Battle {
     v: Vector3;
     owner: Fighter;
     life: number;
+    reflected?: boolean;
     gear: number;
   }[] = [];
   stats = { hits: 0, max: 0, attempts: 0, damage: 0, dodges: 0 };
@@ -60,6 +61,14 @@ export class Battle {
     const p = a === this.player;
     const { length, wind } = timing(k, a.gear, p);
     a.act(k, length, wind);
+    if (
+      k === "left" ||
+      k === "right" ||
+      k === "kick" ||
+      k === "launch" ||
+      k === "slam"
+    )
+      strikeSound(a.gear === 1 || a.gear === 5 ? "slash" : "swish");
     a.guard = false;
     if (p) {
       this.stats.attempts++;
@@ -162,6 +171,7 @@ export class Battle {
           key === "left" && a.gear !== 1 && a.gear !== 5,
         );
         this.guardTap = 0;
+        strikeSound("catch");
         this.freeze = 0.052;
         this.camera.shake = 0.09;
         this.effects.impact(
@@ -194,6 +204,10 @@ export class Battle {
         b.stamina - (force ? 64 : 24) * (b.id === 6 ? 0.69 : 1),
       );
     const guarding = b.guard && b.stamina > 0;
+    if (b.guard && !guarding) {
+      b.guard = false;
+      b.blockTime = 0;
+    }
     const amount =
       (b.job === 3 ? 0.8 : b.job === 6 && guarding ? 0.34 : 1) *
       (a.job === 5 && !["beam", "orb"].includes(key) ? 1.38 : 1) *
@@ -281,7 +295,15 @@ export class Battle {
       guarding ? 0x67fff5 : a.color,
       force,
     );
-    fx("hit");
+    strikeSound(
+      guarding
+        ? "block"
+        : force || a.gear === 5
+          ? "heavy"
+          : a.gear === 1
+            ? "weapon"
+            : "hit",
+    );
     if (p) {
       this.stats.damage += amount;
       b.link = b.combo = 0;
@@ -422,6 +444,12 @@ export class Battle {
       cam = this.camera;
     const held = (s: string) => i.hold("Key" + s),
       tap = (s: string) => i.tap("Key" + s);
+    p.roaming =
+      !e &&
+      (this.mode === 1 ||
+        this.mode === 9 ||
+        this.mode === 10 ||
+        this.mode === 11);
     const guardPress = i.edge("KeyV");
     if (tap("Q")) cam.locked = !cam.locked;
     if (i.camera.lengthSq() > 0.00001) {
@@ -489,6 +517,7 @@ export class Battle {
       if (dir.lengthSq() < 0.02)
         dir.copy(p.root.getWorldDirection(new Vector3()));
       p.act("dash", 0.19);
+      strikeSound("dash");
       p.inv = 0.25;
       p.dash = p.id === 8 && p.special ? 0.235 : p.job === 0 ? 0.37 : 0.63;
       if (!(p.id === 8 && p.special)) p.stamina -= 21;
@@ -722,7 +751,7 @@ export class Battle {
         n.y = 0;
         if (n.lengthSq() < 0.0001) n.z = -1;
         n.normalize();
-        e.v.addScaledVector(n, 3);
+        if (!e.stasis) e.v.addScaledVector(n, 3);
         p.v.addScaledVector(n, -2);
       }
     }
@@ -758,6 +787,7 @@ export class Battle {
     this.resolve(p, e);
     if (e) this.resolve(e, p);
     this.shots = this.shots.filter((s) => {
+      if (s.owner !== p && s.owner !== e) return false;
       if (s.gear === 4 && e && s.owner === p)
         s.v.lerp(center(e).sub(s.pos).normalize().multiplyScalar(23), 0.22);
       s.pos.addScaledVector(s.v, dt);
@@ -769,6 +799,12 @@ export class Battle {
       }
       if (target && center(target).distanceTo(s.pos) < 1) {
         if (target.special && target.id === 4) {
+          // A second mirror absorbs a returned shot. Never renew a bolt indefinitely.
+          if (s.reflected || s.owner.dead) {
+            this.effects.burst(s.pos, target.color, 0.7);
+            return false;
+          }
+          s.reflected = true;
           s.v.copy(center(s.owner).sub(s.pos)).normalize().multiplyScalar(38);
           s.owner = target;
           s.life = 1.1;

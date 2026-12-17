@@ -11,12 +11,13 @@
     "test": "node --experimental-strip-types --test tests/*.test.mjs",
     "smoke": "python3 tests/smoke.py",
     "portable": "node scripts/portable.mjs",
-    "motion": "node scripts/motion.mjs",
+    "motion": "node --use-env-proxy --use-system-ca scripts/motion.mjs",
     "fleet": "python3 scripts/fleet.py && npm run assets",
     "avatars": "python3 scripts/avatars.py && python3 scripts/companions.py && npm run optimize:apply && npm run assets",
     "optimize": "node scripts/optimize.mjs",
     "optimize:apply": "node scripts/optimize.mjs --apply",
-    "verona": "node --use-env-proxy --use-system-ca scripts/verona.mjs"
+    "verona": "node --use-env-proxy --use-system-ca scripts/verona.mjs",
+    "foley": "python3 scripts/foley.py"
   },
   "dependencies": {
     "@dimforge/rapier3d-compat": "0.21.0",

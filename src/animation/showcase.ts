@@ -68,6 +68,11 @@ export class Showcase {
           a.job === defaultJobs[a.id] ? a.id : -1,
         );
     }
-    return phase > (this.air ? 1.64 : 1.34);
+    // Heavy equipment can extend the real recovery beyond the display hold.
+    // Tick through it before the studio relinquishes the actor.
+    if (phase <= (this.air ? 1.64 : 1.34) || a.busy) return false;
+    a.p.y = 0;
+    a.ground = true;
+    return true;
   }
 }

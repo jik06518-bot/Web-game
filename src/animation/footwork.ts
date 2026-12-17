@@ -2,12 +2,33 @@ import { Euler, MathUtils as M, Object3D, Quaternion, Vector3 } from "three";
 import type { Fighter } from "../characters/fighter";
 
 const tau = Math.PI * 2;
+// Measured millimetres from each skinned sole, sampled at -0.18 (heel)
+// through 0.72 radians (toe). The mechanical rig has a dedicated mixer.
+const soles = [
+  [9, 0, 40, 75, 103, 123],
+  [9, 0, 35, 64, 87, 103],
+  [6, 0, 21, 40, 53, 61],
+  [6, 0, 21, 41, 55, 63],
+  [],
+  [14, 0, 54, 102, 143, 174],
+  [9, 0, 46, 85, 117, 140],
+  [10, 0, 36, 66, 90, 107],
+  [6, 0, 22, 42, 56, 64],
+  [6, 0, 18, 37, 51, 60],
+];
+function shoeLift(id: number, pitch: number) {
+  const profile = soles[id],
+    t = M.clamp(pitch / 0.18 + 1, 0, 5),
+    i = Math.min(4, Math.floor(t));
+  return 0.001 * M.lerp(profile[i], profile[i + 1], t - i);
+}
 const hip = new Vector3(),
   ankle = new Vector3(),
   axis = new Vector3(),
   pole = new Vector3();
 const thigh = new Vector3(),
   shin = new Vector3(),
+  source = new Vector3(),
   rest = new Vector3();
 const q1 = new Quaternion(),
   q2 = new Quaternion(),
@@ -28,6 +49,25 @@ export class Footwork {
   private x = 0;
   private z = 0;
   private phase = 0;
+  relaxed = 0;
+  stepSide = 0;
+  get cycle() {
+    return this.phase;
+  }
+  get walk() {
+    return (
+      this.weight *
+      (1 - this.run) *
+      (1 - M.smoothstep(Math.abs(this.side), 0.22, 0.81)) *
+      M.smoothstep(this.forward, 0.25, 0.83)
+    );
+  }
+  get sway() {
+    return Math.sin(tau * (this.phase - 0.025)) * this.walk * 0.034;
+  }
+  get settle() {
+    return this.relaxed * (1 - this.weight);
+  }
   private period = 1;
   private stance = 0.5;
   private run = 0;
@@ -63,21 +103,39 @@ export class Footwork {
     const moving = floor ? M.smoothstep(this.speed, 0.13, 0.95) : 0;
     this.weight = M.damp(this.weight, moving, floor ? 25 : 47, dt);
     if (this.weight < 0.001) this.weight = 0;
-    this.run = M.smoothstep(this.speed, 2.1, 6.35);
+    const calm = floor && (a.npc || a.roaming) && !a.guard;
+    this.relaxed = M.damp(this.relaxed, calm ? 1 : 0, calm ? 12 : 38, dt);
+    if (this.relaxed < 0.001) this.relaxed = 0;
+    this.run = M.smoothstep(this.speed, 2.25, 5.85);
     this.sprint = M.smoothstep(this.speed, 8, 21);
     const lateral = Math.abs(this.side);
+    // Shorten the stride before slowing the cadence when creeping. One
+    // Quaternius cycle runs from a left heel strike to the next one.
+    const base = 1.08 + 0.5 * M.smoothstep(this.speed, 0.2, 1.58);
     this.period =
-      (1.67 + 1.57 * this.run + 2.67 * this.sprint) * (1 - 0.256 * lateral);
-    this.stance = 0.541 - 0.239 * this.run - 0.148 * this.sprint;
-    if (floor && real) this.phase = (this.phase + dist / this.period) % 1;
+      (base + (3.82 - base) * this.run + 2.45 * this.sprint) *
+      (1 - 0.256 * lateral);
+    // George's mechanical rig has long reverse-jointed legs. Its original
+    // walk and run contact distances differ from the humanoid clips.
+    if (a.id === 4) this.period = M.lerp(2.48, 6.8, this.run);
+    this.stance = 0.566 - 0.325 * this.run - 0.105 * this.sprint;
+    this.stepSide = 0;
+    if (floor && real) {
+      const last = this.phase;
+      this.phase = (this.phase + dist / this.period) % 1;
+      if (this.weight > 0.57 && this.speed > 0.37) {
+        if (this.phase < last) this.stepSide = 1;
+        else if (last < 0.5 && this.phase >= 0.5) this.stepSide = -1;
+      }
+    }
     if (a.wall) a.stride += dt * 13.4;
     else if (floor) a.stride = tau * this.phase + Math.PI * 0.5;
   }
   get crouch() {
     const load = 0.5 + 0.5 * Math.cos(tau * (this.phase * 2 - this.stance));
+    const low = 0.5 + 0.5 * Math.cos(tau * 2 * (this.phase - 0.027));
     return (
-      this.weight *
-      (0.099 + this.run * 0.071 + load * (0.016 + 0.023 * this.run))
+      this.weight * M.lerp(0.036 + low * 0.095, 0.105 + load * 0.089, this.run)
     );
   }
   /**
@@ -118,9 +176,10 @@ export class Footwork {
         this.stance *
         (p <= this.stance ? 0.5 - p / this.stance : sweep);
       const lift =
-        swing * (0.049 + 0.079 * this.run) +
-        swing * swing * (0.096 + 0.201 * this.run + 0.15 * this.sprint);
-      const stance = sign * (0.152 + side * 0.213);
+        swing * (0.052 + 0.076 * this.run) +
+        swing * swing * (0.079 + 0.218 * this.run + 0.15 * this.sprint) +
+        0.027 * swing * Math.sin(t * tau) * (1 - this.run);
+      const stance = sign * (0.085 + 0.013 * this.run + side * 0.24);
       const x = stance + along * this.side;
       const z = along * this.forward + sign * 0.164 * side - 0.024;
       hip
@@ -132,6 +191,68 @@ export class Footwork {
         (baseAnkle + lift / scale - model.position.y) / model.scale.y,
         -z / (model.scale.z * scale),
       );
+      // During the swing use the clip's actual ankle arc and knee flexion.
+      // Bring the foot back to a deterministic target just before heel strike.
+      const drive =
+        M.smoothstep(this.forward, 0.25, 0.92) *
+        (1 - M.smoothstep(side, 0.13, 0.64));
+      const release =
+        drive *
+        M.smoothstep(t, 0.015, 0.26) *
+        (1 - M.smoothstep(t, 0.72, 0.99));
+      if (release > 0) {
+        q1.copy(pelvis.quaternion).multiply(upper.quaternion);
+        q2.copy(q1).multiply(lower.quaternion);
+        source
+          .copy(lower.position)
+          .applyQuaternion(q1)
+          .add(hip)
+          .add(rest.copy(foot.position).applyQuaternion(q2));
+        ankle.z = M.lerp(ankle.z, source.z, 0.96 * release);
+        ankle.x = M.lerp(ankle.x, source.x, 0.68 * release);
+        const h0 = (baseAnkle - model.position.y) / model.scale.y;
+        ankle.y = M.lerp(
+          ankle.y,
+          Math.max(h0, source.y),
+          release * (0.49 + 0.32 * this.run),
+        );
+      }
+      // Plant through the mid-stance, then rock from the heel onto the toes.
+      const u = p / this.stance;
+      const push = 0.39 + 0.21 * this.run,
+        strike = 0.155 * (1 - this.run);
+      const rock =
+        t > 0
+          ? M.lerp(push, -strike, M.smoothstep(t, 0.13, 0.79)) +
+            0.3 * Math.sin(t * tau)
+          : push * M.smoothstep(u, 0.69, 1) -
+            strike * (1 - M.smoothstep(u, 0, 0.24));
+      const roll = M.lerp(
+        swing * 0.55 * this.forward * Math.cos(t * 2.7),
+        rock,
+        drive,
+      );
+      // The local forward axis of a VRM is -Z. Raise the joint by the arc
+      // of the supporting end of the shoe so it cannot pitch through the floor.
+      const height = shoeLift(a.id, roll) * (scale / a.bodyScale);
+      const neutral = (baseAnkle - model.position.y) / model.scale.y;
+      const footScale = scale * model.scale.y;
+      const clearance = height / footScale;
+      ankle.y = Math.max(
+        neutral + clearance,
+        ankle.y + clearance * (1 - swing),
+      );
+      // Roll around the toe/heel touching the pavement instead of turning
+      // the foot around a stationary ankle.
+      const pivot =
+        (roll > 0 ? 0.16 : -0.055) * (1 - Math.cos(roll)) +
+        baseAnkle * scale * Math.sin(roll);
+      ankle.z -=
+        (drive *
+          pivot *
+          (1 - swing) *
+          M.smoothstep(Math.abs(roll), 0.025, 0.1)) /
+        (scale * model.scale.z);
       axis.subVectors(ankle, hip);
       const l1 = lower.position.length(),
         l2 = foot.position.length();
@@ -142,7 +263,7 @@ export class Footwork {
       );
       axis.normalize();
       // Project the knee's preferred forward/out direction off the hip-to-ankle line.
-      pole.set(-sign * (0.19 + side * 0.22) - this.side * 0.27, 0, -1);
+      pole.set(-sign * (0.071 + side * 0.31) - this.side * 0.27, 0, -1);
       pole.addScaledVector(axis, -pole.dot(axis)).normalize();
       const reach = (l1 * l1 - l2 * l2 + d * d) / (2 * d);
       const rise = Math.sqrt(Math.max(0, l1 * l1 - reach * reach));
@@ -161,9 +282,7 @@ export class Footwork {
         amt,
       );
       lower.quaternion.slerp(local.copy(q1).invert().multiply(q2), amt);
-      const roll =
-        swing * (0.11 + this.run * 0.44) * this.forward * Math.cos(t * 2.7);
-      sole.setFromEuler(angles.set(-roll, sign * 0.109 + this.side * 0.19, 0));
+      sole.setFromEuler(angles.set(-roll, sign * 0.077 + this.side * 0.19, 0));
       foot.quaternion.slerp(local.copy(q2).invert().multiply(sole), amt);
     }
   }

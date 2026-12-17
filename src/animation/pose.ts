@@ -51,7 +51,9 @@ export function pose(a: Fighter, time: number, dt: number) {
   const ready =
     a.npc || airborne || dead || a.wall
       ? 0
-      : (1 - M.smoothstep(run, 0, 0.8)) * (1 - feet.weight);
+      : (1 - M.smoothstep(run, 0, 0.8)) *
+        (1 - feet.weight) *
+        (1 - feet.relaxed);
   const magic = a.job === 1 || a.job === 4;
   const braced = guard || punch || kick || casting;
   const stance = braced && !airborne ? 1 : ready;
@@ -114,11 +116,14 @@ export function pose(a: Fighter, time: number, dt: number) {
   b.Hips.position.x =
     ready * (0.034 * shift - 0.026) +
     run * 0.031 * Math.cos(a.stride) -
-    twistAway * 0.066;
+    twistAway * 0.066 +
+    feet.sway;
   turn(
     "Hips",
     lean - jolt * 0.43,
-    pelvis + twistAway * 0.11,
+    pelvis +
+      twistAway * 0.11 -
+      Math.cos(feet.cycle * Math.PI * 2) * feet.walk * 0.12,
     -swing * 0.045 - strafe * 0.087 - (dash ? feet.side * 0.69 : 0),
   );
   turn(
@@ -174,6 +179,11 @@ export function pose(a: Fighter, time: number, dt: number) {
       elbow += 0.32 * run * walk;
       leg += s * swing * 0.32 * walk;
       knee *= 1 - 0.44 * walk;
+    }
+    if (feet.settle > 0.001 && !airborne) {
+      leg -= feet.settle * (0.047 + 0.079 * s);
+      knee += feet.settle * (0.059 + 0.036 * s);
+      apart += feet.settle * 0.035;
     }
     if (stance > 0) {
       const bend = (guard ? 0.89 : magic ? 0.37 : 0.65) + 0.047 * breath;

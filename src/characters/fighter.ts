@@ -39,7 +39,9 @@ export class Fighter {
   gear = 0;
   wall: Wall | null = null;
   pace = 0;
+  roaming = false;
   hover = 0;
+  readonly bodyScale: number;
   root = new T.Group();
   p = this.root.position;
   v = new T.Vector3();
@@ -92,6 +94,9 @@ export class Fighter {
     job = 0,
     gear = 0,
   ) {
+    this.bodyScale = [
+      1.16, 1.21, 1.16, 1.12, 1.09, 1.16, 1.16, 1.19, 1.14, 1.15,
+    ][id];
     this.job = job;
     this.gear = gear;
     if (isHumanoid(id)) {
@@ -117,12 +122,7 @@ export class Fighter {
         (job === 3 ? 1.32 : job === 5 ? 1.22 : 1) *
         (boss ? 1.65 : 1),
     );
-    this.root.scale.setScalar(
-      (boss ? 1.13 : 1) *
-        (npc
-          ? 1
-          : [1.16, 1.21, 1.16, 1.12, 1.09, 1.16, 1.16, 1.19, 1.14, 1.15][id]),
-    );
+    this.root.scale.setScalar((boss ? 1.13 : 1) * (npc ? 1 : this.bodyScale));
     this.setForm(boss ? (id % 3) + 1 : 0);
   }
   setForm(f: number) {
