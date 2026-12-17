@@ -117,7 +117,13 @@ export const bindings = () => [
   ["P", t("Free Roam • parkour tower", "گشت آزاد • تمرین پارکور برج")],
   ["H", t("Toggle actions", "باز و بسته کردن دکمه‌ها")],
   ["Shift + W", t("Run up a wall", "دویدن روی دیوار")],
-  ["WASD", t("Move", "حرکت")],
+  [
+    "WASD",
+    t(
+      "Move · hold C to walk in Free Roam",
+      "حرکت · در گشت برای قدم زدن C را نگه دار",
+    ),
+  ],
   ["Mouse", t("Drag to orbit", "چرخش با کشیدن")],
   ["Shift", t("Sprint / Boost", "شتاب")],
   ["Space", t("Jump / Ascend", "پرش / صعود")],

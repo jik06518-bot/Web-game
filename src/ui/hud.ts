@@ -119,6 +119,14 @@ export class Hud {
       );
       if (slot) slot.textContent = gearName(p.id, p.job, p.gear);
     }
+    const descend = this.el.querySelector<HTMLElement>('[data-k="KeyC"]')!;
+    const label =
+      p.roaming && !p.flight ? t("Walk", "قدم") : t("Down", "پایین");
+    if (descend.title !== label) {
+      descend.title = label;
+      descend.setAttribute("aria-label", label);
+      descend.querySelector("small")!.textContent = label;
+    }
     this.get("hud").classList.toggle("air", p.flight);
     this.get("hud").classList.toggle("climbing", !!p.wall);
     this.get("hud").dataset.altitude = p.p.y.toFixed(1);

@@ -3,23 +3,23 @@ import type { Fighter } from "../characters/fighter";
 
 const tau = Math.PI * 2;
 // Measured millimetres from each skinned sole, sampled at -0.18 (heel)
-// through 0.72 radians (toe). The mechanical rig has a dedicated mixer.
+// through 1.44 radians (toe). The mechanical rig has a dedicated mixer.
 const soles = [
-  [9, 0, 40, 75, 103, 123],
-  [9, 0, 35, 64, 87, 103],
-  [6, 0, 21, 40, 53, 61],
-  [6, 0, 21, 41, 55, 63],
+  [9, 0, 40, 75, 103, 123, 135, 138, 132, 117],
+  [9, 0, 35, 64, 87, 103, 112, 112, 104, 89],
+  [6, 0, 21, 40, 53, 61, 61, 53, 38, 20],
+  [6, 0, 21, 41, 55, 63, 64, 58, 44, 27],
   [],
-  [14, 0, 54, 102, 143, 174],
-  [9, 0, 46, 85, 117, 140],
-  [10, 0, 36, 66, 90, 107],
-  [6, 0, 22, 42, 56, 64],
-  [6, 0, 18, 37, 51, 60],
+  [14, 0, 54, 102, 143, 174, 195, 206, 206, 194],
+  [9, 0, 46, 85, 117, 140, 154, 157, 150, 133],
+  [10, 0, 36, 66, 90, 107, 116, 116, 109, 93],
+  [6, 0, 22, 42, 56, 64, 65, 57, 42, 24],
+  [6, 0, 18, 37, 51, 60, 62, 56, 44, 28],
 ];
 function shoeLift(id: number, pitch: number) {
   const profile = soles[id],
-    t = M.clamp(pitch / 0.18 + 1, 0, 5),
-    i = Math.min(4, Math.floor(t));
+    t = M.clamp(pitch / 0.18 + 1, 0, 9),
+    i = Math.min(8, Math.floor(t));
   return 0.001 * M.lerp(profile[i], profile[i + 1], t - i);
 }
 const hip = new Vector3(),
@@ -71,7 +71,7 @@ export class Footwork {
   private period = 1;
   private stance = 0.5;
   private run = 0;
-  private sprint = 0;
+  sprint = 0;
   advance(a: Fighter, dt: number) {
     const c = Math.cos(a.root.rotation.y),
       s = Math.sin(a.root.rotation.y);
@@ -107,18 +107,22 @@ export class Footwork {
     this.relaxed = M.damp(this.relaxed, calm ? 1 : 0, calm ? 12 : 38, dt);
     if (this.relaxed < 0.001) this.relaxed = 0;
     this.run = M.smoothstep(this.speed, 2.25, 5.85);
-    this.sprint = M.smoothstep(this.speed, 8, 21);
+    this.sprint = M.smoothstep(this.speed, 7.5, 16);
     const lateral = Math.abs(this.side);
     // Shorten the stride before slowing the cadence when creeping. One
     // Quaternius cycle runs from a left heel strike to the next one.
     const base = 1.08 + 0.5 * M.smoothstep(this.speed, 0.2, 1.58);
-    this.period =
-      (base + (3.82 - base) * this.run + 2.45 * this.sprint) *
-      (1 - 0.256 * lateral);
+    // Keep the same contact distance as the source, and cover the extra
+    // distance during flight. This keeps fast traversal below five steps/s.
+    const stride = M.lerp(base, 3.82, this.run);
+    const contact = stride * (1 - 0.256 * lateral);
+    this.period = Math.max(contact, speed / 2.42);
+    this.stance = (M.lerp(0.566, 0.241, this.run) * contact) / this.period;
     // George's mechanical rig has long reverse-jointed legs. Its original
     // walk and run contact distances differ from the humanoid clips.
-    if (a.id === 4) this.period = M.lerp(2.48, 6.8, this.run);
-    this.stance = 0.566 - 0.325 * this.run - 0.105 * this.sprint;
+    if (a.id === 4)
+      this.period = Math.max(M.lerp(2.48, 6.8, this.run), speed / 2.42);
+
     this.stepSide = 0;
     if (floor && real) {
       const last = this.phase;
@@ -200,9 +204,17 @@ export class Footwork {
         drive *
         M.smoothstep(t, 0.015, 0.26) *
         (1 - M.smoothstep(t, 0.72, 0.99));
+      let flex = 0;
       if (release > 0) {
         q1.copy(pelvis.quaternion).multiply(upper.quaternion);
         q2.copy(q1).multiply(lower.quaternion);
+        // Preserve the ankle moving from toe-off into dorsiflexion in swing.
+        sole.copy(q2).multiply(foot.quaternion);
+        flex = M.clamp(
+          -Math.asin(M.clamp(2 * (sole.w * sole.x - sole.y * sole.z), -1, 1)),
+          -0.36,
+          1.44,
+        );
         source
           .copy(lower.position)
           .applyQuaternion(q1)
@@ -214,7 +226,7 @@ export class Footwork {
         ankle.y = M.lerp(
           ankle.y,
           Math.max(h0, source.y),
-          release * (0.49 + 0.32 * this.run),
+          release * (0.66 + 0.18 * this.run),
         );
       }
       // Plant through the mid-stance, then rock from the heel onto the toes.
@@ -225,11 +237,11 @@ export class Footwork {
         t > 0
           ? M.lerp(push, -strike, M.smoothstep(t, 0.13, 0.79)) +
             0.3 * Math.sin(t * tau)
-          : push * M.smoothstep(u, 0.69, 1) -
+          : push * M.smoothstep(u, 0.69 + 0.135 * this.sprint, 1) -
             strike * (1 - M.smoothstep(u, 0, 0.24));
       const roll = M.lerp(
         swing * 0.55 * this.forward * Math.cos(t * 2.7),
-        rock,
+        M.lerp(rock, flex, 0.86 * release),
         drive,
       );
       // The local forward axis of a VRM is -Z. Raise the joint by the arc
@@ -239,7 +251,8 @@ export class Footwork {
       const footScale = scale * model.scale.y;
       const clearance = height / footScale;
       ankle.y = Math.max(
-        neutral + clearance,
+        // Preserve clearance at mid-swing even with a long boot pitched down.
+        neutral + clearance + (0.125 * swing * swing) / footScale,
         ankle.y + clearance * (1 - swing),
       );
       // Roll around the toe/heel touching the pavement instead of turning

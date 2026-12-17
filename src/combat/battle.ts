@@ -568,7 +568,11 @@ export class Battle {
       p.stamina > 0 &&
       !p.charge;
     p.blockTime = p.guard ? p.blockTime + dt : 0;
+    // Reuse descend on foot for players without an analogue stick.
+    const walk = p.roaming && p.ground && !p.flight && !p.guard && held("C");
+    if (walk) dir.clampLength(0, 0.25);
     const fast =
+      !walk &&
       (i.hold("ShiftLeft") ||
         i.hold("ShiftRight") ||
         i.stick.length() > 0.91) &&

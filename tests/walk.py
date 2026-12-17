@@ -39,6 +39,8 @@ with sync_playwright() as pw:
       g.input.stick.set(0,-.25);paths.push(run(35));
       g.input.stick.set(0,-.90);paths.push(run(35));
       g.input.stick.set(0,0);paths.push(run(30));
+      const stroll=run(30,'KeyW','KeyC');
+      check(stroll[1]==='Walk_Loop'&&Math.abs(stroll[0]-1.75)<.05,'walk modifier '+stroll);
       paths.push(run(33,'KeyW','ShiftLeft'));
       await g.start(4);paths.push(run(24,'KeyD'));
       g.stop();

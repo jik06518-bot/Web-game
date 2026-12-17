@@ -94,17 +94,33 @@ export class Motion {
       alpha = frame - k;
     let i = offset + stride * k;
     const hip = this.nodes[0];
-    if (!upperOnly && !inPlace) {
+    if (!upperOnly) {
       const read = (k: number) =>
         (M.lerp(keys[k], keys[k + stride], alpha) * this.height) /
         (0.9167 * 32767);
-      hip.position.x = M.lerp(hip.position.x, read(i), weight);
-      hip.position.y = M.lerp(
-        hip.position.y,
-        this.height + read(i + 1),
-        weight,
-      );
-      hip.position.z = M.lerp(hip.position.z, this.z + read(i + 2), weight);
+      if (inPlace) {
+        // Keep the pelvis motion authored into the clip. Movement owns forward
+        // travel, and the long airborne phase of a jog needs less bounce at
+        // gameplay speed. The ranges are measured on the UAL standard rig.
+        const walk = name === "Walk_Loop",
+          jog = name === "Jog_Fwd_Loop";
+        const compression = walk ? 0.82 : jog ? 0.33 : 0.48;
+        const bend = walk ? 0.015 : jog ? 0.068 : 0.071;
+        hip.position.x = M.lerp(hip.position.x, read(i) * 0.83, weight);
+        hip.position.y = M.lerp(
+          hip.position.y,
+          this.height * (1 - bend) + compression * read(i + 1),
+          weight,
+        );
+      } else {
+        hip.position.x = M.lerp(hip.position.x, read(i), weight);
+        hip.position.y = M.lerp(
+          hip.position.y,
+          this.height + read(i + 1),
+          weight,
+        );
+        hip.position.z = M.lerp(hip.position.z, this.z + read(i + 2), weight);
+      }
     }
     i += 3;
     for (let b = 0; b < this.nodes.length; b++, i += 4) {
@@ -159,7 +175,7 @@ export class Motion {
         if (moving > 0.001) {
           // Match the source left heel strike to the distance clock. Sample the full
           // chain first. The foot solver keeps its knee swing and corrects contacts.
-          const sprint = M.smoothstep(feet.speed, 7, 13);
+          const sprint = feet.sprint;
           const jog = M.smoothstep(feet.speed, 2.25, 5.85);
           const amount = moving * 0.98;
           if (jog < 1)
@@ -179,7 +195,13 @@ export class Motion {
               true,
             );
           if (sprint > 0)
-            this.play("Sprint_Loop", feet.cycle, amount * sprint, false, true);
+            this.play(
+              "Sprint_Loop",
+              feet.cycle + Math.sin(feet.cycle * Math.PI * 4) * 0.041 * sprint,
+              amount * sprint,
+              false,
+              true,
+            );
         }
       }
       return;
