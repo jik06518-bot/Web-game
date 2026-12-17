@@ -1,3 +1,4 @@
+import { RoadCar } from "./roadcar.ts";
 import * as T from "three";
 
 // The same order is used for the parked cars and the traffic lanes.
@@ -150,32 +151,7 @@ const finish = /* glsl */ `
   diffuseColor.rgb = rgb;
 `;
 
-function contactPatch(length: number) {
-  const patch = new T.Mesh(
-    new T.PlaneGeometry(2.82, length + 0.77).rotateX(-Math.PI / 2),
-    new T.ShaderMaterial({
-      transparent: true,
-      depthWrite: false,
-      vertexShader: `varying vec2 v;
-      void main(){v=uv*2.-1.; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
-      fragmentShader: `varying vec2 v;
-      void main(){
-        vec2 d=max(vec2(0.),abs(v)-vec2(.48,.56));
-        float a=1.-smoothstep(0.,1.,length(d*vec2(1.98,2.41)));
-        gl_FragColor=vec4(.008,.006,.036,.52*a);
-        #include <colorspace_fragment>
-      }`,
-    }),
-  );
-  patch.position.y = 0.076;
-  return patch;
-}
-
-export class Vehicle extends T.Mesh<T.BufferGeometry, T.MeshLambertMaterial> {
-  readonly motion: T.Vector4;
-  private pass = { value: 1 };
-  readonly patch: ReturnType<typeof contactPatch>;
-  readonly halfLength: number;
+export class Vehicle extends RoadCar {
   constructor(index: number) {
     const id = index % liveries.length;
     const [name, paint, trim] = liveries[id];
@@ -184,13 +160,7 @@ export class Vehicle extends T.Mesh<T.BufferGeometry, T.MeshLambertMaterial> {
       throw Error("Call prepareFleet before constructing the district");
     const geometry = base.clone();
     const material = new T.MeshLambertMaterial();
-    super(geometry, material);
-    this.name = name;
-    this.castShadow = this.receiveShadow = true;
-    this.halfLength = geometry.boundingBox!.max.z;
-    this.patch = contactPatch(this.halfLength * 2);
-    this.add(this.patch);
-    this.motion = new T.Vector4(0, 0, 0, id);
+    super(geometry, material, name, id);
     material.onBeforeCompile = (shader) => {
       shader.uniforms.uPass = this.pass;
       shader.uniforms.uMotion = { value: this.motion };
@@ -232,27 +202,5 @@ export class Vehicle extends T.Mesh<T.BufferGeometry, T.MeshLambertMaterial> {
             "outgoingLight+=shine;\n#include <opaque_fragment>",
           );
     };
-  }
-  clearView(camera: T.Camera, driving = false) {
-    const { x, y, z } = camera.position;
-    const d = Math.hypot(
-      x - this.position.x,
-      y - 1 - this.position.y,
-      z - this.position.z,
-    );
-    this.pass.value = driving ? 1 : T.MathUtils.smoothstep(d, 3.8, 5.16);
-    this.visible = this.pass.value > 0 && d < 92;
-    this.patch.visible = this.pass.value > 0.66;
-    this.castShadow = this.pass.value > 0.55;
-  }
-  roll(distance: number, steering: number, braking: boolean) {
-    this.motion.set(distance, steering, braking ? 1 : 0, this.motion.w);
-  }
-  dispose() {
-    this.removeFromParent();
-    this.geometry.dispose();
-    this.material.dispose();
-    this.patch.geometry.dispose();
-    this.patch.material.dispose();
   }
 }

@@ -43,6 +43,11 @@ const result = await build({
             /"\.\/assets\/"\s*\+\s*name\s*\+\s*"\.glb"/,
             "(" + JSON.stringify(models) + ")[name]",
           );
+        if (id.endsWith("/engine/verona.ts"))
+          return code.replace(
+            "./assets/verona.bin",
+            url("assets/verona.bin", "application/octet-stream"),
+          );
         if (id.endsWith("/engine/fleet.ts"))
           return code.replace(
             "./assets/fleet.glb",
@@ -88,7 +93,11 @@ const html = readFileSync("index.html", "utf8")
       js.replace(/<\/script/gi, "<\\/script") +
       "</script>",
   );
-if (!html.includes("data:model/gltf-binary") || html.includes("hero.webp"))
+if (
+  !html.includes("data:model/gltf-binary") ||
+  html.includes("hero.webp") ||
+  html.includes("./assets/verona.bin")
+)
   throw Error("Assets missing");
 mkdirSync("release", { recursive: true });
 writeFileSync("release/Astral-Break.html", html);

@@ -34,6 +34,10 @@ with ThreadingHTTPServer(('127.0.0.1',0),Single) as http, sync_playwright() as p
     hit('campaign')
     p.wait_for_function("document.querySelector('#name')?.textContent.includes('رکس')")
     p.locator('[data-k=KeyJ]').tap()
+    p.locator('[data-k=pause]').tap()
+    hit('home')
+    hit('roam')
+    p.wait_for_function("document.querySelector('#clock')?.textContent.length > 0 && !document.querySelector('.veil')")
     assert not errors,errors
-    print('PASS portable offline, ten imported models and Persian knight campaign')
+    print('PASS portable offline, ten imported models Persian knight campaign and Verona district')
     http.shutdown()

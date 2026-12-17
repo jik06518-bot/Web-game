@@ -15,7 +15,8 @@
     "fleet": "python3 scripts/fleet.py && npm run assets",
     "avatars": "python3 scripts/avatars.py && python3 scripts/companions.py && npm run optimize:apply && npm run assets",
     "optimize": "node scripts/optimize.mjs",
-    "optimize:apply": "node scripts/optimize.mjs --apply"
+    "optimize:apply": "node scripts/optimize.mjs --apply",
+    "verona": "node --use-env-proxy --use-system-ca scripts/verona.mjs"
   },
   "dependencies": {
     "@dimforge/rapier3d-compat": "0.21.0",
@@ -30,6 +31,7 @@
     "@gltf-transform/functions": "4.5.1",
     "@types/three": "0.187.0",
     "gltf-validator": "2.0.0-dev.3.10",
+    "meshoptimizer": "1.1.1",
     "prettier": "3.10.2",
     "typescript": "5.9.3",
     "vite": "8.4.2"

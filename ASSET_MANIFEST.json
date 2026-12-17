@@ -357,6 +357,41 @@
       "source": "Original Astral Break fighter techniques, timing and animated selection preview",
       "version": "0.5.0",
       "license": "First-party project code and graphics"
+    },
+    {
+      "files": [
+        "public/assets/verona.bin",
+        "scripts/verona.mjs",
+        "src/engine/verona.ts",
+        "src/engine/ride.ts"
+      ],
+      "source": "https://github.com/Leonxlnx/Strada",
+      "version": "49c6e860c5370dbeac152e8b1a59f57cb88c219a",
+      "license": "MIT. Original player cars and source code explicitly included in README.md §License. Copyright (c) 2026 Leonxlnx and Strada contributors.",
+      "attribution": "public/licenses.txt",
+      "inputs": {
+        "public/models/0.car": "939d436e2c6f13562035ba1e2e7f6636535f5175d7de9c5dbf08fcfd785ab4bf",
+        "public/models/0-lite.car": "0e22ccb83d7575e876523eb8c217b7c654d2560549bc1ae15866ff322a628502",
+        "public/models/1.car": "a50e0dc42d5a6a89036bd91f18f09bd6ab1d1442025c64c97ec9f21e0a515b05",
+        "public/models/1-lite.car": "a32fb8c3435d1a6565880e9028bb8fdd66a98907ed821c4995fc9e7d6f18e6fd",
+        "public/models/2.car": "05c014c02d0e5ec3dc4ca85c9b0eb8efba66901a6ef0f92a33c70287f40ca127",
+        "public/models/2-lite.car": "951cbe16b2bff8feef50f994480d72e886cde4144d58c499ace2e0b65d0df71b",
+        "src/motor.js": "918c8cf58e7f3f2290300b7013c36e1efe5dd0de3e162c24ed3a0ec1d1249499",
+        "src/chassis.js": "6c92bbb7f22a21d249b600b438240d5c4045a642c451bfec0c0bbacbd33225e4",
+        "LICENSE": "972f1ab4a42db6a565e2f9f396e4e128b5e8dee125024d5ab219ccaefb838d17",
+        "README.md": "4c4e76e972c8f71202c34c45157af74d68d9e59842d8935a76e193005fecf78b",
+        "art/coachwork.py": "42a1364784443b4ea90a927f7dae8bb4defeff2d042692482526a0a44c62eb2e"
+      },
+      "description": "Verona Corsa 6S, Falco R, Strale 82. Player model pairs converted from STR1. Optimized near geometry with baked occlusion, original low levels, adapted decoding, wheel kinematics and suspension. Excludes media, libraries and game content outside the listed cars and systems."
+    },
+    {
+      "files": [
+        "src/engine/roadcar.ts",
+        "src/engine/paint.ts"
+      ],
+      "source": "Original Astral Break shared vehicle parts and enamel shader",
+      "version": "0.5.0",
+      "license": "First-party project code and graphics"
     }
   ]
 }

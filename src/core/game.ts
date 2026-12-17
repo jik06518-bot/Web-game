@@ -11,6 +11,7 @@ import { line } from "../characters/traits";
 import { defaultJobs, names } from "../config/catalog";
 import { startGear } from "../config/kit";
 import { FixedClock } from "../engine/clock";
+import { prepareVerona } from "../engine/verona";
 import { prepareFleet } from "../engine/fleet";
 import { Garage } from "../engine/garage";
 import type { districtPhysics } from "../engine/physics";
@@ -217,6 +218,7 @@ export class Game {
       mode === 9 ? import("../missions/silver") : undefined,
       prepareSky(),
       prepareFleet(),
+      [1, 9, 10, 11].includes(mode) ? prepareVerona() : undefined,
     ]);
     const replace = !this.region || regionKey !== this.regionKey;
     const region = replace ? new T.Scene() : this.region!;

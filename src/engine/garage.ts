@@ -1,4 +1,6 @@
 import * as T from "three";
+import type { RoadCar } from "./roadcar";
+import { Verona } from "./verona";
 import { Vehicle } from "./fleet.ts";
 import { blocked, bounds } from "../physics/map";
 import { includes, onBridge } from "../world/layout";
@@ -8,8 +10,8 @@ import type { Follow } from "../camera/follow";
 import { t } from "../save/profile";
 
 export class Garage {
-  cars: Vehicle[] = [];
-  active?: Vehicle;
+  cars: RoadCar[] = [];
+  active?: RoadCar;
   speed = 0;
   near = false;
   constructor(
@@ -36,7 +38,10 @@ export class Garage {
         : ward
           ? [5, 3, 0, 1, 7, 2, 4]
           : [0, 1, 2];
-      const m = new Vehicle(types[this.cars.length]);
+      const spot = this.cars.length;
+      const sports = foundry ? [1] : ward ? [2, -1, -1, 0, 1] : [0];
+      const m =
+        sports[spot] >= 0 ? new Verona(sports[spot]) : new Vehicle(types[spot]);
       m.rotation.y = Math.PI;
       m.position.set(x, 0, z);
       this.cars.push(m);
@@ -61,6 +66,7 @@ export class Garage {
           cam.driving = false;
           this.active = undefined;
           car.roll(car.motion.x, 0, false);
+          if (car instanceof Verona) car.ride.reset();
           this.speed = 0;
           p.v.setScalar(0);
           break;
@@ -89,6 +95,7 @@ export class Garage {
       cam.steer(i.camera.x, i.camera.y);
       i.camera.set(0, 0);
     }
+    const previous = this.speed;
     const throttle = -i.move.y;
     const brake = i.hold("Space");
     const target = brake ? 0 : throttle * (throttle > 0 ? 24 : 9);
@@ -98,12 +105,16 @@ export class Garage {
       brake ? 10 : throttle ? 2 : 3.1,
       dt,
     );
-    const angle =
-      car.rotation.y -
-      i.move.x *
+    const sports = car instanceof Verona;
+    const steering = sports
+      ? car.ride.steer(-i.move.x, this.speed, dt)
+      : T.MathUtils.damp(car.motion.y, -i.move.x * 0.48, 13, dt);
+    const yaw = sports
+      ? (this.speed * Math.tan(steering)) / car.ride.wheelbase
+      : -i.move.x *
         Math.sign(this.speed) *
-        Math.min(2.4, Math.abs(this.speed) * 0.49) *
-        dt;
+        Math.min(2.4, Math.abs(this.speed) * 0.49);
+    const angle = car.rotation.y + yaw * dt;
     const v = new T.Vector3(Math.sin(angle), 0, Math.cos(angle)).multiplyScalar(
       this.speed,
     );
@@ -143,16 +154,24 @@ export class Garage {
     }
     car.roll(
       car.motion.x + (valid ? this.speed * dt : 0),
-      T.MathUtils.damp(car.motion.y, -i.move.x * 0.48, 13, dt),
+      steering,
       brake || !valid || this.speed * throttle < -1,
     );
+    if (sports)
+      car.ride.step(
+        (this.speed - previous) / dt,
+        yaw * this.speed,
+        this.speed,
+        dt,
+      );
     p.p.copy(car.position);
     p.root.rotation.y = car.rotation.y;
     p.v.copy(v);
   }
   get prompt() {
     return this.active
-      ? Math.round(Math.abs(this.speed) * 3.6) +
+      ? (this.active instanceof Verona ? this.active.name + " · " : "") +
+          Math.round(Math.abs(this.speed) * 3.6) +
           t(
             " km/h · G Exit · Space Brake",
             " کیلومتر/ساعت · G خروج · فاصله ترمز",
