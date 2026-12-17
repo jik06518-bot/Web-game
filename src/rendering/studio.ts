@@ -5,6 +5,7 @@ export class Studio extends T.Scene {
   camera = new T.PerspectiveCamera(36, 1, 0.05, 30);
   back = new T.CanvasTexture(document.createElement("canvas"));
   full = false;
+  hat = 0;
   angle = 0;
   actionFrame = 0;
   followAction(id: number, active: boolean, dt: number) {
@@ -126,21 +127,28 @@ export class Studio extends T.Scene {
       narrow = cam.aspect <= 1;
     const focus = this.full ? this.actionFrame : 0;
     const close = isHumanoid(id),
+      tall = this.hat === 3,
       height = this.full
-        ? 1.1 + 0.21 * focus
+        ? (tall ? 1.26 : 1.1) + 0.21 * focus
         : close
-          ? id === 7
-            ? 1.74
-            : 1.65
+          ? tall
+            ? 1.86
+            : id === 7
+              ? 1.74
+              : 1.65
           : 1.53;
     const radius = this.full
-      ? [3, 4, 5, 6].includes(id)
-        ? 4.64
-        : 3.95
+      ? tall
+        ? 4.86
+        : [3, 4, 5, 6].includes(id)
+          ? 4.64
+          : 3.95
       : close
-        ? id === 7
-          ? 1.95
-          : 1.63
+        ? tall
+          ? 2.45
+          : this.hat === 7 || id === 7
+            ? 1.95
+            : 1.63
         : 2.99;
     cam.position.set(
       0,

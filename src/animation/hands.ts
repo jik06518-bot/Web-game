@@ -89,6 +89,11 @@ export function aimPunch(attacker: Fighter, defender: Fighter) {
     ? 0.095 - 0.32 * (1 - M.smoothstep(time / wind, 0.6, 1))
     : -0.045;
   axis.subVectors(attacker.p, defender.p).setY(0).normalize();
-  contact.addScaledVector(axis, defender.id === 5 ? 0.347 : 0.24);
+  // The lunar rig has a shorter palm between the wrist joint and knuckles.
+  const wristOffset = attacker.rig === 2 ? 0.029 : 0;
+  contact.addScaledVector(
+    axis,
+    (defender.rig === 5 ? 0.347 : 0.24) - wristOffset,
+  );
   reach(attacker, action === "left" ? "L" : "R", contact, weight);
 }

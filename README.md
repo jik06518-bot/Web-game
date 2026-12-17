@@ -1,10 +1,18 @@
-# ASTRAL BREAK · شاخهٔ توسعهٔ ۰٫۵
+# ASTRAL BREAK · ۰٫۵٫۰
 
 بازی اکشن سه‌بعدی تک‌نفره برای مرورگر با ده مدل دانلودی، هفت کلاس، شش فرم، سه منطقهٔ شهری، چهار میدان، کمپین سه‌فصلی و ده حالت دیگر. این نسخهٔ اولیه قابل بازی است و هنوز نسخهٔ نهایی انتشار عمومی نیست.
 
 [تصویرهای مقایسهٔ نسخهٔ ۰٫۲ و ۰٫۳ در استودیو، گشت آزاد و مبارزه](docs/COMPARISON.md)
 
-[نسخهٔ عمومی قبلی](https://jik06518-bot.github.io/Web-game/) · [دانلود HTML مستقل](https://github.com/jik06518-bot/Web-game/raw/refs/heads/astral-05/release/Astral-Break.html) · [بستهٔ وب](https://github.com/jik06518-bot/Web-game/raw/refs/heads/astral-05/release/Astral-Break-Web.zip)
+[اجرای آنلاین ۰٫۵٫۰](https://jik06518-bot.github.io/Web-game/?v=0.5.0) · [دانلود HTML مستقل](https://github.com/jik06518-bot/Web-game/raw/refs/heads/astral-05/release/Astral-Break.html) · [بستهٔ وب](https://github.com/jik06518-bot/Web-game/raw/refs/heads/astral-05/release/Astral-Break-Web.zip)
+
+## ظاهر مبارز
+
+از «شخصیت‌ها» وارد «کمد لباس» شوید. یکی از دو مدل انسانی را انتخاب کنید. نوا گزینهٔ سوم برای بدنهٔ رباتی دارد. با کشیدن روی شخصیت، نما را بچرخانید. از «نمای نزدیک» برای بررسی رنگ مو و سرپوش و از «تمام‌قد» برای لباس استفاده کنید. در همان صفحه می‌توانید کمبو و قدرت ویژه را امتحان کنید.
+
+«ذخیره ظاهر» فقط ظاهر همین نقش را ثبت می‌کند. با «پیش‌فرض» و سپس ذخیره، طرح اولیه برمی‌گردد. با × یا Escape می‌توانید تغییرات ذخیره‌نشده را لغو کنید. این تنظیمات مانند پیشرفت بازی در همان مرورگر و نشانی ذخیره می‌شوند.
+
+[کمد لباس در نمای لمسی](docs/screens/v05/wardrobe.jpg) · [شوالیه در تمرین](docs/screens/v05/custom-knight.jpg)
 
 ## دژ سپید و کمبوی زمینی
 

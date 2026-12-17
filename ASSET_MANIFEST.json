@@ -1,5 +1,5 @@
 {
-  "version": "0.4.1",
+  "version": "0.5.0",
   "assets": [
     {
       "files": [
@@ -523,6 +523,15 @@
         "scripts/frost.mjs"
       ],
       "source": "Frostwatch scene, original materials and conversion. Binary layout reader adapted from Strada forte.js under MIT. See frost.bin sources for the upstream files.",
+      "version": "0.5.0",
+      "license": "First-party project code and graphics"
+    },
+    {
+      "files": [
+        "src/save/appearance.ts",
+        "src/ui/wardrobe.ts"
+      ],
+      "source": "Per-role appearance mapping, local save and wardrobe controls using existing project rigs and lucide icons.",
       "version": "0.5.0",
       "license": "First-party project code and graphics"
     }

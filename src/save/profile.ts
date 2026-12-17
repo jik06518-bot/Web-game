@@ -1,6 +1,8 @@
+import { appearance, type Look } from "./appearance.ts";
 const key = "astral-break-v1";
 export const defaults = {
   fa: true,
+  looks: {} as Record<number, Look>,
   job: 0,
   gear: 0,
   layout: 0,
@@ -43,6 +45,11 @@ function load() {
   }
 }
 export const cfg: typeof defaults = { ...defaults, ...load() };
+export const playerLook = (id: number) => appearance(id, cfg.looks?.[id]);
+export function saveLook(id: number, look: Look) {
+  cfg.looks = { ...cfg.looks, [id]: appearance(id, look) };
+  save();
+}
 export function save() {
   try {
     localStorage.setItem(key, JSON.stringify(cfg));

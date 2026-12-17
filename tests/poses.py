@@ -7,18 +7,30 @@ with sync_playwright() as pw:
     browser = pw.chromium.launch(executable_path=shutil.which("chromium"), args=["--no-sandbox"])
     page = browser.new_page()
     page.goto(os.getenv("DEV_URL","http://localhost:5173/"))
-    report = page.evaluate("""async () => {
+    report = page.evaluate("""async body => {
+      const {appearance,rigFor}=await import("/src/save/appearance.ts");
+      const {defaultJobs}=await import("/src/config/catalog.ts");
+      const {startGear}=await import("/src/config/kit.ts");
       const {Fighter,fightersReady} = await import('/src/characters/fighter.ts');
       const {pose} = await import('/src/animation/pose.ts');
       const {attacks} = await import('/src/combat/rules.ts');
       const ids=[0,1,2,3,4,5,6,7,8,9];
       await fightersReady(...ids);
       return ids.map(id=>{
-        const f=new Fighter(id,false,false,[0,2,4,1,3,5,6,6,2,1][id]);
-        f.gear=[0,2,2,4,3,5,1,1,2,4][id];
+        const look = appearance(id,body?{body,coat:2,hair:5,hat:[7,6,5,3,6,5,6,7,3,7][id]}:{});
+        const job=defaultJobs[id];
+        const f=new Fighter(id,false,false,job,startGear[job],look);
+        if(f.finisher!==id || f.rig!==rigFor(id,look.body)) throw Error('role lost '+id);
+        const armor=f.avatar.armor;
+        if(look.hat && (!armor || armor.skeleton!==f.avatar.meshes[0].skeleton)) throw Error('detached hat '+id);
+        if(armor && look.hat){
+          const index=armor.skeleton.bones.indexOf(f.avatar.joint.J_Bip_C_Head);
+          const slots=armor.geometry.attributes.skinIndex;
+          if(index<0||!slots.array.some((j,i)=>i%4===0&&j===index))throw Error('wrong hat joint '+id);
+        }
         let time=0;
         if([3,5,6].includes(id) && !f.avatar.armor?.isSkinnedMesh) throw Error(id+' lost costume');
-        if(id===4 && f.avatar.clips.size!==20) throw Error('Mech animation set changed');
+        if(f.rig===4 && f.avatar.clips.size!==20) throw Error('Mech animation set changed');
         function advance(n){
           for(let frame=0;frame<n;frame++){
             f.tick(1/60);
@@ -63,12 +75,12 @@ with sync_playwright() as pw:
         f.dead=true;advance(60);f.avatar.dispose();
         return [id, Math.min(...feet), Math.max(...feet), Math.min(...height), Math.max(...height)];
       })
-    }""")
+    }""",os.getenv("BODY"))
     for row in report:
         print([round(x,3) for x in row])
     assert len(report)==10
     for actor, low, high, shortest, tallest in report:
         assert -.015 <= low <= high <= .015, ("foot contact", actor)
-        assert 1.94 <= shortest <= tallest <= 2.4, ("idle height", actor)
+        assert 1.94 <= shortest <= tallest <= (2.65 if os.getenv("BODY") else 2.4), ("idle height", actor)
     browser.close()
-    print("PASS ten animated rigs, foot contact and standing height")
+    print("PASS ten roles, gear and hats attached, foot contact and standing height",os.getenv("BODY","original"))

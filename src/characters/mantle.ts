@@ -1,3 +1,4 @@
+import { fabrics } from "../save/appearance";
 import * as T from "three";
 import type { Fighter } from "./fighter";
 
@@ -20,6 +21,13 @@ export class Mantle {
       [0x114061, 0x147970, 0x10be9a, 0x47f8b2, 0xe2ffda],
       [0x782045, 0xb93140, 0xff7143, 0xffb477, 0xffefbf],
     ][id].map((c) => new T.Color(c));
+    const dye = fabrics[actor.look.coat] || (actor.id === 4 ? 0x38d6ff : 0);
+    if (dye)
+      for (let k = 0; k < palette.length; k++)
+        palette[k]
+          .set(dye)
+          .multiplyScalar([0.12, 0.34, 0.68, 1, 1][k])
+          .lerp(new T.Color(0xffffff), k === 4 ? 0.57 : 0);
     const pos: number[] = [],
       colors: number[] = [],
       indices: number[] = [];

@@ -120,7 +120,7 @@ export class Footwork {
     this.stance = (M.lerp(0.566, 0.241, this.run) * contact) / this.period;
     // George's mechanical rig has long reverse-jointed legs. Its original
     // walk and run contact distances differ from the humanoid clips.
-    if (a.id === 4)
+    if (a.rig === 4)
       this.period = Math.max(M.lerp(2.48, 6.8, this.run), speed / 2.42);
 
     this.stepSide = 0;
@@ -246,7 +246,7 @@ export class Footwork {
       );
       // The local forward axis of a VRM is -Z. Raise the joint by the arc
       // of the supporting end of the shoe so it cannot pitch through the floor.
-      const height = shoeLift(a.id, roll) * (scale / a.bodyScale);
+      const height = shoeLift(a.rig, roll) * (scale / a.bodyScale);
       const neutral = (baseAnkle - model.position.y) / model.scale.y;
       const footScale = scale * model.scale.y;
       const clearance = height / footScale;

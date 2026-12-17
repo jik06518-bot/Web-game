@@ -1,3 +1,4 @@
+import { fabrics, pigments } from "../save/appearance";
 import { Motion } from "../animation/library";
 import { costume } from "./atelier";
 import { Regalia } from "./regalia";
@@ -13,12 +14,12 @@ const q = new T.Quaternion(),
   rest = new T.Quaternion();
 // Indexed by roster id. Hip and neck coordinates are in each source rig's bind pose.
 const accent = [
-  0xffbe09, 0xff442a, 0x20eeff, 0x68ffef, 0, 0xff7334, 0xffbc47, 0x9561ef,
-  0x23deb2, 0xff8e64,
+  0xffbe09, 0xff442a, 0x20eeff, 0x68ffef, 0x4bddff, 0xff7334, 0xffbc47,
+  0x9561ef, 0x23deb2, 0xff8e64,
 ];
 const hair = [
-  0x192f63, 0xea3215, 0xc3acff, 0x7e49af, 0, 0xa63328, 0xb8daee, 0xe0e0ff,
-  0xd7e6ff, 0x793e44,
+  0x192f63, 0xea3215, 0xc3acff, 0x7e49af, 0x18449a, 0xa63328, 0xb8daee,
+  0xe0e0ff, 0xd7e6ff, 0x793e44,
 ];
 const neckHeight = [
   1.595, 1.343, 1.421, 1.35, 0, 1.595, 1.456, 1.317, 1.472, 1.18,
@@ -48,11 +49,16 @@ function paint(m: T.MeshStandardMaterial, a: Fighter) {
   });
   mat.onBeforeCompile = (s) => {
     s.uniforms.slot = { value: kind };
-    s.uniforms.dye = { value: new T.Color(hair[a.id]) };
+    s.uniforms.dye = {
+      value: new T.Color(pigments[a.look.hair] || hair[a.id]),
+    };
     s.uniforms.accent = {
       value: new T.Color(accent[a.id]),
     };
-    s.uniforms.neck = { value: neckHeight[a.id] };
+    s.uniforms.neck = { value: neckHeight[a.rig] };
+    s.uniforms.custom = { value: Number(!!a.look.coat) };
+    s.uniforms.recolor = { value: Number(!!a.look.hair) };
+    s.uniforms.cloth = { value: new T.Color(fabrics[a.look.coat]) };
     s.uniforms.costume = { value: a.id };
     s.uniforms.hero = { value: a.npc ? 0 : 1 };
     s.uniforms.hot = a.hot;
@@ -65,7 +71,7 @@ function paint(m: T.MeshStandardMaterial, a: Fighter) {
         "#include <project_vertex>\n N=transformedNormal;V=-mvPosition.xyz;bind=position;",
       );
     s.fragmentShader =
-      "varying vec3 N,V,bind; uniform vec3 dye,power,accent; uniform float hot,awakened,slot,neck,hero,costume;\n" +
+      "varying vec3 N,V,bind; uniform vec3 dye,power,accent,cloth; uniform float custom,recolor,hot,awakened,slot,neck,hero,costume;\n" +
       s.fragmentShader.replace(
         "#include <color_fragment>",
         `
@@ -171,8 +177,17 @@ function paint(m: T.MeshStandardMaterial, a: Fighter) {
    }
  }
  if(costume==5. && slot==6. && skin)base*=vec3(.95,.66,.46);
- if(costume==5. && slot==1.)base*=vec3(2.65,.83,.49);
- if(costume==6. && slot==1.)base+=vec3(.27,.43,.62)*(.43+val);
+ // Preserve metal and embroidery. Dye the dark and light panels separately.
+ if(custom>.5 && (slot==3. || slot==4. || slot==5. || (slot==6.&&!skin))){
+   float lum=dot(base,vec3(.29,.58,.13));
+   float metal=step(.7,base.r)*step(.32,base.g)*(1.-step(.32,base.b));
+   float strength=slot==5. ? .15 : slot==6. ? .32 : .85;
+   vec3 tint=cloth*(.066+min(1.05,lum*2.95));
+   tint=mix(tint,ice,smoothstep(.48,1.15,lum)*.61);
+   base=mix(base,tint,strength*(1.-metal));
+ }
+ if(costume==5. && slot==1. && recolor<.5)base*=vec3(2.65,.83,.49);
+ if(costume==6. && slot==1. && recolor<.5)base+=vec3(.27,.43,.62)*(.43+val);
  float threshold=skin?-.25:.09;
  float day=smoothstep(threshold-.025,threshold+.025,l);
  vec3 shadow=skin?vec3(.94,.69,.72):vec3(.32,.39,.61);
@@ -244,8 +259,8 @@ export class Avatar {
     const hip = this.joint.J_Bip_C_Hips;
     this.motion = new Motion(this.joint);
     this.height = hip.position.y;
-    model.scale.setScalar(hipHeight[actor.id] / this.height);
-    if (actor.id === 5) {
+    model.scale.setScalar(hipHeight[actor.rig] / this.height);
+    if (actor.rig === 5) {
       model.scale.x *= 1.18;
       model.scale.z *= 1.16;
     }
@@ -253,20 +268,14 @@ export class Avatar {
     this.baseAnkle = this.joint.J_Bip_L_Foot.getWorldPosition(this.sole).y;
     if (!actor.npc) {
       this.kit = new Kit(actor, this.joint);
-      if ([3, 5, 6].includes(actor.id)) {
-        this.armor = costume(actor.id, this.meshes[0]);
-        if (actor.id !== 5)
-          this.regalia = new Regalia(
-            this.joint.J_Bip_C_Head,
-            this.joint.J_Bip_C_Neck,
-            actor.id,
-          );
-      } else if (actor.id === 7)
-        this.regalia = new Regalia(
-          this.joint.J_Bip_C_Head,
-          this.joint.J_Bip_C_Neck,
-        );
-      else this.scarf = new Mantle(actor, this.joint.J_Bip_C_Neck);
+      const { hat, coat } = actor.look,
+        fabric = fabrics[coat];
+      if (hat || [3, 5, 6].includes(actor.id))
+        this.armor = costume(actor.id, this.meshes[0], hat, fabric, actor.rig);
+      if ([3, 6, 7].includes(actor.id))
+        this.regalia = new Regalia(this.joint.J_Bip_C_Neck, actor.id, fabric);
+      else if (actor.id !== 5)
+        this.scarf = new Mantle(actor, this.joint.J_Bip_C_Neck);
       if (cfg.quality >= 2)
         for (const m of this.meshes.slice()) {
           const mat = m.material as T.MeshBasicMaterial;

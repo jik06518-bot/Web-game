@@ -6,7 +6,8 @@ import "@fontsource/barlow-condensed/latin-700.css";
 import "@fontsource/barlow-condensed/latin-700-italic.css";
 import "@fontsource-variable/vazirmatn";
 import "./ui/style.css";
-import { cfg, save, t } from "./save/profile";
+import { bodyName, changeLook, wardrobe } from "./ui/wardrobe";
+import { cfg, save, saveLook, playerLook, t } from "./save/profile";
 import {
   areas,
   bindings,
@@ -72,7 +73,7 @@ function home() {
  ${row("roam", "Compass", t("Free Roam", "گشت آزاد شهر"))}
  ${row("modes", "LayoutGrid", t("Game Modes", "حالت‌های بازی"))}
  ${row("characters", "UserRound", t("Characters", "شخصیت‌ها"))}
- </nav></div><footer>${btn("controls", "Gamepad2", t("Controls", "راهنمای بازی"))}<b></b>${btn("credits", "Info", t("Credits", "سازندگان"))}<small dir="ltr">V 0.4.1 &nbsp; <em></em></small></footer>`;
+ </nav></div><footer>${btn("controls", "Gamepad2", t("Controls", "راهنمای بازی"))}<b></b>${btn("credits", "Info", t("Credits", "سازندگان"))}<small dir="ltr">V 0.5.0 &nbsp; <em></em></small></footer>`;
 }
 async function engine() {
   if (!game) {
@@ -240,6 +241,11 @@ function render(next: string) {
     );
   }
 }
+function titleFor(id: number) {
+  const r = roster[id],
+    { body } = playerLook(id);
+  return t(r[2], r[3]) + (body === "robot" ? "" : " · " + bodyName(body));
+}
 async function action(a: string) {
   if (busy) return;
   audio();
@@ -277,10 +283,68 @@ async function action(a: string) {
   if (a === "zoom" && game?.show) {
     const s = game.studio;
     s.full = !s.full;
-    s.compose(cfg.character);
+    s.compose(game.p.rig);
     ui.querySelector<HTMLElement>("[data-a=zoom]")!.outerHTML = zoomButton(
       s.full,
     );
+    return;
+  }
+  if (
+    game?.show &&
+    (a === "wardrobe" ||
+      a.startsWith("look-") ||
+      (a === "back" && page === "wardrobe"))
+  ) {
+    const id = cfg.character;
+    const selection = ui.querySelector<HTMLElement>(".select:not(.wardrobe)")!;
+    const open = ui.querySelector<HTMLButtonElement>(".open-looks")!;
+    const editor = ui.querySelector<HTMLElement>(".wardrobe");
+    if (a === "wardrobe") {
+      page = "wardrobe";
+      selection.hidden = open.hidden = true;
+      selection.insertAdjacentHTML("afterend", wardrobe(id, game.p.look));
+      return;
+    }
+    if (!editor) return;
+    busy = true;
+    try {
+      const close = a === "back" || a === "look-cancel" || a === "look-save";
+      if (a === "look-save") saveLook(id, game.p.look);
+      else {
+        const draft = close
+          ? playerLook(id)
+          : changeLook(id, game.p.look, a.slice(5));
+        const active = document.activeElement?.getAttribute("data-a");
+        const scroll = editor.scrollTop;
+        await game.preview(draft, true);
+        ui.querySelector<HTMLElement>("[data-a=zoom]")!.outerHTML = zoomButton(
+          game.studio.full,
+        );
+        if (!close) {
+          editor.outerHTML = wardrobe(id, draft);
+          ui.querySelector<HTMLElement>(".wardrobe")!.scrollTop = scroll;
+          if (active === a)
+            ui.querySelector<HTMLElement>(`[data-a="${a}"]`)?.focus({
+              preventScroll: true,
+            });
+        }
+      }
+      if (close) {
+        editor.remove();
+        selection.hidden = open.hidden = false;
+        selection.querySelector("h3")!.textContent = titleFor(id);
+        page = "characters";
+        open.focus({ preventScroll: true });
+      }
+    } catch (error) {
+      console.error(error);
+      editor.querySelector(".look-feedback")!.textContent = t(
+        "Could not load this model. Try again.",
+        "مدل بارگذاری نشد. دوباره تلاش کن.",
+      );
+    } finally {
+      busy = false;
+    }
     return;
   }
   if (a === "lang") {
@@ -374,19 +438,18 @@ async function action(a: string) {
           cfg.job = defaultJobs[cfg.character];
           cfg.gear = startGear[cfg.job];
         }
-        const r = roster[cfg.character];
         document.body.className = "showroom";
         ui.innerHTML = "";
         modal.innerHTML = "";
         await g.preview();
-        ui.innerHTML = `<div class="select">${btn("home", "ArrowLeft", t("Back", "بازگشت"), "tool")}<h2>${names(cfg.character)}</h2><h3>${t(r[2], r[3])}${isHumanoid(cfg.character) ? " · " + ([0, 5, 6].includes(cfg.character) ? t("Male", "مرد") : t("Female", "زن")) : ""}</h3>
+        ui.innerHTML = `<div class="select">${btn("home", "ArrowLeft", t("Back", "بازگشت"), "tool")}<h2>${names(cfg.character)}</h2><h3>${titleFor(cfg.character)}</h3>
 <div class="jobs models">${roster.map((r, i) => `<button data-a="model-${i}" aria-pressed="${cfg.character === i}">${isHumanoid(i) ? names(i) : t(r[2], r[3])}</button>`).join("")}</div><strong class="subtitle">${t("Class", "کلاس مبارزه")}</strong><div class="jobs">${jobs()
           .map(
             ([n], i) =>
               `<button data-a="job-${i}" aria-pressed="${cfg.job === i}">${n}</button>`,
           )
           .join("")}</div>
-<p class="tech"><strong>${gearName(cfg.character, cfg.job, cfg.gear)} · ${skill(cfg.character, cfg.job)[0]}</strong><br>${skill(cfg.character, cfg.job)[1]} · ${trait(cfg.character)}</p>${row("cycle", "Users", t("Next fighter", "مبارز بعدی"))}${row("select", "Check", t("Select", "انتخاب"), true)}</div>${zoomButton(g.studio.full)}<div class="turntable">${btn("move", "Sparkles", t("Special", "قدرت ویژه"))}${btn("ground-demo", "Swords", t("J J K", "J J K"))}${btn("air-demo", "Wind", t("Air combo", "کمبوی هوایی"))}</div><span class="rotate-hint">${icon("RotateCcw")}${t("Drag to rotate", "برای چرخاندن بکشید")}</span>`;
+<p class="tech"><strong>${gearName(cfg.character, cfg.job, cfg.gear)} · ${skill(cfg.character, cfg.job)[0]}</strong><br>${skill(cfg.character, cfg.job)[1]} · ${trait(cfg.character)}</p>${row("cycle", "Users", t("Next fighter", "مبارز بعدی"))}${row("select", "Check", t("Select", "انتخاب"), true)}</div>${zoomButton(g.studio.full)}<div class="turntable">${btn("move", "Sparkles", t("Special", "قدرت ویژه"))}${btn("ground-demo", "Swords", t("J J K", "J J K"))}${btn("air-demo", "Wind", t("Air combo", "کمبوی هوایی"))}</div>${btn("wardrobe", "Palette", t("Wardrobe", "کمد لباس"), "tool open-looks")}`;
       } else {
         if (!mode) {
           if (cfg.done) {
@@ -469,9 +532,11 @@ document.addEventListener("keydown", (e) => {
       document.querySelectorAll<HTMLButtonElement>(
         page === "home"
           ? "nav button"
-          : page === "characters"
-            ? ".select button"
-            : "article button",
+          : page === "wardrobe"
+            ? ".wardrobe button"
+            : page === "characters"
+              ? ".select button, .open-looks"
+              : "article button",
       ),
     );
     const idx = bs.indexOf(document.activeElement as HTMLButtonElement);

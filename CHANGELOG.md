@@ -1,3 +1,10 @@
+# 0.5.0
+
+- Pick a male or female model per role. Nova can also use its original robot chassis. Dye outfits and hair, swap headwear and preview skills before saving.
+- Land two light attacks and finish with K. Each native loadout has a different result. Learn the timing in the fourth lesson.
+- Explore Clock City's expanded routes, drive three Strada cars and try the Frostwatch arena. Walking and running use authored Quaternius motion clips.
+- Existing browser saves retain story progress and training results. The web and single-file builds include all playable assets.
+
 # 0.4.0 • 2026-12-14
 
 - Combat lock retains manual orbit. Follow-up attacks pursue airborne rivals. Double jump, wall pose and directional crossfades added.

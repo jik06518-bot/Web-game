@@ -788,8 +788,7 @@ nav .row {
   bottom: 2.5vh;
   border: 1px solid #fff4;
 }
-.turntable button,
-.rotate-hint {
+.turntable button {
   align-items: center;
   display: flex;
   gap: 0.38em;
@@ -805,20 +804,9 @@ nav .row {
   background: var(--gold);
   color: #091731;
 }
-.turntable button svg,
-.rotate-hint svg {
+.turntable button svg {
   height: 1.14em;
   width: 1.14em;
-}
-.rotate-hint {
-  position: absolute;
-  top: 3.6vh;
-  left: 53vw;
-  font-size: clamp(11px, 1.2vw, 15px);
-  color: white;
-  background: #09183677;
-  padding: 0.4em 0.78em;
-  border-radius: 16px;
 }
 @media (max-aspect-ratio: 1/1) {
   .turntable {
@@ -827,16 +815,156 @@ nav .row {
     transform: translateX(50%);
     white-space: nowrap;
   }
-  .rotate-hint {
-    left: 2.4vw;
-    top: 2vh;
-  }
 }
 @media (max-height: 490px) {
   .turntable {
     font-size: 11px;
   }
-  .rotate-hint {
-    display: none;
+}
+/* Wardrobe shares the studio's drag, zoom and preview controls. */
+.showroom .open-looks {
+  position: absolute;
+  top: 3.6vh;
+  left: 52vw;
+  font-size: clamp(12px, 1.7vw, 16px);
+  border-radius: 20px;
+  background: #0a1a39ee;
+  color: var(--ice);
+  border-color: #70f9ff99;
+}
+.showroom .open-looks:hover {
+  background: var(--ice);
+  color: #071531;
+}
+.showroom [hidden] {
+  display: none !important;
+}
+.showroom .wardrobe {
+  padding: clamp(12px, 2.1vw, 26px);
+  background: linear-gradient(145deg, #10264efa, #051023fa);
+  box-shadow: 0 12px 45px #06163a55;
+  border-top-color: var(--ice);
+  font-size: clamp(15px, 2.25vh, 20px);
+}
+.wardrobe-title,
+.wardrobe-title > div,
+.choice > div,
+.wardrobe-actions {
+  display: flex;
+  gap: 0.5em;
+  align-items: center;
+}
+.wardrobe-title,
+.choice > div {
+  justify-content: space-between;
+}
+.wardrobe-title b {
+  font-size: 1.45em;
+}
+.wardrobe-title span {
+  color: var(--ice);
+}
+.wardrobe-title svg {
+  width: 1.35em;
+  height: 1.35em;
+}
+.wardrobe-title > div svg {
+  color: var(--gold);
+}
+.choice {
+  margin: 0.86em 0;
+}
+.choice > div:first-child {
+  margin-bottom: 0.34em;
+  color: #d4e5ff;
+}
+.choice span {
+  color: var(--ice);
+  font-size: 0.92em;
+}
+.styles button,
+.wardrobe-actions button {
+  min-height: 2.32em;
+  flex: 1;
+  background: #203d65;
+  border: 1px solid #6298c877;
+  border-radius: 0.44em;
+  font-size: 0.95em;
+  white-space: nowrap;
+  padding: 0.2em;
+}
+.styles button[aria-pressed="true"] {
+  color: #091d39;
+  background: var(--ice);
+}
+.swatches button {
+  width: min(11.9%, 2.32em);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  border: 2px solid #fff4;
+  background: var(--tone, #152949);
+}
+.swatches button svg {
+  color: white;
+  filter: drop-shadow(0 1px 2px #011029);
+  stroke-width: 3;
+}
+.swatches button[aria-pressed="true"] {
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
+}
+.wardrobe-actions {
+  border-top: 1px solid #ffffff29;
+  padding-top: 0.84em;
+  margin-top: 1.05em;
+}
+.wardrobe-actions button[data-a="look-save"] {
+  flex: 1.55;
+  background: var(--gold);
+  color: #071530;
+}
+.wardrobe button:hover,
+.wardrobe button:focus-visible {
+  border-color: white;
+  filter: brightness(1.15);
+}
+.look-feedback {
+  color: #ffcca0;
+}
+@media (max-aspect-ratio: 1/1) {
+  .showroom .open-looks {
+    left: 2.4vw;
+    top: 2vh;
+  }
+  .wardrobe-actions {
+    position: sticky;
+    bottom: 0;
+    background: #081631fa;
+  }
+}
+@media (max-height: 520px), (max-aspect-ratio: 1/1) {
+  .showroom .wardrobe {
+    padding: 9px 13px;
+    font-size: clamp(13px, 3.55vh, 15px);
+  }
+  .choice {
+    margin: 0.49em 0;
+  }
+  .choice > div {
+    gap: 0.32em;
+  }
+  .choice > div:first-child {
+    margin-bottom: 0.22em;
+  }
+  .wardrobe-actions {
+    margin-top: 0.62em;
+    padding-top: 0.57em;
+  }
+  .styles button {
+    font-size: 0.94em;
+    min-height: 2.09em;
+  }
+  .wardrobe-title b {
+    font-size: 1.18em;
   }
 }

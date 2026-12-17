@@ -77,7 +77,7 @@ export function studioPhoto(g: Game, modal: HTMLElement, exit: () => void) {
     clear();
     const key = get("pose").value;
     if (key) {
-      stand = new Fighter(p.id, false, false, p.job, p.gear);
+      stand = new Fighter(p.id, false, false, p.job, p.gear, p.look);
       stand.p.copy(p.p);
       stand.root.quaternion.copy(p.root.quaternion);
       stand.setForm(p.form);

@@ -11,6 +11,12 @@ with sync_playwright() as pw:
     page.on("console",lambda m:errors.append(m.text[:550]) if m.type=="error" else None)
     page.goto(os.getenv("DEV_URL","http://localhost:5173/"))
     setup(page)
+    if os.getenv("BODY"):
+        page.evaluate("""async body=>{
+          const {cfg}=await import('/src/save/profile.ts');
+          const {appearance}=await import('/src/save/appearance.ts');
+          for(let id=0;id<10;id++)cfg.looks[id]=appearance(id,{body,coat:2,hair:3});
+        }""",os.environ["BODY"])
     rows=page.evaluate("""async()=>{
       const rows=[];
       window.capture=async(foe,distance)=>{

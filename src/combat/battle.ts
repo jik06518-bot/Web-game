@@ -903,7 +903,11 @@ export class Battle {
               ? 0.94
               : (p.action === "finish" ? 0.765 : 0.8) +
                 (e.id === 5 || e.id === 4 || e.id === 6 ? 0.1 : 0);
-          const speed = Math.min(23, Math.max(0, ahead - gap) / (frames * dt));
+          const reach = p.rig === 2 ? 0.042 : 0;
+          const speed = Math.min(
+            23,
+            Math.max(0, ahead - gap + reach) / (frames * dt),
+          );
           p.v.x = facing.x * speed;
           p.v.z = facing.z * speed;
         }

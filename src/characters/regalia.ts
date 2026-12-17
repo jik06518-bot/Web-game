@@ -7,9 +7,9 @@ export class Regalia {
   private pieces: T.Mesh<T.BufferGeometry, T.MeshStandardMaterial>[] = [];
   private wind = 0;
   constructor(
-    head: T.Object3D,
     neck: T.Object3D,
-    private id = 7,
+    private id: number,
+    fabric: number,
   ) {
     const make = (
       parent: T.Object3D,
@@ -31,19 +31,6 @@ export class Regalia {
       this.pieces.push(mesh);
       return mesh;
     };
-    if (id === 7) {
-      const hat = new T.Group();
-      head.add(hat);
-      hat.rotation.set(0.08, 0, -0.12);
-      const drum = (top: number, bottom: number, h: number) =>
-        new T.CylinderGeometry(top, bottom, h, 32);
-      make(hat, drum(0.203, 0.208, 0.012), 0.166, 0x231733);
-      make(hat, drum(0.209, 0.209, 0.004), 0.163, 0xffcb72);
-      make(hat, drum(0.11, 0.128, 0.112), 0.224, 0x231733);
-      make(hat, drum(0.128, 0.131, 0.035), 0.193, 0x8155d4);
-      make(hat, new T.OctahedronGeometry(0.029), 0.194, 0xffd078).position.z =
-        -0.131;
-    }
     const cape = make(neck, this.fabric, 0, 0x523186);
     cape.frustumCulled = false;
     const panel = document.createElement("canvas");
@@ -51,15 +38,28 @@ export class Regalia {
     panel.height = 512;
     const brush = panel.getContext("2d")!;
     const dye = brush.createLinearGradient(0, 0, 0, 512);
-    dye.addColorStop(0, id === 6 ? "#651436" : "#211038");
-    dye.addColorStop(
-      0.44,
-      id === 6 ? "#be1035" : id === 3 ? "#4e2697" : "#6034a6",
-    );
-    dye.addColorStop(
-      1,
-      id === 6 ? "#ee3950" : id === 3 ? "#9568ff" : "#7248bf",
-    );
+    if (fabric) {
+      for (const [stop, amount] of [
+        [0, 0.09],
+        [0.44, 0.52],
+        [1, 1],
+      ]) {
+        dye.addColorStop(
+          stop,
+          new T.Color(fabric).multiplyScalar(amount).getStyle(),
+        );
+      }
+    } else {
+      dye.addColorStop(0, id === 6 ? "#651436" : "#211038");
+      dye.addColorStop(
+        0.44,
+        id === 6 ? "#be1035" : id === 3 ? "#4e2697" : "#6034a6",
+      );
+      dye.addColorStop(
+        1,
+        id === 6 ? "#ee3950" : id === 3 ? "#9568ff" : "#7248bf",
+      );
+    }
     brush.fillStyle = dye;
     brush.fillRect(0, 0, 256, 512);
     brush.strokeStyle = "#ffcc71";

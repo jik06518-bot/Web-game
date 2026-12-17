@@ -29,7 +29,14 @@ self.addEventListener("activate",event=>event.waitUntil((async()=>{
 })()))
 self.addEventListener("fetch",event=>{
  if(event.request.method!=="GET")return
- const url=event.request.url===self.registration.scope?new URL("index.html",self.registration.scope).href:event.request.url
+ const request=new URL(event.request.url)
+ // A release link can have a version query to bypass the previous worker.
+ // Cache just this scope's own entry page under the same canonical URL.
+ if(event.request.mode==="navigate"){
+   request.search=""
+   if(request.href===self.registration.scope)request.pathname+="index.html"
+ }
+ const url=request.href
  if(files.includes(url))event.respondWith(caches.open(name).then(async c=>(await c.match(url))||fetch(event.request)))
 })
 `,

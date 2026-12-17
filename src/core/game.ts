@@ -1,3 +1,5 @@
+import { playerLook } from "../save/profile";
+import { rigFor, type Look } from "../save/appearance";
 import { aimPunch } from "../animation/hands";
 import { Showcase } from "../animation/showcase";
 import { gearName } from "../config/skills";
@@ -106,7 +108,7 @@ export class Game {
     this.quality = new Quality(this.renderer, this.camera.cam);
     window.addEventListener("resize", () => {
       this.quality.resize(this.show);
-      if (this.show) this.studio.frame(this.p.id);
+      if (this.show) this.studio.frame(this.p.rig);
     });
     this.renderer.setAnimationLoop(this.frame);
   }
@@ -149,30 +151,36 @@ export class Game {
     if (!this.show) return;
     const a = this.p;
     this.studio.full = true;
-    this.studio.compose(a.id);
+    this.studio.compose(a.rig);
     a.p.setScalar(0);
     a.ground = true;
     this.display = new Showcase(a, this.effects, air);
   }
-  async preview() {
+  async preview(look: Look = playerLook(cfg.character), editing = false) {
+    // Load before removing the preview so a failed download leaves a usable view.
+    await fightersReady(rigFor(cfg.character, look.body));
+    const previousAngle = this.studio.angle;
     this.stop();
-    await fightersReady(cfg.character);
     this.renderer.shadowMap.enabled = false;
     this.show = true;
     this.active = true;
     this.time = 0;
     this.last = performance.now();
     this.quality.resize(true);
-    this.p = new Fighter(cfg.character, false, false, cfg.job, cfg.gear);
+    this.p = new Fighter(cfg.character, false, false, cfg.job, cfg.gear, look);
     this.studio.add(this.p.root, this.effects.root);
     this.clock.reset();
-    this.p.root.rotation.y = this.studio.angle = isHumanoid(this.p.id)
-      ? 0.14
-      : -0.31;
+    this.p.root.rotation.y = this.studio.angle = editing
+      ? previousAngle
+      : isHumanoid(this.p.rig)
+        ? 0.14
+        : -0.31;
     this.studio.actionFrame = 0;
-    this.studio.full = [3, 4, 5, 6].includes(this.p.id);
+    this.studio.hat = look.body === "robot" ? 0 : look.hat;
+    if (!editing)
+      this.studio.full = [3, 4, 5, 6].includes(this.p.id) || look.hat === 3;
     pose(this.p, 0, 1);
-    this.studio.frame(this.p.id);
+    this.studio.frame(this.p.rig);
   }
   spawn() {
     const m = this.mode;
@@ -204,6 +212,8 @@ export class Game {
   }
   async start(mode: number, arrival?: T.Vector3) {
     void prepareFoley();
+    const role = mode === 9 ? 7 : cfg.character;
+    const look = playerLook(role);
     const ward = mode >= 9;
     const winter = mode >= 2 && mode <= 8 && cfg.arena === 3;
     const regionKey = winter
@@ -231,7 +241,7 @@ export class Game {
           : ward
             ? import("../world/ward").then((m) => m.buildWard)
             : import("../world/bay").then((m) => m.buildBay),
-      fightersReady(mode === 9 ? 7 : cfg.character, ...actors),
+      fightersReady(rigFor(role, look.body), ...actors),
       ward || winter ? import("../engine/physics") : undefined,
       mode === 9 ? import("../missions/silver") : undefined,
       prepareSky(),
@@ -315,11 +325,12 @@ export class Game {
             : 0;
     this.hud.winter = winter;
     const p = (this.p = new Fighter(
-      mode === 9 ? 7 : cfg.character,
+      role,
       false,
       false,
       mode === 9 ? 6 : cfg.job,
       mode === 9 ? 1 : cfg.gear,
+      look,
     ));
     p.p.copy(arenaSite(this.area));
     p.p.z += ward ? 13 : 8;
@@ -929,7 +940,7 @@ export class Game {
         this.time += step;
         this.effects.tick(step);
         if (this.display?.step(step)) this.display = undefined;
-        this.studio.followAction(this.p.id, !!this.display, step);
+        this.studio.followAction(this.p.rig, !!this.display, step);
         pose(this.p, this.time, step);
       });
       this.renderer.render(this.studio, this.studio.camera);

@@ -2,7 +2,13 @@ import * as T from "three";
 
 // Bind each plate to its actual joint. All trim, stones and metal share one draw
 // and the source skin's bone texture. Coordinates are metres in VRoid T-pose.
-export function costume(id: number, skin: T.SkinnedMesh) {
+export function costume(
+  id: number,
+  skin: T.SkinnedMesh,
+  hat: number,
+  fabric: number,
+  rig: number,
+) {
   const p: number[] = [],
     colors: number[] = [],
     joints: number[] = [],
@@ -30,8 +36,31 @@ export function costume(id: number, skin: T.SkinnedMesh) {
     if (joint < 0) throw new Error("Unknown costume joint " + bone);
     transform.copy(skeleton.boneInverses[joint]).invert();
     geometry.rotateX(tilt).rotateZ(roll).translate(x, y, z);
+    if (bone === "C_Head" && (hat === 3 || hat === 7)) {
+      // Fit the crown to the hair envelope in head-local space. Keep the
+      // original brim tilt, the wizard feathers and the top-hat badge together.
+      const width = [1.09, 1, 1.22, 1.09, 1, 1.2, 1.09, 1, 1.09, 1][rig];
+      const lift = [0.009, 0, 0.022, 0.014, 0, 0.033, 0.019, 0, 0.013, 0][rig];
+      const scale = hat === 7 ? width : 1 + (width - 1) * 0.52;
+      geometry.scale(scale, 1, scale).translate(0, lift, 0);
+    }
     const pos = geometry.getAttribute("position");
     c.set(color);
+    if (
+      fabric &&
+      [
+        indigo,
+        0x231733,
+        0x8155d4,
+        0x36235d,
+        0x7245ba,
+        0x283151,
+        0xef5525,
+      ].includes(color)
+    ) {
+      const value = c.getHSL({ h: 0, s: 0, l: 0 }).l;
+      c.set(fabric).multiplyScalar(Math.min(1, value * 2.15));
+    }
     for (let i = 0; i < (geometry.index?.count ?? pos.count); i++) {
       v.fromBufferAttribute(pos, geometry.index?.getX(i) ?? i).applyMatrix4(
         transform,
@@ -88,11 +117,13 @@ export function costume(id: number, skin: T.SkinnedMesh) {
   }
   const head = "C_Head",
     chest = "C_UpperChest";
-  if (id === 3) {
+  const felt = 0x36235d,
+    lining = 0x7245ba,
+    stone = 0x4effe4;
+  const iron = 0x283151,
+    copper = 0xef5525;
+  if (hat === 3) {
     // Bent asymmetric felt crown, brass binding, moonstone and a pair of feathers.
-    const felt = 0x36235d,
-      lining = 0x7245ba,
-      stone = 0x4effe4;
     const rows = [
       [0.02, 0.162, 0],
       [0.382, 0.171, 0],
@@ -162,51 +193,11 @@ export function costume(id: number, skin: T.SkinnedMesh) {
         0.01,
         -s * 0.28,
       );
-      const upper = (s > 0 ? "R" : "L") + "_UpperArm";
-      drum(
-        upper,
-        lining,
-        0.087,
-        0.091,
-        0.074,
-        s * 0.048,
-        -0.014,
-        0,
-        1,
-        (-s * Math.PI) / 2,
-      );
-      drum(
-        upper,
-        gold,
-        0.092,
-        0.093,
-        0.013,
-        s * 0.088,
-        -0.014,
-        0,
-        1,
-        (-s * Math.PI) / 2,
-      );
     }
     facet(head, gold, 0, 0.242, -0.185, 0.046, 0.059, 0.018);
     facet(head, stone, 0, 0.242, -0.197, 0.029, 0.041, 0.015);
-    drum("C_Neck", felt, 0.09, 0.183, 0.073, 0, -0.024, -0.02, 0.81);
-    drum("C_Neck", gold, 0.179, 0.185, 0.01, 0, -0.06, -0.02, 0.81);
-    facet(chest, gold, 0, 0.035, -0.15, 0.045, 0.066, 0.02);
-    facet(chest, stone, 0, 0.035, -0.167, 0.026, 0.04, 0.018);
-  } else if (id === 6) {
-    // Sun court. A breastplate with a raised central keel, overlapping pauldrons,
-    // articulated cuffs and half greaves. The crest leaves the face open.
-    drum(chest, indigo, 0.161, 0.175, 0.218, 0, -0.018, -0.014, 0.87);
-    drum(chest, pearl, 0.193, 0.144, 0.195, 0, -0.012, -0.033, 0.77);
-    drum(chest, gold, 0.149, 0.14, 0.016, 0, -0.108, -0.033, 0.78);
-    facet(chest, indigo, 0, -0.025, -0.17, 0.119, 0.118, 0.026);
-    facet(chest, gold, 0, -0.019, -0.191, 0.068, 0.103, 0.018);
-    facet(chest, pale, 0, -0.014, -0.203, 0.031, 0.064, 0.016);
-    drum("C_Neck", shadow, 0.115, 0.176, 0.054, 0, -0.023, -0.018, 0.86);
-    drum("C_Neck", gold, 0.126, 0.146, 0.014, 0, -0.011, -0.018, 0.88);
+  } else if (hat === 6) {
     for (const s of [-1, 1]) {
-      const side = s > 0 ? "R_" : "L_";
       facet(
         head,
         gold,
@@ -242,6 +233,89 @@ export function costume(id: number, skin: T.SkinnedMesh) {
       );
       facet(head, indigo, s * 0.111, 0.043, -0.07, 0.029, 0.042, 0.04);
       facet(head, 0x66faff, s * 0.119, 0.049, -0.101, 0.017, 0.021, 0.011);
+    }
+  } else if (hat === 5) {
+    for (const s of [-1, 1]) {
+      facet(head, iron, s * 0.098, 0.029, 0.003, 0.029, 0.054, 0.035);
+      facet(head, copper, s * 0.12, 0.029, 0.003, 0.011, 0.035, 0.023);
+    }
+  } else if (hat === 7) {
+    // The investigator's tilted hat now shares the same skin and draw as the coat.
+    const tip = new T.Matrix4().makeRotationFromEuler(
+      new T.Euler(0.08, 0, -0.12),
+    );
+    for (const [top, bottom, h, y, tint] of [
+      [0.203, 0.208, 0.012, 0.166, 0x231733],
+      [0.209, 0.209, 0.004, 0.163, 0xffcb72],
+      [0.11, 0.128, 0.112, 0.224, 0x231733],
+      [0.128, 0.131, 0.035, 0.193, 0x8155d4],
+    ])
+      piece(
+        head,
+        new T.CylinderGeometry(top, bottom, h, 32)
+          .translate(0, y, 0)
+          .applyMatrix4(tip),
+        tint,
+        0,
+        0,
+        0,
+      );
+    piece(
+      head,
+      new T.OctahedronGeometry(0.029)
+        .translate(0, 0.194, -0.131)
+        .applyMatrix4(tip),
+      0xffd078,
+      0,
+      0,
+      0,
+    );
+  }
+  if (id === 3) {
+    for (const s of [-1, 1]) {
+      const upper = (s > 0 ? "R" : "L") + "_UpperArm";
+      drum(
+        upper,
+        lining,
+        0.087,
+        0.091,
+        0.074,
+        s * 0.048,
+        -0.014,
+        0,
+        1,
+        (-s * Math.PI) / 2,
+      );
+      drum(
+        upper,
+        gold,
+        0.092,
+        0.093,
+        0.013,
+        s * 0.088,
+        -0.014,
+        0,
+        1,
+        (-s * Math.PI) / 2,
+      );
+    }
+    drum("C_Neck", felt, 0.09, 0.183, 0.073, 0, -0.024, -0.02, 0.81);
+    drum("C_Neck", gold, 0.179, 0.185, 0.01, 0, -0.06, -0.02, 0.81);
+    facet(chest, gold, 0, 0.035, -0.15, 0.045, 0.066, 0.02);
+    facet(chest, stone, 0, 0.035, -0.167, 0.026, 0.04, 0.018);
+  } else if (id === 6) {
+    // Sun court. A breastplate with a raised central keel, overlapping pauldrons,
+    // articulated cuffs and half greaves. The crest leaves the face open.
+    drum(chest, indigo, 0.161, 0.175, 0.218, 0, -0.018, -0.014, 0.87);
+    drum(chest, pearl, 0.193, 0.144, 0.195, 0, -0.012, -0.033, 0.77);
+    drum(chest, gold, 0.149, 0.14, 0.016, 0, -0.108, -0.033, 0.78);
+    facet(chest, indigo, 0, -0.025, -0.17, 0.119, 0.118, 0.026);
+    facet(chest, gold, 0, -0.019, -0.191, 0.068, 0.103, 0.018);
+    facet(chest, pale, 0, -0.014, -0.203, 0.031, 0.064, 0.016);
+    drum("C_Neck", shadow, 0.115, 0.176, 0.054, 0, -0.023, -0.018, 0.86);
+    drum("C_Neck", gold, 0.126, 0.146, 0.014, 0, -0.011, -0.018, 0.88);
+    for (const s of [-1, 1]) {
+      const side = s > 0 ? "R_" : "L_";
       const arm = side + "UpperArm",
         wrist = side + "LowerArm",
         shin = side + "LowerLeg";
@@ -306,17 +380,13 @@ export function costume(id: number, skin: T.SkinnedMesh) {
       facet(shin, pearl, -s * 0.008, -0.18, -0.066, 0.076, 0.21, 0.043);
       facet(shin, gold, 0, -0.029, -0.081, 0.042, 0.074, 0.018);
     }
-  } else {
+  } else if (id === 5) {
     // Furnace team. Copper forearm guards, rank bands and a padded collar.
-    const iron = 0x283151,
-      copper = 0xef5525;
     drum("C_Neck", iron, 0.128, 0.182, 0.106, 0, -0.017, -0.018, 0.85);
     drum("C_Neck", copper, 0.128, 0.136, 0.018, 0, 0.031, -0.018, 0.85);
     for (const s of [-1, 1]) {
       const side = s > 0 ? "R_" : "L_",
         wrist = side + "LowerArm";
-      facet(head, iron, s * 0.098, 0.029, 0.003, 0.029, 0.054, 0.035);
-      facet(head, copper, s * 0.12, 0.029, 0.003, 0.011, 0.035, 0.023);
       drum(
         side + "UpperArm",
         iron,

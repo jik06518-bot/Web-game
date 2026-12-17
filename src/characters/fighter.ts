@@ -1,3 +1,4 @@
+import { appearance, rigFor, type Look } from "../save/appearance";
 import { motionReady } from "../animation/library";
 import { Footwork } from "../animation/footwork";
 import type { Wall } from "../physics/parkour";
@@ -43,6 +44,7 @@ export class Fighter {
   roaming = false;
   hover = 0;
   readonly bodyScale: number;
+  readonly rig: number;
   root = new T.Group();
   p = this.root.position;
   v = new T.Vector3();
@@ -94,13 +96,15 @@ export class Fighter {
     public boss = false,
     job = 0,
     gear = 0,
+    readonly look: Look = appearance(id),
   ) {
+    const rig = (this.rig = rigFor(id, look.body));
     this.bodyScale = [
       1.16, 1.21, 1.16, 1.12, 1.09, 1.16, 1.16, 1.19, 1.14, 1.15,
-    ][id];
+    ][rig];
     this.job = job;
     this.gear = gear;
-    if (isHumanoid(id)) {
+    if (isHumanoid(rig)) {
       for (const name of [
         "Hips",
         "Head",
@@ -111,8 +115,8 @@ export class Fighter {
         ]),
       ])
         this.bones[name] = new T.Object3D();
-      this.avatar = new Avatar(this, models[id].scene);
-    } else this.avatar = new Companion(this, models[id]);
+      this.avatar = new Avatar(this, models[rig].scene);
+    } else this.avatar = new Companion(this, models[rig]);
     this.root.traverse((o) => {
       if (o instanceof T.Mesh && o.material.side !== T.BackSide)
         o.castShadow = true;

@@ -1,4 +1,5 @@
 import {
+  Palette,
   Swords,
   Compass,
   Trophy,
@@ -52,6 +53,7 @@ import {
   ScanLine,
 } from "lucide";
 const icons = {
+  Palette,
   Swords,
   Compass,
   Trophy,

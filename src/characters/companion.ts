@@ -1,3 +1,4 @@
+import { fabrics, pigments } from "../save/appearance";
 import * as T from "three";
 import { clone } from "three/examples/jsm/utils/SkeletonUtils.js";
 import type { GLTF } from "three/examples/jsm/loaders/GLTFLoader.js";
@@ -33,14 +34,23 @@ export class Companion {
       o.material.onBeforeCompile = (
         shader: T.WebGLProgramParametersWithUniforms,
       ) => {
-        shader.fragmentShader = shader.fragmentShader.replace(
-          "#include <opaque_fragment>",
-          `
+        shader.uniforms.shellColor = {
+          value: new T.Color(fabrics[a.look.coat]),
+        };
+        shader.fragmentShader =
+          "uniform vec3 shellColor;\n" +
+          shader.fragmentShader.replace(
+            "#include <opaque_fragment>",
+            `
           vec3 paint=outgoingLight;
           float teal=smoothstep(.004,.075,paint.g-paint.r);
           float orange=smoothstep(.008,.18,paint.r-paint.g);
           outgoingLight=mix(paint*vec3(.71,.97,1.27),vec3(.011,.104,.35)+vec3(.02,.48,.82)*paint.g,teal);
           outgoingLight=mix(outgoingLight,vec3(.4,.142,.006)+paint*vec3(1.2,.84,.36),orange);
+          if(length(shellColor)>.001){
+             float bright=dot(paint,vec3(.29,.58,.13));
+             outgoingLight=mix(outgoingLight,shellColor*(.23+bright*1.1),max(teal,orange*.6));
+          }
           float facing=max(0.,dot(normal,normalize(vViewPosition)));
           float key=dot(normal,normalize(vec3(.64,.72,.48)));
           vec3 tone=mix(vec3(.59,.68,.94),vec3(1.11,1.05,1.),smoothstep(.0,.04,key));
@@ -49,7 +59,7 @@ export class Companion {
           outgoingLight*=.35+.65*smoothstep(.02,.13,facing);
           #include <opaque_fragment>
         `,
-        );
+          );
       };
       this.meshes.push(o);
     });
@@ -145,7 +155,11 @@ export class Companion {
           .set(a.color)
           .multiplyScalar(a.flash * 5 + a.form * 0.033);
     this.lens.material.color.set(
-      a.form ? a.color : a.strike ? 0xff4466 : 0x56ffff,
+      a.form
+        ? a.color
+        : a.strike
+          ? 0xff4466
+          : pigments[a.look.hair] || 0x56ffff,
     );
     this.lens.scale.y = 0.79 + 0.14 * Math.sin(_time * 3.7);
     this.kit.update(dt);

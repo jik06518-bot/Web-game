@@ -30,7 +30,12 @@ with ThreadingHTTPServer(('127.0.0.1',0),Single) as http, sync_playwright() as p
         hit('model-'+str(i))
         p.locator('[data-a="model-'+str(i)+'"][aria-pressed=true]').wait_for()
         p.evaluate("()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(()=>done(true))))")
-    hit('model-6');hit('job-6');hit('select')
+    hit('model-6');hit('job-6');hit('wardrobe')
+    for key in ['body-female','coat-2','hat-7']:
+        hit('look-'+key)
+        p.locator('[data-a="look-'+key+'"][aria-pressed=true]').wait_for()
+    hit('look-save');hit('select')
+    assert p.evaluate("JSON.parse(localStorage['astral-break-v1']).looks[6].body")=='female'
     hit('campaign')
     p.wait_for_function("document.querySelector('#name')?.textContent.includes('رکس')")
     p.locator('[data-k=KeyJ]').tap()
