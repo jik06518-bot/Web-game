@@ -1,8 +1,8 @@
-# ادامهٔ سریع Astral Break | ایستگاه ۲۴
+# ادامهٔ سریع Astral Break | ایستگاه ۲۴٫۱
 
 شاخهٔ کاری روی گیت‌هاب `astral-05` است. در محیط ابری قبلی `work` به همین شاخه فرستاده می‌شد. `main` قدیمی‌تر است. ابتدا `git status -sb` و `git log -2 --oneline` را ببین. اگر از main شروع کردی، تغییرات کاربر را حفظ کن و از آخرین commit شاخهٔ astral-05 ادامه بده. هرگز reset یا force-push نکن.
 
-خروجی‌های HTML و ZIP نسخهٔ ۰٫۵٫۰ مرحلهٔ ۲۴ در release هستند. پیشرفت قبلی شامل سه خودروی Strada از مرحلهٔ ۱۹، راه رفتن و دویدن واقعی از ردیف ۹۱ در پیوست و مهارت، صداهای Kenney و اصلاح ده قدرت X است. کلیپ بخش ۲۰ قبل از آخرین تنظیم حرکت لگن و مچ در مرحلهٔ ۲۱ است. در گشت آزاد C همراه WASD قدم می‌زند. حالت‌های عادی W و Shift دست‌نخورده‌اند. برای حرکت دوباره تحقیق نکن. منبع در `scripts/motion.mjs`، خواندن کلیپ‌ها در `src/animation/library.ts`، تماس کفش در `footwork.ts` و نوا در `src/characters/companion.ts` است. تست‌های walk، motion، soles، foley و heroes را داریم. سرعت‌های حرکت را حفظ کن.
+خروجی‌های HTML و ZIP نسخهٔ ۰٫۵٫۱ مرحلهٔ ۲۴٫۱ در release هستند. پیشرفت قبلی شامل سه خودروی Strada از مرحلهٔ ۱۹، راه رفتن و دویدن واقعی از ردیف ۹۱ در پیوست و مهارت، صداهای Kenney و اصلاح ده قدرت X است. کلیپ بخش ۲۰ قبل از آخرین تنظیم حرکت لگن و مچ در مرحلهٔ ۲۱ است. در گشت آزاد C همراه WASD قدم می‌زند. حالت‌های عادی W و Shift دست‌نخورده‌اند. برای حرکت دوباره تحقیق نکن. منبع در `scripts/motion.mjs`، خواندن کلیپ‌ها در `src/animation/library.ts`، تماس کفش در `footwork.ts` و نوا در `src/characters/companion.ts` است. تست‌های walk، motion، soles، foley و heroes را داریم. سرعت‌های حرکت را حفظ کن.
 
 ## آخرین تغییرات
 
@@ -11,6 +11,8 @@
 ۲۳ در `8bde2c2` • دژ سپید در حالت‌های ۲ تا ۸ با `cfg.arena=3`. نقشهٔ Kenney و جزیره و کوه‌های Strada در `public/assets/frost.bin` ذخیره شده‌اند. برای ساخت عادی دانلود نکن. فقط برای تغییر منبع، ورودی‌ها و مجوز و هش در `ASSET_MANIFEST.json` و سپس `npm run frost`. پیاده‌سازی در `src/world/frost.ts` و `src/physics/{map,parkour}.ts` و `src/engine/physics.ts`. آزمون `python3 tests/frost.py` و `ARENA=3 python3 tests/practice.py`. قلعه پس‌زمینه است. مرزهای گشت شهری تغییر نکرده‌اند.
 
 ۲۴ • [نسخهٔ آنلاین](https://jik06518-bot.github.io/Web-game/?v=0.5.0) روی `gh-pages` در `7f35574` است. کاربر جایگزینی سایت را برای این نسخه تأیید کرد. منبع روی `astral-05` است. از `src/save/appearance.ts`، `src/ui/wardrobe.ts` و `src/main.ts` شروع کن. `Fighter.id` نقش است و `Fighter.rig` اسکلت. `playerLook(id)` فقط برای بازیکن و عکس او استفاده می‌شود. رنگ‌ها و کلاه در Avatar، atelier، Mantle و Regalia و برای ربات در Companion اعمال می‌شوند. ۹ مدل VRoid و George آماده‌اند. برای ظاهر جدید نیازی به بازسازی GLB نبود. فرمان‌های `BODY=female python3 tests/poses.py` و `BODY=male python3 tests/finishers.py` با هر دو مقدار اجرا شوند. مسیر واقعی رابط با `GAME_URL=http://127.0.0.1:4210/ python3 tests/wardrobe.py` پوشش داده می‌شود.
+
+۲۴٫۱ • اصلاح بارگیری شخصیت و ارتقای کش در شاخهٔ منبع. برای بازآزمایی، tests/recovery.py و OLD_DIST به پوشهٔ dist استخراج‌شده از ZIP وب نسخهٔ قدیمی برای tests/offline_update.py. سایت جدید باید play.html را نیز داشته باشد.
 
 ## مرحلهٔ ۲۵
 

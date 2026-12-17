@@ -1,5 +1,5 @@
 {
-  "version": "0.5.0",
+  "version": "0.5.1",
   "assets": [
     {
       "files": [
@@ -533,6 +533,14 @@
       ],
       "source": "Per-role appearance mapping, local save and wardrobe controls using existing project rigs and lucide icons.",
       "version": "0.5.0",
+      "license": "First-party project code and graphics"
+    },
+    {
+      "files": [
+        "src/engine/loading.ts"
+      ],
+      "source": "Astral Break model and motion loading errors",
+      "version": "0.5.1",
       "license": "First-party project code and graphics"
     }
   ]

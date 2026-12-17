@@ -1,8 +1,8 @@
 import { DirectionalLight, InstancedMesh, Mesh, Points, Texture } from "three";
 import { Material } from "three";
-import type { BufferGeometry, Scene } from "three";
+import type { BufferGeometry, Object3D } from "three";
 
-export function disposeRegion(region: Scene) {
+export function disposeRegion(region: Object3D) {
   region.removeFromParent();
   const materials = new Set<Material>();
   const geometry = new Set<BufferGeometry>();

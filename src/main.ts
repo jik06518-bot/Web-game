@@ -1,6 +1,7 @@
+import { LoadFailure } from "./engine/loading";
 import { gearName, skill } from "./config/skills";
 import { trait } from "./characters/traits";
-import { jobs, startGear } from "./config/kit";
+import { jobs, gear, startGear } from "./config/kit";
 import "@fontsource/anton/latin-400.css";
 import "@fontsource/barlow-condensed/latin-700.css";
 import "@fontsource/barlow-condensed/latin-700-italic.css";
@@ -30,7 +31,20 @@ let game: Game | undefined,
   mode = 0,
   busy = false,
   previous = "home",
-  showing = false;
+  showing = false,
+  retryAction = "characters";
+
+// Repair only invalid selection fields from previous versions. Keep progress,
+// unlocked items and every valid appearance, including non-default equipment.
+function validIndex(value: number, size: number) {
+  return Number.isInteger(value) && value >= 0 && value < size;
+}
+if (!validIndex(cfg.character, roster.length)) cfg.character = 0;
+if (!validIndex(cfg.foe, roster.length)) cfg.foe = 1;
+if (!validIndex(cfg.job, jobs().length)) cfg.job = defaultJobs[cfg.character];
+if (!validIndex(cfg.gear, gear().length)) cfg.gear = startGear[cfg.job];
+if (!validIndex(cfg.arena, areas().length)) cfg.arena = 0;
+if (!validIndex(cfg.quality, 6)) cfg.quality = 5;
 document.querySelector("#dust")!.innerHTML = Array.from(
   { length: 35 },
   () =>
@@ -73,7 +87,7 @@ function home() {
  ${row("roam", "Compass", t("Free Roam", "گشت آزاد شهر"))}
  ${row("modes", "LayoutGrid", t("Game Modes", "حالت‌های بازی"))}
  ${row("characters", "UserRound", t("Characters", "شخصیت‌ها"))}
- </nav></div><footer>${btn("controls", "Gamepad2", t("Controls", "راهنمای بازی"))}<b></b>${btn("credits", "Info", t("Credits", "سازندگان"))}<small dir="ltr">V 0.5.0 &nbsp; <em></em></small></footer>`;
+ </nav></div><footer>${btn("controls", "Gamepad2", t("Controls", "راهنمای بازی"))}<b></b>${btn("credits", "Info", t("Credits", "سازندگان"))}<small dir="ltr">V 0.5.1 &nbsp; <em></em></small></footer>`;
 }
 async function engine() {
   if (!game) {
@@ -246,10 +260,72 @@ function titleFor(id: number) {
     { body } = playerLook(id);
   return t(r[2], r[3]) + (body === "robot" ? "" : " · " + bodyName(body));
 }
+function loadError(error: unknown, preview: boolean) {
+  const kind = error instanceof LoadFailure ? error.kind : "other";
+  const message =
+    kind === "graphics"
+      ? t(
+          "WebGL 2 could not start. Close other graphics-heavy tabs and reload.",
+          "WebGL 2 راه‌اندازی نشد. تب‌های سنگین دیگر را ببند و بازی را دوباره بارگذاری کن.",
+        )
+      : kind === "character"
+        ? t(
+            "The fighter model didn’t load. Retry or pick another fighter.",
+            "مدل مبارز بارگذاری نشد. دوباره تلاش کن یا مبارز دیگری انتخاب کن.",
+          )
+        : kind === "motion"
+          ? t(
+              "The animation file didn’t load. Check the connection and retry.",
+              "فایل حرکات بارگذاری نشد. اتصال را بررسی کن و دوباره تلاش کن.",
+            )
+          : t(
+              "The game didn’t finish loading. Retry or reload for the latest version.",
+              "بارگذاری بازی کامل نشد. دوباره تلاش کن یا صفحه را برای دریافت نسخهٔ تازه بارگذاری کن.",
+            );
+  const recovery =
+    kind === "character" || (preview && kind === "other")
+      ? row(
+          "choose-model",
+          "Users",
+          t("Choose another fighter", "انتخاب مبارز دیگر"),
+        )
+      : "";
+  page = "error";
+  dialog(
+    t("Unable to load", "بارگذاری ناموفق"),
+    "<p>" +
+      message +
+      "</p>" +
+      row("retry-load", "RotateCcw", t("Retry", "تلاش دوباره"), true) +
+      recovery +
+      row("reload", "Globe", t("Reload game", "بارگذاری دوبارهٔ بازی")),
+  );
+}
 async function action(a: string) {
   if (busy) return;
   audio();
   fx("ui");
+  if (a === "reload") {
+    location.reload();
+    return;
+  }
+  if (a === "retry-load") a = retryAction;
+  if (a === "choose-model") {
+    dialog(
+      t("Choose a fighter", "انتخاب مبارز"),
+      '<div class="jobs models">' +
+        roster
+          .map((_, id) => `<button data-a="model-${id}">${names(id)}</button>`)
+          .join("") +
+        "</div>",
+    );
+    return;
+  }
+  if (a === "back" && page === "error" && showing && game?.show) {
+    modal.innerHTML = "";
+    page = "characters";
+    return;
+  }
   if (a === "photo" && game) {
     busy = true;
     try {
@@ -410,6 +486,8 @@ async function action(a: string) {
     cfg.done = false;
     a = "start";
   }
+  const lastPick = { character: cfg.character, job: cfg.job, gear: cfg.gear };
+  const requested = a;
   if (a.startsWith("model-")) {
     cfg.character = Number(a.slice(6));
     cfg.job = defaultJobs[cfg.character];
@@ -431,17 +509,16 @@ async function action(a: string) {
           "</h2></div>";
       const g = await engine();
       if (a === "characters" || a === "cycle") {
-        showing = true;
-        page = "characters";
         if (a === "cycle") {
           cfg.character = (cfg.character + 1) % roster.length;
           cfg.job = defaultJobs[cfg.character];
           cfg.gear = startGear[cfg.job];
         }
         document.body.className = "showroom";
-        ui.innerHTML = "";
-        modal.innerHTML = "";
         await g.preview();
+        showing = true;
+        page = "characters";
+        modal.innerHTML = "";
         ui.innerHTML = `<div class="select">${btn("home", "ArrowLeft", t("Back", "بازگشت"), "tool")}<h2>${names(cfg.character)}</h2><h3>${titleFor(cfg.character)}</h3>
 <div class="jobs models">${roster.map((r, i) => `<button data-a="model-${i}" aria-pressed="${cfg.character === i}">${isHumanoid(i) ? names(i) : t(r[2], r[3])}</button>`).join("")}</div><strong class="subtitle">${t("Class", "کلاس مبارزه")}</strong><div class="jobs">${jobs()
           .map(
@@ -467,16 +544,12 @@ async function action(a: string) {
       }
     } catch (err) {
       console.error(err);
-      page = "error";
-      dialog(
-        t("Unable to load", "بارگذاری ناموفق"),
-        "<p>" +
-          t(
-            "Check WebGL 2 support and reload the page.",
-            "پشتیبانی WebGL 2 را بررسی و صفحه را دوباره بارگیری کنید.",
-          ) +
-          "</p>",
-      );
+      // Never strand the menu on a failed model. Keep the last working
+      // preview and roll back the temporary selection, including its gear.
+      retryAction = requested;
+      const preview = a === "characters" || a === "cycle";
+      if (preview) Object.assign(cfg, lastPick);
+      loadError(err, preview);
     } finally {
       busy = false;
     }
@@ -561,7 +634,7 @@ if (
 ) {
   window.addEventListener("load", () =>
     navigator.serviceWorker
-      .register("./sw.js")
+      .register("./sw.js", { updateViaCache: "none" })
       .catch((error) => console.warn("Offline cache unavailable", error)),
   );
 }

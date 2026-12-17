@@ -1,3 +1,7 @@
+# 0.5.1
+
+- Recover from failed model loads without losing the previous fighter. Distinguish graphics, model and motion errors. Refresh the installed web build on reconnect.
+
 # 0.5.0
 
 - Pick a male or female model per role. Nova can also use its original robot chassis. Dye outfits and hair, swap headwear and preview skills before saving.

@@ -1,3 +1,4 @@
+import { LoadFailure } from "../engine/loading";
 import { playerLook } from "../save/profile";
 import { rigFor, type Look } from "../save/appearance";
 import { aimPunch } from "../animation/hands";
@@ -31,7 +32,7 @@ import { gear } from "../config/kit";
 import { Studio } from "../rendering/studio";
 import { Residents } from "../world/residents";
 import * as T from "three";
-import { Fighter, fightersReady } from "../characters/fighter";
+import { Fighter, fightersReady, trimModels } from "../characters/fighter";
 import type { buildBay } from "../world/bay";
 import { floor, arenaSite } from "../physics/map";
 import { pose } from "../animation/pose";
@@ -98,11 +99,14 @@ export class Game {
     private onPause: () => void,
     private onEnd: (r: { title: string; html: string }) => void,
   ) {
-    this.renderer = new T.WebGLRenderer({
-      canvas,
-      antialias: true,
-      powerPreference: "high-performance",
-    });
+    // A mobile GPU may reject multisampling while supporting WebGL 2.
+    const context =
+      canvas.getContext("webgl2", {
+        antialias: true,
+        powerPreference: "high-performance",
+      }) ?? canvas.getContext("webgl2", { antialias: false });
+    if (!context || context.isContextLost()) throw new LoadFailure("graphics");
+    this.renderer = new T.WebGLRenderer({ canvas, context });
     this.input = new Controls(canvas, this.pause);
     this.studio.bind(canvas, () => this.show);
     this.quality = new Quality(this.renderer, this.camera.cam);
@@ -160,14 +164,25 @@ export class Game {
     // Load before removing the preview so a failed download leaves a usable view.
     await fightersReady(rigFor(cfg.character, look.body));
     const previousAngle = this.studio.angle;
+    const previousRig = this.show ? this.p.rig : -1;
+    const next = new Fighter(
+      cfg.character,
+      false,
+      false,
+      cfg.job,
+      cfg.gear,
+      look,
+    );
+    pose(next, 0, 1);
     this.stop();
+    trimModels([next.rig, previousRig]);
     this.renderer.shadowMap.enabled = false;
     this.show = true;
     this.active = true;
     this.time = 0;
     this.last = performance.now();
     this.quality.resize(true);
-    this.p = new Fighter(cfg.character, false, false, cfg.job, cfg.gear, look);
+    this.p = next;
     this.studio.add(this.p.root, this.effects.root);
     this.clock.reset();
     this.p.root.rotation.y = this.studio.angle = editing
@@ -179,7 +194,6 @@ export class Game {
     this.studio.hat = look.body === "robot" ? 0 : look.hat;
     if (!editing)
       this.studio.full = [3, 4, 5, 6].includes(this.p.id) || look.hat === 3;
-    pose(this.p, 0, 1);
     this.studio.frame(this.p.rig);
   }
   spawn() {
@@ -290,6 +304,7 @@ export class Game {
       throw error;
     }
     this.stop();
+    trimModels([rigFor(role, look.body), ...actors]);
     if (replace) {
       if (this.region) disposeRegion(this.region);
       this.region = region;

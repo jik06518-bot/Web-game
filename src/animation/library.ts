@@ -1,3 +1,4 @@
+import { LoadFailure, readAsset } from "../engine/loading.ts";
 import { MathUtils as M, Quaternion, type Object3D } from "three";
 import type { Fighter } from "../characters/fighter";
 
@@ -29,14 +30,13 @@ type Library = ReturnType<typeof parseMotion>;
 let bank: Library;
 let pending: Promise<void> | undefined;
 export function motionReady() {
-  return (pending ??= fetch("./assets/actions.bin")
-    .then(async (r) => {
-      if (!r.ok) throw Error("Missing motion library");
-      bank = parseMotion(await r.arrayBuffer());
+  return (pending ??= readAsset("./assets/actions.bin", parseMotion)
+    .then((data) => {
+      bank = data;
     })
-    .catch((e) => {
+    .catch((error) => {
       pending = undefined;
-      throw e;
+      throw new LoadFailure("motion", error);
     }));
 }
 const qa = new Quaternion(),

@@ -1,3 +1,5 @@
+import { LoadFailure, readAsset } from "../engine/loading";
+import { disposeRegion } from "../engine/region";
 import { appearance, rigFor, type Look } from "../save/appearance";
 import { motionReady } from "../animation/library";
 import { Footwork } from "../animation/footwork";
@@ -29,12 +31,28 @@ export async function fightersReady(...ids: number[]) {
     ...[...new Set(ids)].map(async (id) => {
       if (models[id]) return;
       const name = files[id];
-      models[id] = await new GLTFLoader().loadAsync(
-        "./assets/" + name + ".glb",
-      );
+      try {
+        const loader = new GLTFLoader();
+        const url = "./assets/" + name + ".glb";
+        models[id] = await readAsset(url, (bytes) =>
+          loader.parseAsync(bytes, ""),
+        );
+      } catch (error) {
+        throw new LoadFailure("character", error, id);
+      }
     }),
   ]);
 }
+// Every skin clone shares its geometry and texture with its GLB. Only
+// discard templates after the previous scene's actors are no longer live.
+export function trimModels(keep: number[]) {
+  for (const [id, model] of models.entries()) {
+    if (!model || keep.includes(id)) continue;
+    disposeRegion(model.scene);
+    delete models[id];
+  }
+}
+
 export class Fighter {
   avatar?: Avatar | Companion;
   job = 0;
