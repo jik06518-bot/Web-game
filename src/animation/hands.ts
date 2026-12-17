@@ -59,3 +59,36 @@ export function reach(f: Fighter, hand: Hand, point: Vector3, weight = 1) {
   aim(lower, c.sub(b), e.subVectors(target, b), weight);
   if (hand === "R") rig.kit?.update(0);
 }
+
+// Blend out before knockback separates the bodies. The shoulder and elbow
+// keep their original length and the unarmed clip still drives the wind-up.
+const contact = new Vector3();
+export function aimPunch(attacker: Fighter, defender: Fighter) {
+  const { gear, action, ground, flight, stun, dead, wind } = attacker;
+  if (
+    gear ||
+    !ground ||
+    flight ||
+    stun ||
+    dead ||
+    !wind ||
+    (action !== "left" && action !== "right" && action !== "finish") ||
+    !defender.avatar ||
+    !("joint" in defender.avatar)
+  )
+    return;
+  const time = attacker.duration - attacker.timer;
+  const weight =
+    M.smoothstep(time / wind, 0.35, 0.97) *
+    (1 - M.smoothstep(time - wind, 0.018, 0.12));
+  if (!weight || attacker.p.distanceToSquared(defender.p) > 2.25) return;
+  const joints = defender.avatar.joint;
+  joints.J_Bip_C_UpperChest.getWorldPosition(contact);
+  const rise = action === "finish";
+  contact.y += rise
+    ? 0.095 - 0.32 * (1 - M.smoothstep(time / wind, 0.6, 1))
+    : -0.045;
+  axis.subVectors(attacker.p, defender.p).setY(0).normalize();
+  contact.addScaledVector(axis, defender.id === 5 ? 0.347 : 0.24);
+  reach(attacker, action === "left" ? "L" : "R", contact, weight);
+}

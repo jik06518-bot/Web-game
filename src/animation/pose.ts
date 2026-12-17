@@ -31,10 +31,17 @@ export function pose(a: Fighter, time: number, dt: number) {
   }
   const elapsed = a.duration - a.timer,
     strike = extension(elapsed, a.wind, a.duration);
-  const casting = a.charge > 0 || key === "beam" || key === "orb",
+  const finish = key === "finish";
+  const rangedFinish = finish && a.gear >= 2 && a.gear <= 4;
+  const casting =
+      rangedFinish || a.charge > 0 || key === "beam" || key === "orb",
     dash = key === "dash" || key === "pursue",
     kick = key === "kick" || key === "slam",
-    punch = key === "left" || key === "right" || key === "launch",
+    punch =
+      (finish && !rangedFinish) ||
+      key === "left" ||
+      key === "right" ||
+      key === "launch",
     rise = key === "form" || key === "burst" || key === "win";
   const airborne = (!a.ground || flight) && !a.wall;
   const run = a.pace,
@@ -257,6 +264,47 @@ export function pose(a: Fighter, time: number, dt: number) {
       elbow = -0.17;
       spread = key === "win" ? 2.56 : 0.77 + strike;
       inward = 0;
+    }
+    if (finish) {
+      // Plant the lead foot through impact. Each hand follows a separate arc.
+      const id = a.finisher;
+      const lead = s < 0;
+      const wind = M.smoothstep(elapsed, 0, a.wind * 0.6) * (1 - strike);
+      if (a.gear === 5) {
+        arm = lead
+          ? -0.31 - 2.42 * wind - 0.96 * strike
+          : -0.42 + 0.99 * strike;
+        elbow = lead ? -0.87 + 0.65 * strike : -1.02;
+        spread = lead ? 0.26 : 0.85;
+        knee += 0.43 * strike;
+        leg -= 0.25 * strike;
+      } else if (rangedFinish) {
+        const elevation =
+          id === 2 ? 0.82 : id === 9 ? 0.48 : id === 8 ? -0.22 : 0;
+        arm = lead
+          ? -0.34 - (1.26 + elevation) * strike
+          : id === 3
+            ? -1.38
+            : -0.57 + 0.81 * strike;
+        spread = lead
+          ? 0.17 + 0.69 * wind
+          : id === 1
+            ? 1.45
+            : id === 8
+              ? 1.17
+              : 0.66;
+        elbow = lead ? -1.43 + 1.32 * strike : -0.46 - 0.61 * wind;
+        inward = lead ? 0.15 : 0.1;
+        if (id === 8) {
+          knee += 0.37 * strike;
+          leg -= 0.29 * strike;
+        }
+      } else if (!a.gear && lead) {
+        arm = -0.18 - 1.6 * strike;
+        elbow = -1.98 + 1.88 * strike;
+        spread = 0.22;
+        inward = 0.3;
+      }
     }
     if (key === "burst") {
       spread = [0.36, 1.63, 0.66, 1.12, 2.4, 0.32, 1.3][a.job];

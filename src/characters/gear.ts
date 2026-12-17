@@ -398,35 +398,46 @@ export class Kit {
     a.root.worldToLocal(g.position);
     g.position.y -= 0.036;
     const u = 1 - a.timer / (a.duration || 1),
-      swing = ["left", "right", "launch", "kick", "slam"].includes(a.action);
+      finish = a.action === "finish",
+      swing =
+        ["left", "right", "launch", "kick", "slam"].includes(a.action) ||
+        (finish && a.gear === 5);
     const ranged = a.gear === 2 || a.gear === 3;
     const slash =
-      (a.gear === 1 || a.gear === 5) && ["left", "right"].includes(a.action);
+      (a.gear === 1 || a.gear === 5) &&
+      (["left", "right"].includes(a.action) || (finish && a.gear === 1));
     const elapsed = a.duration - a.timer;
     const pass =
       elapsed <= a.wind
         ? T.MathUtils.smoothstep(elapsed, 0, a.wind)
         : 1 + T.MathUtils.smoothstep(elapsed, a.wind, a.duration);
-    const angle = slash
-      ? 0.48 + pass * 1.13
-      : ranged
-        ? a.action === "orb" || a.charge
-          ? 0
-          : 1.07
-        : swing
-          ? -1.07 + 3.46 * u
-          : a.guard
-            ? 0.2
-            : a.gear === 4
-              ? 0.18
-              : a.gear === 5
-                ? 0.79
-                : 1.91;
+    const angle =
+      finish && a.gear === 5
+        ? pass < 1
+          ? -Math.sin(pass * Math.PI) * 1.3 + pass * 1.93
+          : 1.93 - (pass - 1) * 1.1
+        : slash
+          ? 0.48 + pass * 1.13
+          : ranged
+            ? finish || a.action === "orb" || a.charge
+              ? 0
+              : 1.07
+            : swing
+              ? -1.07 + 3.46 * u
+              : a.guard
+                ? 0.2
+                : a.gear === 4
+                  ? 0.18
+                  : a.gear === 5
+                    ? 0.79
+                    : 1.91;
     const blend = 1 - Math.exp(-dt * (slash ? 57 : swing ? 33 : 15));
     g.rotation.x += (angle - g.rotation.x) * blend;
     g.rotation.z +=
       ((slash
-        ? (a.action === "left" ? 1 : -1) * 0.92 * (pass - 1)
+        ? (a.action === "left" || (finish && a.finisher !== 7) ? 1 : -1) *
+          0.92 *
+          (pass - 1)
         : swing
           ? -1.24 + 2.7 * u
           : a.gear === 4

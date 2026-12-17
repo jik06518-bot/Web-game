@@ -1,7 +1,8 @@
 import { Catch } from "./catch";
 import { climb, wallAt } from "../physics/parkour";
-import { skill } from "../config/skills";
-import { release, status } from "./signature";
+import { GroundChain, type Sequence } from "./chain";
+import { finisherName, skill } from "../config/skills";
+import { finishHit, release, status } from "./signature";
 import { Vector3 } from "three";
 import { Fighter } from "../characters/fighter";
 import { attacks, beamPower, timing, type Attack } from "./rules";
@@ -14,16 +15,34 @@ import type { Controls } from "../input/controls";
 import type { Hud } from "../ui/hud";
 import type { Effects } from "../vfx/effects";
 import type { Follow } from "../camera/follow";
+const ranged = (gear: number) => gear >= 2 && gear <= 4;
 export const center = (a: Fighter) => a.p.clone().add(new Vector3(0, 1.2, 0));
 export class Battle {
   motor?: (player: Fighter, dt: number) => void;
-  enemy: Fighter | null = null;
+  readonly chain = new GroundChain();
+  private primary?: Sequence;
+  private committed?: Sequence;
+  finishers = 0;
+  private rival: Fighter | null = null;
+  get enemy() {
+    return this.rival;
+  }
+  set enemy(target: Fighter | null) {
+    if (this.rival !== target) this.resetChain();
+    this.rival = target;
+  }
+  resetChain() {
+    this.primary = this.committed = undefined;
+    this.chain.clear();
+    this.echoes = null;
+  }
   shots: {
     pos: Vector3;
     v: Vector3;
     owner: Fighter;
     life: number;
     reflected?: boolean;
+    primary?: Sequence;
     gear: number;
   }[] = [];
   stats = { hits: 0, max: 0, attempts: 0, damage: 0, dodges: 0 };
@@ -34,6 +53,7 @@ export class Battle {
     owner: Fighter;
     target: Fighter;
     left: number;
+    twin?: boolean;
     time: number;
   } | null = null;
   catchPair?: Catch;
@@ -57,8 +77,16 @@ export class Battle {
   get unlimited() {
     return this.mode === 4 || (this.mode === 8 && cfg.infinite);
   }
-  act = (a: Fighter, k: Attack) => {
+  act = (a: Fighter, k: Attack, primary = false) => {
     const p = a === this.player;
+    if (p) {
+      this.primary =
+        primary && this.enemy && !this.counter
+          ? this.chain.start(a, this.enemy)
+          : undefined;
+      if (!this.primary) this.chain.clear();
+      if (k !== "finish") this.committed = undefined;
+    }
     const { length, wind } = timing(k, a.gear, p);
     a.act(k, length, wind);
     if (
@@ -66,7 +94,8 @@ export class Battle {
       k === "right" ||
       k === "kick" ||
       k === "launch" ||
-      k === "slam"
+      k === "slam" ||
+      k === "finish"
     )
       strikeSound(a.gear === 1 || a.gear === 5 ? "slash" : "swish");
     a.guard = false;
@@ -90,9 +119,13 @@ export class Battle {
     if (b) {
       a.face(b.p);
       const dir = b.p.clone().sub(a.p);
-      if (!["beam", "orb", "burst"].includes(k) && dir.length() < 6) {
+      if (
+        !["beam", "orb", "burst"].includes(k) &&
+        !(k === "finish" && ranged(a.gear)) &&
+        dir.length() < 6
+      ) {
         // Account for per-step deceleration during a committed approach.
-        const punch = k === "left" || k === "right";
+        const punch = k === "left" || k === "right" || k === "finish";
         const decay = p ? 0.83 : 0.88;
         const steps = Math.ceil(wind * 60) + (p ? 1 : 0);
         const travel =
@@ -154,6 +187,7 @@ export class Battle {
       return;
     }
     if (b.guard && b.blockTime < 0.18) {
+      if (!p) this.chain.clear();
       a.stun = 0.62;
       if (b.id === 7) b.hp = Math.min(b.max, b.hp + 9);
       a.strike = false;
@@ -196,7 +230,12 @@ export class Battle {
       return;
     }
     const force =
-      key === "launch" || key === "slam" || key === "burst" || key === "beam";
+      key === "launch" ||
+      key === "slam" ||
+      key === "burst" ||
+      key === "beam" ||
+      key === "finish";
+    if (b.guard && key === "finish" && a.finisher === 6) b.stamina = 0;
     if (b.guard && key === "burst" && a.id === 6 && a.job === 6) b.stamina = 0;
     if (b.guard)
       b.stamina = Math.max(
@@ -226,6 +265,7 @@ export class Battle {
       (guarding ? 0.12 : 1);
     if (this.mode !== 4 || !p) b.hp = Math.max(0, b.hp - amount);
     if (!guarding) {
+      if (p) this.chain.clear();
       b.stasis = 0;
       b.stun = !b.stamina ? 0.95 : force ? 0.48 : 0.29;
       b.strike = false;
@@ -284,13 +324,25 @@ export class Battle {
         : key === "left" || key === "kick"
           ? 1
           : -1;
-    b.impactRise = key === "launch" ? 1 : key === "slam" ? -1 : 0;
+    b.impactRise =
+      key === "launch"
+        ? 1
+        : key === "slam"
+          ? -1
+          : key === "finish"
+            ? a.finisher === 5
+              ? -1
+              : 0.6
+            : 0;
     b.recoil = 0.32;
     b.flash = 0.116;
     this.freeze = force ? 0.079 : 0.043;
     this.camera.shake = force ? 0.39 : 0.18;
+    const point = center(b);
+    if (!a.gear && (key === "left" || key === "right" || key === "finish"))
+      point.y += key === "finish" ? 0.39 : 0.28;
     this.effects.impact(
-      center(b),
+      point,
       b.p.clone().sub(a.p).normalize(),
       guarding ? 0x67fff5 : a.color,
       force,
@@ -323,6 +375,16 @@ export class Battle {
     if (a.dead || a.stun || !a.strike || a.duration - a.timer < a.wind) return;
     a.strike = false;
     const k = a.action as Attack;
+    if (
+      a === this.player &&
+      !a.gear &&
+      a.ground &&
+      !a.flight &&
+      (k === "left" || k === "right" || k === "finish")
+    )
+      a.v.x = a.v.z = 0;
+    const mark = a === this.player ? this.primary : undefined;
+    if (a === this.player) this.primary = undefined;
     const start = center(a),
       end = b
         ? center(b)
@@ -335,6 +397,7 @@ export class Battle {
     if (k === "orb") {
       this.shots.push({
         pos: start,
+        primary: mark,
         gear: a.gear,
         v: dir.multiplyScalar(a.gear === 2 ? 47 : a.gear === 4 ? 23 : 35),
         owner: a,
@@ -345,6 +408,51 @@ export class Battle {
     }
     let damage: number = attacks[k][0],
       range: number = attacks[k][3];
+    if (k === "finish") {
+      const committed = this.committed;
+      this.committed = undefined;
+      if (!b || !this.chain.valid(a, b, committed)) return;
+      const id = a.finisher;
+      const reach = [3.8, 4.7, 24, 32, 21, 4.35][a.gear];
+      const ray = start.clone();
+      range = reach;
+      // Do not turn a ranged finisher into a way to shoot through city walls.
+      for (let r = 0.25; r < Math.min(d, reach); r += 0.25) {
+        if (blocked(ray.copy(start).addScaledVector(dir, r))) {
+          range = r;
+          break;
+        }
+      }
+      const target = start.clone().addScaledVector(dir, Math.min(d, range));
+      this.effects.finisher(
+        start,
+        target,
+        a.root.rotation.y,
+        a.color,
+        id,
+        a.gear,
+      );
+      if (d > range || a.root.getWorldDirection(new Vector3()).dot(dir) < 0.18)
+        return;
+      damage = [33, 21, 24, 24, 26, 28, 30, 27, 25, 23][id] ?? damage;
+      if (!this.hit(a, b, k, damage)) return;
+      this.finishers++;
+      a.chain = 0;
+      this.hud.say(finisherName(id), 0.69);
+      if (!b.dead) {
+        finishHit(a, b);
+        if (id === 1)
+          this.echoes = {
+            owner: a,
+            target: b,
+            left: 1,
+            time: 0.135,
+            twin: true,
+          };
+        if (id === 2) this.chaseWindow = 0.68;
+      }
+      return;
+    }
     if (k === "beam") {
       const beam = beamPower(a === this.player ? this.power : 0.94);
       damage = beam.damage * (a.job === 4 ? 1.28 : 1);
@@ -363,6 +471,7 @@ export class Battle {
         this.effects.ray(start, mid, beam.radius, a.color);
         this.effects.ray(end, mid, beam.radius, b.color);
         this.effects.burst(mid, 0xffcb28, 5);
+        this.chain.clear();
         this.hud.say(t("Beam clash!", "تقابل پرتوها!"));
         // Judge the current charge or the beam in flight, never leftover
         // energy or the previous beam. A held beam pays its cost here.
@@ -420,12 +529,20 @@ export class Battle {
       )
         this.effects.arc(start, a.root.rotation.y, a.color, k, a.gear);
     }
-    if (!b || d > range || b.dead) return;
+    if (!b || d > range || b.dead) {
+      this.chain.contact(a, b, mark, false);
+      return;
+    }
     if (k !== "beam" && k !== "burst") {
       const facing = a.root.getWorldDirection(new Vector3());
-      if (facing.dot(dir) < 0.18 || Math.abs(a.p.y - b.p.y) > 2.24) return;
+      if (facing.dot(dir) < 0.18 || Math.abs(a.p.y - b.p.y) > 2.24) {
+        this.chain.contact(a, b, mark, false);
+        return;
+      }
     }
-    if (this.hit(a, b, k, damage) && k === "burst") {
+    const landed = this.hit(a, b, k, damage);
+    this.chain.contact(a, b, mark, !!landed);
+    if (landed && k === "burst") {
       status(a, b);
       if (!b.dead && a.job === defaultJobs[a.id]) {
         if (a.id === 1)
@@ -516,6 +633,7 @@ export class Battle {
     if (!p.dash && (p.stamina >= 21 || (p.id === 8 && p.special)) && tap("Z")) {
       if (dir.lengthSq() < 0.02)
         dir.copy(p.root.getWorldDirection(new Vector3()));
+      this.chain.clear();
       p.act("dash", 0.19);
       strikeSound("dash");
       p.inv = 0.25;
@@ -525,6 +643,9 @@ export class Battle {
       p.charge = 0;
       fx("boost");
     }
+    // A confirmed K during the second attack's recovery belongs to the
+    // combat clock. Slow weapons can recover after the raw input expires.
+    if (this.chain.ready && i.tap("KeyK")) this.chain.queued = true;
     if (p.busy) {
       if (p.action === "vault") return;
       if (p.action === "burst" && p.job === 0 && p.strike) return;
@@ -614,9 +735,13 @@ export class Battle {
       p.root.rotation.y +=
         Math.atan2(Math.sin(turn), Math.cos(turn)) * (1 - Math.exp(-dt * 22));
     }
-    if (p.guard) return;
+    if (p.guard) {
+      this.chain.clear();
+      return;
+    }
     const blinkCost = p.id === 8 ? 9 : 18;
     if (tap("T") && !p.blink && p.energy >= blinkCost) {
+      this.chain.clear();
       p.blink = p.job === 2 ? 0.36 : 0.86;
       p.energy -= blinkCost;
       if (e && cam.locked && p.p.distanceTo(e.p) < 40) this.evade(p, e);
@@ -639,6 +764,7 @@ export class Battle {
       return;
     }
     if (!p.cool && tap("R") && p.energy >= 7) {
+      this.chain.clear();
       p.setForm((p.form + 1) % 6);
       p.energy -= 7;
       p.cool = 0.79;
@@ -683,26 +809,27 @@ export class Battle {
     } else if ((tap("L") || held("L")) && p.energy >= 9) {
       p.energy -= 9;
       this.act(p, "orb");
-    } else if (tap("K")) this.act(p, p.ground ? "launch" : "slam");
-    else if (tap("J") || held("J")) {
+    } else if (this.chain.queued || tap("K")) {
+      this.committed = this.chain.consume(p, e);
+      this.act(p, this.committed ? "finish" : p.ground ? "launch" : "slam");
+    } else if (tap("J") || held("J")) {
       if ([2, 3, 4].includes(p.gear) && p.energy >= 6) {
         p.energy -= 6;
         if (p.gear === 3) {
           this.power = 0.32;
-          this.act(p, "beam");
-        } else this.act(p, "orb");
+          this.act(p, "beam", true);
+        } else this.act(p, "orb", true);
         return;
       }
-      this.act(
-        p,
-        (["left", "right", "kick", "launch"] as const)[p.chain++ % 4],
-      );
+      const key = (["left", "right", "kick", "launch"] as const)[p.chain++ % 4];
+      this.act(p, key, key !== "launch");
       p.link = 0.86;
     }
   }
   step(dt: number) {
     const p = this.player,
       e = this.enemy;
+    this.chain.advance(p, e, dt);
     this.chaseWindow = Math.max(0, this.chaseWindow - dt);
     if (p.stun || !e || e.dead) this.chaseWindow = this.pursuing = 0;
     this.counter = Math.max(0, this.counter - dt);
@@ -750,7 +877,38 @@ export class Battle {
         e.stun = Math.max(e.stun, 0.43);
         fx("hit");
       }
-      if (e.p.distanceTo(p.p) < 1.17 && !e.dead && !this.catchPair) {
+      // During a short punch step, finish closing the gap along the original
+      // facing. The motor still owns collisions. Never home onto a sidestep.
+      const close =
+        !p.gear &&
+        p.ground &&
+        e.ground &&
+        !p.flight &&
+        !e.flight &&
+        !p.stun &&
+        !p.dead &&
+        !e.dead &&
+        !this.catchPair &&
+        (p.action === "left" || p.action === "right" || p.action === "finish");
+      const separation = e.p.distanceTo(p.p);
+      if (close && p.strike && separation < 3.05) {
+        const facing = p.root.getWorldDirection(new Vector3());
+        const ahead = facing.dot(e.p.clone().sub(p.p));
+        if (ahead > separation * 0.9) {
+          const frames =
+            1 + Math.max(0, Math.ceil((p.wind - p.duration + p.timer) / dt));
+          // The jab reaches further. Leave extra room for heavy armor.
+          const gap =
+            p.action === "left"
+              ? 0.94
+              : (p.action === "finish" ? 0.765 : 0.8) +
+                (e.id === 5 || e.id === 4 || e.id === 6 ? 0.1 : 0);
+          const speed = Math.min(23, Math.max(0, ahead - gap) / (frames * dt));
+          p.v.x = facing.x * speed;
+          p.v.z = facing.z * speed;
+        }
+      }
+      if (separation < (close ? 0.735 : 1.17) && !e.dead && !this.catchPair) {
         const n = e.p.clone().sub(p.p);
         n.y = 0;
         if (n.lengthSq() < 0.0001) n.z = -1;
@@ -770,7 +928,7 @@ export class Battle {
         !e ||
         owner.dead ||
         target.dead ||
-        !owner.special ||
+        (!echoes.twin && !owner.special) ||
         (owner !== e && target !== e)
       )
         this.echoes = null;
@@ -783,7 +941,7 @@ export class Battle {
           "right",
           0,
         );
-        this.hit(owner, target, "orb", 9);
+        this.hit(owner, target, "orb", echoes.twin ? 12 : 9);
         echoes.time = 0.17;
         if (!--echoes.left) this.echoes = null;
       }
@@ -798,6 +956,7 @@ export class Battle {
       s.life -= dt;
       const target = s.owner === p ? e : p;
       if (blocked(s.pos) || s.pos.y < floor(s.pos.x, s.pos.z, s.pos.y)) {
+        this.chain.contact(s.owner, target, s.primary, false);
         this.effects.burst(s.pos, s.owner.color, 1.2);
         return false;
       }
@@ -808,6 +967,8 @@ export class Battle {
             this.effects.burst(s.pos, target.color, 0.7);
             return false;
           }
+          this.chain.contact(s.owner, target, s.primary, false);
+          s.primary = undefined;
           s.reflected = true;
           s.v.copy(center(s.owner).sub(s.pos)).normalize().multiplyScalar(38);
           s.owner = target;
@@ -816,14 +977,16 @@ export class Battle {
           this.effects.burst(s.pos, target.color, 0.91);
           return true;
         }
-        this.hit(
+        const landed = this.hit(
           s.owner,
           target,
           "orb",
           s.gear === 2 ? 10 : s.gear === 4 ? 21 : 13,
         );
+        this.chain.contact(s.owner, target, s.primary, !!landed);
         return false;
       }
+      if (s.life <= 0) this.chain.contact(s.owner, target, s.primary, false);
       this.effects.comet(s.pos, s.v, s.owner.color);
       return s.life > 0;
     });

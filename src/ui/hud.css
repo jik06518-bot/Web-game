@@ -590,3 +590,53 @@
     font-size: 11px;
   }
 }
+
+/* The countdown uses simulation time, including pause and hit stop. */
+#link:not([hidden]) {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.52em;
+  padding: 0.42em 0.77em 0.54em;
+  margin-top: 0.26em;
+  font: 700 clamp(12px, 2.4vh, 20px) var(--font);
+  white-space: nowrap;
+  color: #fff;
+  background: linear-gradient(105deg, #071736f5, #122955cc);
+  border-radius: 5px;
+  overflow: hidden;
+}
+#link kbd {
+  min-width: 1.55em;
+  font: inherit;
+  padding: 0.08em 0.38em;
+  color: #071836;
+  background: var(--gold);
+  border-radius: 0.23em;
+}
+#link i {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 3px;
+  transform-origin: left;
+  transform: scaleX(var(--time, 1));
+  background: var(--gold);
+}
+#keys [data-k="KeyK"].primed {
+  color: #051637;
+  background: var(--gold);
+  box-shadow:
+    0 0 0 2px #091932,
+    0 0 0 4px #fff3a7;
+}
+@media (pointer: coarse), (max-width: 950px) {
+  #hud.fighting:not(.expanded):not([data-layout="2"]) #keys [data-k="KeyV"] {
+    display: grid;
+  }
+  #count {
+    top: 41%;
+    left: var(--edge);
+  }
+}

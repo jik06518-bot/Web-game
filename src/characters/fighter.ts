@@ -3,7 +3,8 @@ import { Footwork } from "../animation/footwork";
 import type { Wall } from "../physics/parkour";
 import { Avatar } from "./avatar";
 import * as T from "three";
-import { forms, roster, isHumanoid } from "../config/catalog";
+import { startGear } from "../config/kit";
+import { defaultJobs, forms, roster, isHumanoid } from "../config/catalog";
 import { Companion } from "./companion";
 import type { GLTF } from "three/examples/jsm/loaders/GLTFLoader.js";
 const files = [
@@ -142,6 +143,12 @@ export class Fighter {
     this.timer = this.duration = time;
     this.wind = wind;
     this.strike = wind > 0;
+  }
+  get finisher() {
+    return this.job === defaultJobs[this.id] &&
+      this.gear === startGear[this.job]
+      ? this.id
+      : -1;
   }
   get busy() {
     return this.timer > 0 || this.stun > 0 || this.dead;

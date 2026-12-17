@@ -98,3 +98,22 @@ export function skill(id: number, job: number) {
     ? [t(spec[2], spec[3]), t(spec[4], spec[5])]
     : jobs()[job];
 }
+
+// A custom loadout retains the basic third hit without inheriting a different
+// hero's class effects. The same names appear in practice and in the duel HUD.
+const finishers = [
+  ["Pulse drive", "مشت تپنده"],
+  ["Twin fang", "نیش دوقلو"],
+  ["Moonrise", "طلوع ماه"],
+  ["Lifebloom", "شکوفهٔ جان"],
+  ["Ion shield", "سپر یونی"],
+  ["Aftershock", "پس‌لرزه"],
+  ["Shield split", "سپرشکن"],
+  ["Silence", "خاموشی"],
+  ["Crosswind", "تندباد"],
+  ["Still hour", "توقف زمان"],
+] as const;
+export function finisherName(index: number) {
+  const name = finishers[index];
+  return name ? t(name[0], name[1]) : t("Finisher", "ضربهٔ نهایی");
+}

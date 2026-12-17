@@ -1,4 +1,5 @@
-import { gearName, skill } from "../config/skills";
+import { linkTime, type GroundChain } from "../combat/chain";
+import { finisherName, gearName, skill } from "../config/skills";
 import { Streets } from "./streets";
 import type { CityGuide } from "./guide";
 import { gear } from "../config/kit";
@@ -51,7 +52,7 @@ export class Hud {
  <div id="flash"></div><div id="speed"></div>
  <div id="vitals"><div id="name"></div><div class="bar"><i id="hp"></i></div><div class="bar"><i id="energy"></i></div><div class="bar"><i id="stamina"></i></div><div class="bar"><i id="meter"></i></div></div>
  <div id="goal"><b>${modes()[mode][0]}</b><span id="objective"></span><small id="clock"></small></div>
- <div id="enemy"><span></span><div class="bar"><i></i></div></div><div id="aim"></div><div id="count"></div>
+ <div id="enemy"><span></span><div class="bar"><i></i></div></div><div id="aim"></div><div id="count"><span id="hits"></span><div id="link" hidden><kbd>K</kbd><b></b><i></i></div></div>
  <div id="notice"></div>${city ? `<button id="map" aria-label="${t("Clock City map", "نقشهٔ شهر ساعت")}" aria-controls="atlas" aria-expanded="false">${radar}<kbd>${t("Map", "نقشه")} · M</kbd></button>` : `<div id="map">${radar}</div>`}
  ${mode === 4 ? `<div id="coach"><button data-k="KeyY" aria-label="${t("Next lesson", "درس بعد")}"><strong id="lesson"></strong>${icon("ChevronsRight")}<kbd>Y</kbd></button><button data-k="KeyU" aria-label="${t("Retry", "تکرار")}">${icon("RotateCcw")}<kbd>U</kbd></button></div>` : ""}
  <button data-k="pause" aria-label="${t("Pause", "توقف")}" class="tool">${icon("Pause")}</button>
@@ -94,6 +95,7 @@ export class Hud {
     time: number,
     goal: string,
     points: Vector3[],
+    chain: GroundChain,
   ) {
     const action = this.el.querySelector<HTMLElement>('[data-k="KeyJ"]')!;
     if (action.dataset.gear !== String(p.gear)) {
@@ -125,7 +127,6 @@ export class Hud {
     if (descend.title !== label) {
       descend.title = label;
       descend.setAttribute("aria-label", label);
-      descend.querySelector("small")!.textContent = label;
     }
     this.get("hud").classList.toggle("air", p.flight);
     this.get("hud").classList.toggle("climbing", !!p.wall);
@@ -148,7 +149,20 @@ export class Hud {
       ":" +
       String(Math.floor(time % 60)).padStart(2, "0");
     this.get("speed").style.opacity = p.v.length() > 17 ? ".42" : "0";
-    this.get("count").textContent =
+    const hint = this.get("link");
+    const ready = !!e && chain.ready;
+    if (hint.hidden === ready) {
+      hint.hidden = !ready;
+      const heavy = this.el.querySelector<HTMLElement>('[data-k="KeyK"]')!;
+      heavy.classList.toggle("primed", ready);
+      const label = ready ? finisherName(p.finisher) : t("Heavy", "سنگین");
+      heavy.title = label;
+      heavy.setAttribute("aria-label", label);
+      hint.querySelector("b")!.textContent = label;
+    }
+    if (ready)
+      hint.style.setProperty("--time", String(chain.remaining / linkTime));
+    this.get("hits").textContent =
       p.combo > 1 ? p.combo + " " + t("HITS", "ضربه") : "";
     this.get("flash").style.opacity = String(p.flash * cfg.flash * 0.069);
     this.timer -= dt;
@@ -233,20 +247,27 @@ export class Hud {
               ? p.cool
               : 0;
       b.classList.toggle("empty", cd > 0 || (k === "KeyX" && p.meter < 100));
-      b.querySelector("small")!.textContent =
-        this.get("hud").classList.contains("driving") && k === "Space"
-          ? t("Brake", "ترمز")
-          : this.get("hud").classList.contains("driving") && k === "KeyG"
-            ? t("Exit", "خروج")
-            : this.get("hud").classList.contains("challenge") && k === "KeyQ"
-              ? t("Duel", "دوئل")
-              : cd > 0
-                ? cd.toFixed(1)
-                : k === "Space" && !p.flight
-                  ? t("Jump", "پرش")
-                  : k === "KeyJ" && p.gear
-                    ? t("Use", "حمله")
-                    : t(en, fa);
+      const text =
+        k === "KeyK" && ready
+          ? t("Finish", "نهایی")
+          : k === "KeyC"
+            ? label
+            : this.get("hud").classList.contains("driving") && k === "Space"
+              ? t("Brake", "ترمز")
+              : this.get("hud").classList.contains("driving") && k === "KeyG"
+                ? t("Exit", "خروج")
+                : this.get("hud").classList.contains("challenge") &&
+                    k === "KeyQ"
+                  ? t("Duel", "دوئل")
+                  : cd > 0
+                    ? cd.toFixed(1)
+                    : k === "Space" && !p.flight
+                      ? t("Jump", "پرش")
+                      : k === "KeyJ" && p.gear
+                        ? t("Use", "حمله")
+                        : t(en, fa);
+      const caption = b.querySelector("small")!;
+      if (caption.textContent !== text) caption.textContent = text;
     }
   }
 }

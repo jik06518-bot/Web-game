@@ -12,10 +12,20 @@ export class Showcase {
   constructor(
     private actor: Fighter,
     private effects: Effects,
-    private air: boolean,
+    private air: boolean | "ground",
   ) {
     effects.tick(999);
-    this.start(air ? "launch" : "burst");
+    this.start(air === "ground" ? this.primary() : air ? "launch" : "burst");
+  }
+  private primary(): Attack {
+    const gear = this.actor.gear;
+    return gear === 3
+      ? "beam"
+      : gear === 2 || gear === 4
+        ? "orb"
+        : this.stage === 0
+          ? "left"
+          : "right";
   }
   private start(k: Attack) {
     const a = this.actor;
@@ -28,7 +38,12 @@ export class Showcase {
     a.tick(dt);
     this.elapsed += dt;
     const phase = this.elapsed;
-    if (this.air) {
+    if (this.air === "ground") {
+      if (!a.busy && this.stage < 2) {
+        this.stage++;
+        this.start(this.stage === 1 ? this.primary() : "finish");
+      }
+    } else if (this.air) {
       if (this.stage === 0 && phase >= 0.38) {
         this.stage++;
         a.act("pursue", 0.25);
@@ -56,7 +71,27 @@ export class Showcase {
       const o = a.p.clone().add(new Vector3(0, 1.13, 0)),
         yaw = a.root.rotation.y;
       a.strike = false;
-      if (this.air) {
+      if (this.air === "ground") {
+        const target = o
+          .clone()
+          .addScaledVector(a.root.getWorldDirection(new Vector3()), 1.5);
+        if (this.stage === 2) {
+          // A frontal studio shot has no second actor. Let the marks bloom
+          // below the hero so the face and the hand pose remain visible.
+          if (a.finisher === 7 || a.finisher === 9) target.copy(o).setY(0.16);
+          this.effects.finisher(
+            o,
+            target,
+            yaw,
+            a.color,
+            a.finisher,
+            a.gear,
+            true,
+          );
+        } else if (a.action === "beam" || a.action === "orb")
+          this.effects.ray(o, target, 0.087, a.color);
+        else this.effects.arc(o, yaw, a.color, a.action as Attack, a.gear);
+      } else if (this.air) {
         this.effects.arc(o, yaw, a.color, a.action as Attack, a.gear);
       } else
         this.effects.signature(
@@ -70,7 +105,12 @@ export class Showcase {
     }
     // Heavy equipment can extend the real recovery beyond the display hold.
     // Tick through it before the studio relinquishes the actor.
-    if (phase <= (this.air ? 1.64 : 1.34) || a.busy) return false;
+    if (
+      this.air === "ground"
+        ? this.stage < 2 || a.busy
+        : phase <= (this.air ? 1.64 : 1.34) || a.busy
+    )
+      return false;
     a.p.y = 0;
     a.ground = true;
     return true;

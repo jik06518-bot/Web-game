@@ -94,6 +94,7 @@ export class Companion {
     } else if (k === "win") name = "Dance";
     else if (a.guard || a.charge) name = "Shoot";
     else if (k === "form") name = "Yes";
+    else if (k === "finish") name = "Punch";
     else if (k === "orb" || k === "beam") name = "Shoot";
     else if (k === "kick" || k === "slam") name = "Kick";
     else if (k === "burst" || k === "launch" || k === "left")

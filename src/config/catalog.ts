@@ -130,6 +130,10 @@ export const bindings = () => [
   ["F / C", t("Fly / Descend", "پرواز / فرود")],
   ["Q", t("Target lock", "قفل هدف")],
   ["J / LMB", t("Strike • chain ×4", "ضربه • زنجیره ۴تایی")],
+  [
+    "J J K",
+    t("Ground finisher after two hits", "ضربهٔ نهایی پس از دو برخورد زمینی"),
+  ],
   ["K / RMB", t("Launch / Slam", "پرتاب / کوبش")],
   ["L", t("Energy volley", "رگبار انرژی")],
   ["E", t("Hold & release beam", "نگه‌داشتن و رها کردن پرتو")],

@@ -51,3 +51,47 @@ export function status(a: Fighter, b: Fighter) {
       break;
   }
 }
+
+// Smaller than X powers. These only take effect on a confirmed finishing hit.
+export function finishHit(a: Fighter, b: Fighter) {
+  switch (a.finisher) {
+    case 0:
+      a.meter = Math.min(100, a.meter + 18);
+      break;
+    case 2:
+      b.v.multiplyScalar(0.32);
+      b.v.y = 12;
+      b.stun = 0.82;
+      break;
+    case 3:
+      a.hp = Math.min(a.max, a.hp + 10);
+      break;
+    case 4:
+      a.inv = Math.max(a.inv, 0.58);
+      break;
+    case 5:
+      b.v.y = 8;
+      b.stun = 0.69;
+      break;
+    case 6:
+      a.stamina = Math.min(100, a.stamina + 24);
+      b.stamina = 0;
+      b.stun = 0.77;
+      break;
+    case 7:
+      b.energy = 0;
+      b.seal = 1.15;
+      b.setForm(0);
+      break;
+    case 8:
+      a.blink = a.dash = 0;
+      a.stamina = Math.min(100, a.stamina + 16);
+      b.v.multiplyScalar(1.62);
+      break;
+    case 9:
+      b.stasis = 0.63;
+      b.stun = 0.74;
+      b.v.setScalar(0);
+      break;
+  }
+}

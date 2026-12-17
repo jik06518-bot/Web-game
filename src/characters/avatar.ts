@@ -319,6 +319,7 @@ export class Avatar {
         a.gear ||
         a.action === "left" ||
         a.action === "right" ||
+        a.action === "finish" ||
         (!a.npc &&
           !a.roaming &&
           !a.charge &&

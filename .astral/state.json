@@ -2,35 +2,52 @@
   "goal": "بازی اکشن سه‌بعدی با نقش و ظاهر انتخابی، دفاع زمان‌دار، تعامل شهری، زمین و آب و وسایل سواری، پنج محیط و تحویل آفلاین",
   "profile": "DEEP",
   "baseline": "57774eafc0b7f7a6e96fe30787281b9ed5dea437",
-  "phase": "F4.21 — Source pelvis and ankle motion, walk control and save point",
+  "phase": "F4.22 — J J K finishers, contact adjustment, practice and previews",
   "acceptance": "Keep existing saves and modes. Check animation, feedback, distinct character kits, street interaction, routes, vehicles, new areas, desktop and touch. Full list in docs/UPGRADE-05.md §13.",
   "changed": [
-    "release/Astral-Break-Web.zip",
-    "release/Astral-Break.html",
-    "src/animation/footwork.ts",
+    "docs/screens/v05/finisher.jpg",
+    "src/animation/hands.ts",
     "src/animation/library.ts",
+    "src/animation/pose.ts",
+    "src/animation/showcase.ts",
+    "src/characters/avatar.ts",
+    "src/characters/companion.ts",
+    "src/characters/fighter.ts",
+    "src/characters/gear.ts",
     "src/combat/battle.ts",
+    "src/combat/chain.ts",
+    "src/combat/rules.ts",
+    "src/combat/signature.ts",
     "src/config/catalog.ts",
+    "src/config/skills.ts",
+    "src/core/game.ts",
+    "src/main.ts",
+    "src/missions/practice.ts",
+    "src/ui/hud.css",
     "src/ui/hud.ts",
-    "tests/walk.py"
+    "src/vfx/effects.ts",
+    "tests/chain.test.mjs",
+    "tests/combat_scene.py",
+    "tests/finishers.py",
+    "tests/heroes.py",
+    "tests/practice.py"
   ],
   "tests": [
-    "npm test 25/25",
+    "npm test 27/27",
     "npm run build",
     "npm run assets",
-    "tests/walk.py 9 humans + Nova, hold C in roam",
-    "tests/soles.py 27 sequences, worst observed penetration 3 mm",
-    "tests/motion.py 144 ankle samples, 1.8 mm/frame worst mean drift, 30/60/120 Hz",
-    "tests/foley.py 6 footsteps, idle/flight/mute",
-    "npm run portable",
-    "46 ZIP files identical to dist"
+    "tests/finishers.py all ten fighters and 9 contact samples",
+    "tests/heroes.py all X skills and 30 previews",
+    "tests/practice.py four lessons touch Persian / keyboard English",
+    "tests/{combo,parry,library,poses,motion,walk,soles,sources}.py"
   ],
   "blockers": [
     "No physical phone or laptop benchmark"
   ],
-  "next": "ادامه از docs/RESUME.md بخش اول، کمبوی زمینی روی دو ضربهٔ موفق با J سپس K. این کار هنوز آغاز نشده است.",
+  "next": "مرحلهٔ ۲۳، نقشهٔ آمادهٔ برفی از Kenney و Strada با Rapier. بسته‌ها را با این مرحله یکجا بساز.",
   "sha256": {
     "release/Astral-Break-Web.zip": "7f9d2e5ab32c5dd8e2b61471420d5581cc97b2b9deecea2c331ebd9954ee3700",
     "release/Astral-Break.html": "c4f866bf04572fd1e68e5e511a49a7d626bcfc9f2038942dd093f63ace2da914"
-  }
+  },
+  "playableCommit": "f6bc2499c3697b09a39af5ae20400d2f9ed3c5c7"
 }

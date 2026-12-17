@@ -1,3 +1,4 @@
+import { aimPunch } from "../animation/hands";
 import { Showcase } from "../animation/showcase";
 import { gearName } from "../config/skills";
 import { Practice } from "../missions/practice";
@@ -138,7 +139,7 @@ export class Game {
     if (this.effects.root.parent !== this.scene)
       this.scene.add(this.effects.root);
   }
-  demonstrate(air = false) {
+  demonstrate(air: boolean | "ground" = false) {
     if (!this.show) return;
     const a = this.p;
     this.studio.full = true;
@@ -458,6 +459,7 @@ export class Game {
     track(!this.battle.enemy ? 1 : this.battle.enemy?.boss ? 3 : 2);
   }
   finish(win: boolean) {
+    this.battle.resetChain();
     this.ended = true;
     this.input.active = false;
     track(-1);
@@ -856,6 +858,7 @@ export class Game {
     if (!this.active || this.ended || this.garage?.active) return;
     const h = this.hud;
     if (slot !== undefined) {
+      if (this.p.gear !== slot) this.battle.resetChain();
       this.p.gear = slot;
       if (this.mode !== 9) cfg.gear = slot;
       save();
@@ -924,7 +927,8 @@ export class Game {
         if (!this.garage?.active) this.drawActor(this.p, step);
         if (this.trainer) pose(this.trainer, this.time, step);
         if (this.battle.enemy) this.drawActor(this.battle.enemy, step);
-        this.battle.catchPair?.align();
+        if (this.battle.catchPair) this.battle.catchPair.align();
+        else if (this.battle.enemy) aimPunch(this.p, this.battle.enemy);
       });
       const e = this.battle.enemy;
       this.camera.update(this.p, e, dt);
@@ -1038,6 +1042,7 @@ export class Game {
               (trial?.target
                 ? [trial.target]
                 : this.shards.map((s) => s.position))),
+        this.battle.chain,
       );
     }
     this.world!(this.time, cam, this.mode === 8 && cfg.dusk && !this.show);

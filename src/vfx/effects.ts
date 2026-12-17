@@ -218,6 +218,103 @@ export class Effects {
     shock.userData.expand = 0.55;
     this.sparks(o, c, radius, dir);
   }
+  // Short, directional accents leave the centre clear for the hit reaction.
+  finisher(
+    from: T.Vector3,
+    to: T.Vector3,
+    yaw: number,
+    color: number,
+    id: number,
+    gear: number,
+    preview = false,
+  ) {
+    const floor = to.clone();
+    floor.y -= 1.12;
+    if (gear >= 2 && gear <= 4) {
+      if (!preview || id !== 9)
+        this.ray(from, to, id === 4 ? 0.18 : 0.087, color);
+    } else {
+      this.arc(
+        from,
+        yaw,
+        color,
+        gear === 5
+          ? "slam"
+          : id === 7
+            ? "left"
+            : gear === 1
+              ? "right"
+              : "launch",
+        gear,
+      );
+    }
+    const seal = (at: T.Vector3, r: number, spin: number) => {
+      const disc = this.add("disc", at, color, r, 0.42, 0.9, 6);
+      disc.rotation.y = yaw;
+      if (preview && (id === 7 || id === 9)) disc.rotation.x = -Math.PI * 0.5;
+      disc.userData.spin = spin;
+      return disc;
+    };
+    switch (id) {
+      case 0:
+        this.wave(floor, color, 2.2, 0.31);
+        break;
+      case 1:
+      case 8:
+        for (const sign of [-1, 1]) {
+          const arc = this.add("arc", to, color, 1.55, 0.29, 0.89);
+          arc.rotation.set(
+            0,
+            yaw + Math.PI,
+            sign * (id === 1 ? 0.73 : 1.32),
+            "YZX",
+          );
+          if (id === 8)
+            arc.userData.v = new T.Vector3(
+              Math.sin(yaw) * 6,
+              2,
+              Math.cos(yaw) * 6,
+            );
+        }
+        break;
+      case 2:
+        seal(floor, 1.45, 3).rotation.x = -Math.PI / 2;
+        this.add("arc", to, color, 1.67, 0.35).rotation.set(
+          0,
+          yaw,
+          1.36,
+          "YZX",
+        );
+        break;
+      case 3:
+        for (let i = 0; i < 5; i++) {
+          const a = i * Math.PI * 0.4;
+          const star = this.add("star", from, color, 0.41, 0.51, 0.86);
+          star.position.add(
+            new T.Vector3(Math.cos(a) * 0.8, -0.81, Math.sin(a) * 0.8),
+          );
+          star.userData.v = new T.Vector3(0, 3.8, 0);
+        }
+        break;
+      case 4:
+        this.add("orb", from, color, 1.43, 0.58, 0.84, 8);
+        break;
+      case 5:
+        this.wave(floor, color, 3.1, 0.42);
+        this.sparks(floor, color, 1.79, up);
+        break;
+      case 6:
+        this.arc(from, yaw, color, "left", 0);
+        break;
+      case 7:
+        seal(to, 1.21, 4);
+        break;
+      case 9:
+        seal(to, 1.45, -1.45);
+        seal(to, 0.82, 2);
+        break;
+    }
+  }
   /** A class signature keeps the actor's silhouette visible at the center. */
   signature(
     p: T.Vector3,

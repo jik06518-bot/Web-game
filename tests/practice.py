@@ -1,4 +1,4 @@
-"""Use keyboard and compact touch inputs to retry and clear all three lessons."""
+"""Use keyboard and compact touch inputs to retry and clear all four lessons."""
 import os,shutil
 from pathlib import Path
 from playwright.sync_api import sync_playwright
@@ -80,10 +80,29 @@ with sync_playwright() as pw:
         row=tick(39)
         assert row[1]=="clear" and row[5:]==[1,7],row
         assert p.evaluate("JSON.parse(localStorage['astral-break-v1']).lessons")==7
+        row=action("Y",15)
+        assert row[0]==3 and row[-1]==7,row
+        action("J",19)
+        action("J",14)
+        heavy=p.locator('[data-k="KeyK"].primed')
+        assert heavy.count()==1
+        if touch:
+            assert heavy.is_visible()
+            assert heavy.locator("small").text_content()=="نهایی"
+        assert p.locator('#link').is_visible()
+        shot("finisher-ready")
+        row=action("K",15)
+        shot("finisher-hit")
+        row=tick(18)
+        assert row[1]=="clear" and row[-1]==15,row
+        assert p.evaluate("JSON.parse(localStorage['astral-break-v1']).lessons")==15
+        assert not p.locator('#link').is_visible()
+        row=action("Y",3)
+        assert row[0]==0 and row[-1]==15,row
         p.keyboard.press("g");tick(4);assert p.evaluate('g.spar')
         row=action("U",2)
         assert not p.evaluate('g.spar') and row[1]=="" and row[5]==0,row
         assert not errors,errors
-        print("PASS failed attempts, reset, combo, catch, clash and persistence","touch fa" if touch else "keyboard en",flush=True)
+        print("PASS failed attempts, reset, combo, catch, clash, finishers and persistence","touch fa" if touch else "keyboard en",flush=True)
         p.close()
     browser.close()

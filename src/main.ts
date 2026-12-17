@@ -147,7 +147,7 @@ function render(next: string) {
   if (page === "controls")
     dialog(
       t("Controls", "راهنمای بازی"),
-      `<p>${t("In Free Roam use the pause menu to change cities. Tap the map in Clock City to plan a route. Visit stops 5–8 to unlock fast travel. Use G beside a parked car or Q near a citizen. In training, switch lessons with Y and retry with U. Chain K, J and K, time V to catch then counter with J, or hold and release E to clash. Use G to toggle sparring. Drag during lock to orbit.", "در گشت آزاد از منوی توقف بین شهرها سفر کن. در شهر ساعت با لمس نقشه مقصد انتخاب کن. با دیدن مقصدهای ۵ تا ۸ سفر سریع باز می‌شود. با تعامل کنار ماشین پارک‌شده سوار یا پیاده شو. کنار شهروند قفل هدف را بزن تا دوئل شروع شود. در تمرین، با Y درس را عوض کن و با U تکرار کن. سنگین، ضربه و سنگین را به ترتیب بزن. برای مهار دست، لحظهٔ برخورد دفاع کن و بعد ضربه بزن. در تقابل، پرتو را شارژ کن و با دیدن علامت رها کن. با G حریف را فعال یا غیرفعال کن. برای چرخیدن دور حریف قفل‌شده، روی تصویر بکش.")}</p><p>${t("Drag the left pad to move, extend to sprint. Swipe the view to look around. Tap the chevron for more actions. Open the backpack to switch gear. Sprint into a tower to run up it, jump to leap off.", "با دایرهٔ چپ حرکت کنید و برای دویدن آن را تا لبه بکشید. با کشیدن روی تصویر دوربین را بچرخانید. فلش کنار دکمه‌ها کنترل‌های بیشتر را باز می‌کند. با کوله‌پشتی تجهیزات را عوض کنید. به‌سمت برج بدوید تا روی دیوار حرکت کنید و با پرش جدا شوید.")}</p><p>${t("J uses your equipped item. Fill the purple bar to use your class skill with X. Free Roam has unlimited energy.", "با دکمهٔ حمله یا J از وسیلهٔ انتخابی استفاده کنید. با پر شدن نوار بنفش، مهارت کلاس را با X اجرا کنید. در گشت آزاد انرژی نامحدود دارید.")}</p><div class="bindings">${bindings()
+      `<p>${t("In Free Roam use the pause menu to change cities. Tap the map in Clock City to plan a route. Visit stops 5–8 to unlock fast travel. Use G beside a parked car or Q near a citizen. In training, switch lessons with Y and retry with U. Chain K, J and K, time V to catch then counter with J, or hold and release E to clash. Use G to toggle sparring. Drag during lock to orbit.", "در گشت آزاد از منوی توقف بین شهرها سفر کن. در شهر ساعت با لمس نقشه مقصد انتخاب کن. با دیدن مقصدهای ۵ تا ۸ سفر سریع باز می‌شود. با تعامل کنار ماشین پارک‌شده سوار یا پیاده شو. کنار شهروند قفل هدف را بزن تا دوئل شروع شود. در تمرین، با Y درس را عوض کن و با U تکرار کن. سنگین، ضربه و سنگین را به ترتیب بزن. برای مهار دست، لحظهٔ برخورد دفاع کن و بعد ضربه بزن. در تقابل، پرتو را شارژ کن و با دیدن علامت رها کن. با G حریف را فعال یا غیرفعال کن. برای چرخیدن دور حریف قفل‌شده، روی تصویر بکش.")}</p><p>${t("Drag the left pad to move, extend to sprint. Swipe the view to look around. Tap the chevron for more actions. Open the backpack to switch gear. Sprint into a tower to run up it, jump to leap off.", "با دایرهٔ چپ حرکت کنید و برای دویدن آن را تا لبه بکشید. با کشیدن روی تصویر دوربین را بچرخانید. فلش کنار دکمه‌ها کنترل‌های بیشتر را باز می‌کند. با کوله‌پشتی تجهیزات را عوض کنید. به‌سمت برج بدوید تا روی دیوار حرکت کنید و با پرش جدا شوید.")}</p><p>${t("J uses your equipped item. Land two ground strikes on the same opponent, then press K while it glows. Use your original class and gear for your unique finisher. Fill the purple bar to use your class skill with X. Free Roam has unlimited energy.", "با دکمهٔ حمله یا J از وسیلهٔ انتخابی استفاده کنید. روی زمین دو ضربه به یک حریف بزنید و وقتی K روشن شد آن را بزنید. برای ضربهٔ اختصاصی از کلاس و سلاح اصلی شخصیت استفاده کنید. با پر شدن نوار بنفش، مهارت کلاس را با X اجرا کنید. در گشت آزاد انرژی نامحدود دارید.")}</p><div class="bindings">${bindings()
         .map(([k, v]) => `<div><kbd dir="ltr">${k}</kbd>${v}</div>`)
         .join(
           "",
@@ -264,8 +264,8 @@ async function action(a: string) {
       );
     return;
   }
-  if ((a === "move" || a === "air-demo") && game?.show) {
-    game.demonstrate(a === "air-demo");
+  if ((a === "move" || a === "air-demo" || a === "ground-demo") && game?.show) {
+    game.demonstrate(a === "ground-demo" ? "ground" : a === "air-demo");
     ui.querySelector<HTMLElement>("[data-a=zoom]")!.outerHTML =
       zoomButton(true);
     return;
@@ -382,7 +382,7 @@ async function action(a: string) {
               `<button data-a="job-${i}" aria-pressed="${cfg.job === i}">${n}</button>`,
           )
           .join("")}</div>
-<p class="tech"><strong>${gearName(cfg.character, cfg.job, cfg.gear)} · ${skill(cfg.character, cfg.job)[0]}</strong><br>${skill(cfg.character, cfg.job)[1]} · ${trait(cfg.character)}</p>${row("cycle", "Users", t("Next fighter", "مبارز بعدی"))}${row("select", "Check", t("Select", "انتخاب"), true)}</div>${zoomButton(g.studio.full)}<div class="turntable">${btn("move", "Sparkles", t("Special", "قدرت ویژه"))}${btn("air-demo", "Wind", t("Air combo", "کمبوی هوایی"))}</div><span class="rotate-hint">${icon("RotateCcw")}${t("Drag to rotate", "برای چرخاندن بکشید")}</span>`;
+<p class="tech"><strong>${gearName(cfg.character, cfg.job, cfg.gear)} · ${skill(cfg.character, cfg.job)[0]}</strong><br>${skill(cfg.character, cfg.job)[1]} · ${trait(cfg.character)}</p>${row("cycle", "Users", t("Next fighter", "مبارز بعدی"))}${row("select", "Check", t("Select", "انتخاب"), true)}</div>${zoomButton(g.studio.full)}<div class="turntable">${btn("move", "Sparkles", t("Special", "قدرت ویژه"))}${btn("ground-demo", "Swords", t("J J K", "J J K"))}${btn("air-demo", "Wind", t("Air combo", "کمبوی هوایی"))}</div><span class="rotate-hint">${icon("RotateCcw")}${t("Drag to rotate", "برای چرخاندن بکشید")}</span>`;
       } else {
         if (!mode) {
           if (cfg.done) {

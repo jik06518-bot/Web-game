@@ -145,7 +145,7 @@ export class Motion {
       this.play(name, (clock / bank.clips[name][2]) % 1, weight, arms);
     if (a.stun && a.recoil > 0) {
       this.play(
-        "Hit_Chest",
+        a.impactRise > 0 ? "Hit_Head" : "Hit_Chest",
         1 - a.recoil / 0.32,
         Math.min(0.48, a.recoil * 4),
         true,
@@ -213,7 +213,35 @@ export class Motion {
     if (!a.wind) return;
     const swing = (name: string, at: number, amt: number) =>
       this.play(name, impact(t, d, a.wind, at), blend * amt, upper);
-    if (k === "left" || k === "right") {
+    if (k === "finish") {
+      // Retiming anchors the source contact frame to the simulation wind-up.
+      if (a.gear === 0) {
+        // Load on the rear leg, then drive the uppercut through the impact.
+        const load =
+          M.smoothstep(t, 0, a.wind * 0.4) *
+          (1 - M.smoothstep(t, a.wind * 0.4, a.wind));
+        this.play("Punch_Enter", 0.82, 0.74 * load, true);
+        swing("Punch_Cross", 7 / 24, 0.9 - 0.61 * load);
+      } else if (a.gear === 1) {
+        const [from, hit, to] =
+          a.finisher === 7 ? [6, 10.43, 15] : [15, 21, 34];
+        const frame =
+          t <= a.wind
+            ? M.lerp(from, hit, t / a.wind)
+            : M.lerp(hit, to, (t - a.wind) / (d - a.wind));
+        this.play("Sword_Attack", frame / 36, blend * 0.99, upper);
+      } else if (a.gear === 4) {
+        if (t < a.wind)
+          this.play("Spell_Simple_Enter", t / a.wind, blend * 0.72, true);
+        else
+          this.play(
+            "Spell_Simple_Shoot",
+            (t - a.wind) / (d - a.wind),
+            blend * 0.72,
+            true,
+          );
+      }
+    } else if (k === "left" || k === "right") {
       if (a.gear === 1 || a.gear === 5) {
         // The source is a two-hit combination. Keep exactly one pass through
         // contact per simulation strike, in sync with each active frame.

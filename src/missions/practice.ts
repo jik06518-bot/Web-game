@@ -23,7 +23,7 @@ export class Practice {
     this.reset();
   }
   reset(advance = false) {
-    if (advance) this.lesson = (this.lesson + 1) % 3;
+    if (advance) this.lesson = (this.lesson + 1) % 4;
     this.elapsed = 0;
     this.result = "";
     this.retryIn = 0;
@@ -47,7 +47,7 @@ export class Practice {
       a.action = "";
       a.wall = null;
     }
-    const distance = [2.5, 1.15, 10.5][this.lesson];
+    const distance = [2.5, 1.15, 10.5, 2.2][this.lesson];
     p.p.z += distance * 0.5;
     e.p.z -= distance * 0.5;
     p.face(e.p);
@@ -66,6 +66,8 @@ export class Practice {
       b.power =
         0;
     b.shots = [];
+    b.resetChain();
+    b.finishers = 0;
     b.catchPair = undefined;
     b.following = false;
     this.hud.timer = 0;
@@ -81,10 +83,13 @@ export class Practice {
     this.hud.get("lesson").textContent =
       (cfg.lessons & (1 << this.lesson) ? "✓ " : "") +
       (this.lesson + 1) +
-      "/3 · " +
-      [t("Air combo", "هوایی"), t("Catch", "مهار"), t("Clash", "تقابل")][
-        this.lesson
-      ];
+      "/4 · " +
+      [
+        t("Air combo", "هوایی"),
+        t("Catch", "مهار"),
+        t("Clash", "تقابل"),
+        t("Finisher", "ضربهٔ آخر"),
+      ][this.lesson];
   }
   private finish(success: boolean) {
     this.result = success ? "clear" : "miss";
@@ -97,9 +102,11 @@ export class Practice {
     } else {
       this.retryIn = 1.03;
       this.hud.say(
-        this.lesson === 1
-          ? t("Guard just before contact", "لحظهٔ برخورد دفاع کن")
-          : t("Build more charge", "پرتو را بیشتر شارژ کن"),
+        this.lesson === 3
+          ? t("Land two strikes before K", "پیش از K دو ضربه بزن")
+          : this.lesson === 1
+            ? t("Guard just before contact", "لحظهٔ برخورد دفاع کن")
+            : t("Build more charge", "پرتو را بیشتر شارژ کن"),
         0.91,
       );
     }
@@ -115,6 +122,11 @@ export class Practice {
     }
     if (this.result) return;
     this.elapsed += dt;
+    if (this.lesson === 3) {
+      if (b.finishers) this.finish(true);
+      else if (e.dead) this.finish(false);
+      return;
+    }
     if (this.lesson === 0) {
       if (b.tutorial === 3) this.finish(true);
       return;
@@ -151,6 +163,14 @@ export class Practice {
     if (this.result === "clear")
       return t("✓ Done · U Retry", "✓ کامل شد · تکرار U");
     if (this.result === "miss") return t("Try again…", "تلاش دوباره…");
+    if (this.lesson === 3) {
+      if (b.player.action === "finish") return t("Finisher", "ضربهٔ نهایی");
+      return b.chain.ready
+        ? t("K · Finish now", "K · ضربهٔ نهایی")
+        : b.chain.hits
+          ? t("J · Strike again", "J · ضربهٔ دوم")
+          : t("J · Land two strikes", "J · دو ضربه بزن");
+    }
     if (this.lesson === 0)
       return [
         t("K · Launch", "K · پرتاب"),

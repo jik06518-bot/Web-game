@@ -6,6 +6,7 @@ export const attacks = {
   slam: [25, 0.49, 0.18, 3.55],
   orb: [13, 0.31, 0.114, 49],
   beam: [20, 0.54, 0.12, 29],
+  finish: [29, 0.54, 0.178, 3.8],
   burst: [62, 0.83, 0.33, 13],
 } as const;
 export type Attack = keyof typeof attacks;
@@ -13,6 +14,10 @@ export type Attack = keyof typeof attacks;
 // shorter lead, with a little more room for the wide weapon arcs.
 export function timing(key: Attack, gear: number, player: boolean) {
   const [, length, wind] = attacks[key];
+  if (key === "finish" && player) {
+    const lead = [0.151, 0.192, 0.144, 0.172, 0.208, 0.247][gear];
+    return { wind: lead, length: lead + (gear === 5 ? 0.42 : 0.322) };
+  }
   const swing =
     (gear === 1 || gear === 5) && (key === "left" || key === "right");
   const lead = swing ? (key === "right" ? 0.148 : 0.115) : wind;

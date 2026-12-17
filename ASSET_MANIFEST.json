@@ -438,6 +438,14 @@
       "source": "Original Astral Break sound, animation and ground contact tools",
       "version": "0.5.0",
       "license": "First-party project code and graphics"
+    },
+    {
+      "files": [
+        "src/combat/chain.ts"
+      ],
+      "source": "Original ground combo state and projectile confirmation",
+      "version": "0.5.0",
+      "license": "First-party project code and graphics"
     }
   ]
 }
